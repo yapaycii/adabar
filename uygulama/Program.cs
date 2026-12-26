@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.6.0.0")]
+[assembly: AssemblyVersion("0.7.0.0")]
 
 static class Program
 {
@@ -131,6 +131,7 @@ static class Test
             Bak(cs.B.Tur == "Diğer" && cs.B.Tarih == "" && cs.B.Bitis == "2028-01-02" && cs.B.Kurum == "", "Claude'un cevabı denetlenmeli");
             cs = Okuyucu.Coz(new[] { "{\"type\":\"result\",\"structured_output\":{\"ad\":\"A\",\"tur\":\"Garanti\",\"tarih\":\"2026-03-14\",\"bitis\":\"\",\"sureay\":24}}" });
             Bak(cs.B.Bitis == "2028-03-14" && cs.Aciklama.Contains("2 yıl"), "süre belge tarihine eklenmeli: " + cs.B.Bitis);
+            Bak(Kabuk.AtlamaOzeti("Microsoft.Windows.Explorer") == "f01b4d95cf55d32a", "sağ tık listesinin adı");
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
             return 0;
         }

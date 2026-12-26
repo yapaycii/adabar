@@ -107,9 +107,9 @@ class Uygulama
     public void GizliSimgeler()
     {
         if (Kabuk.TasmaAcik) { Kabuk.TasmaKapat(); return; }
-        gecici = DateTime.UtcNow.AddSeconds(1.5); Kabuk.CubukGoster(); Kabuk.WinTusu(0x42); // Win+B: gizli simgeler düğmesine odaklanır
-        bool basildi = false; var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
-        t.Tick += delegate { if (!basildi) basildi = Kabuk.TasmaAc(); if (Kabuk.TasmaAcik || DateTime.UtcNow > gecici) { t.Stop(); gecici = DateTime.MinValue; } }; t.Start();
+        gecici = DateTime.UtcNow.AddSeconds(1.5); Kabuk.TasmaSakla(); Kabuk.CubukGoster(); Kabuk.WinTusu(0x42); // Win+B: gizli simgeler düğmesine odaklanır
+        bool basildi = false; var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(12) };
+        t.Tick += delegate { if (!basildi) basildi = Kabuk.TasmaAc(); bool sure = DateTime.UtcNow > gecici; if (sure) Kabuk.TasmaGoster(); else if (!Kabuk.TasmaAcik) Kabuk.TasmaSakla(); if (Kabuk.TasmaAcik || sure) { t.Stop(); gecici = DateTime.MinValue; } }; t.Start();
     }
 
     public Color Zemin { get { return (Color)ColorConverter.ConvertFromString(A.Renk); } }
@@ -191,19 +191,20 @@ class Balon : SadePencere
     public bool Demin(string a) { return !IsVisible && kapanan == a && (DateTime.UtcNow - kapandi).TotalMilliseconds < 400; }
     public void Goster(string anahtar, double x, FrameworkElement ic)
     {
-        Anahtar = anahtar; orta = x; Tut = false; ic.Effect = U.Golge(); dis.Child = ic; dis.Background = U.SaydamZemin(); dis.CornerRadius = new CornerRadius(Math.Min(U.A.Kose, 18));
+        Anahtar = anahtar; orta = x; Tut = false; ic.Effect = U.Golge(); dis.Child = ic is Menu ? new ScrollViewer { Content = ic, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = SystemParameters.PrimaryScreenHeight * .8, Focusable = false } : ic; dis.Background = U.SaydamZemin(); dis.CornerRadius = new CornerRadius(Math.Min(U.A.Kose, 18));
         Show(); UpdateLayout(); Yanas(x); OneGetir();
     }
 
     public class Menu : StackPanel
     {
         readonly Balon b; public Menu(Balon b) { this.b = b; Margin = new Thickness(5); MinWidth = 170; }
-        public void Ekle(string ad, Action is_) { var d = Satir(new TextBlock { Text = ad }, ad, is_); Children.Add(d); }
+        public void Ekle(string ad, Action is_) { var d = Satir(new TextBlock { Text = ad, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis }, ad, is_); Children.Add(d); }
         public Button Satir(object ic, string ad, Action is_)
         {
             var d = new Button { Content = ic, HorizontalContentAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(d, ad);
             d.Click += delegate { b.Kapan(); is_(); }; return d;
         }
+        public void Baslik(string s) { Children.Add(new TextBlock { Text = s, FontSize = 12, Opacity = .75, Margin = new Thickness(10, 6, 10, 2) }); }
         public void Cizgi() { var c = new Border { Height = 1, Margin = new Thickness(8, 4, 8, 4) }; c.SetResourceReference(Border.BackgroundProperty, "Ust"); Children.Add(c); }
     }
 }

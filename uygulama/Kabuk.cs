@@ -10,7 +10,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
-static class Kabuk
+static partial class Kabuk
 {
     [StructLayout(LayoutKind.Sequential)] public struct Nokta { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] public struct Dort { public int Sol, Ust, Sag, Alt; }
@@ -156,7 +156,6 @@ static class Kabuk
 
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int tus);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Nokta n);
-    /// Son bakıştan beri başka bir programın üstüne tıklandı mı. Odak bildirimi her zaman gelmediği için fareye bakılır.
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Islem { public IntPtr H; public uint Is; public string Kaynak, Hedef; public ushort Bayrak; public bool Iptal; public IntPtr Esleme; public string Baslik; }
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperation(ref Islem i);
     /// Geri Dönüşüm Kutusu'na atar. Kutuya sığmayıp kalıcı silinecekse Windows sorar. Dosya gittiyse true
@@ -166,6 +165,7 @@ static class Kabuk
         return SHFileOperation(ref i) == 0 && !i.Iptal;
     }
 
+    /// Son bakıştan beri başka bir programın üstüne tıklandı mı. Odak bildirimi her zaman gelmediği için fareye bakılır.
     public static bool DisariTiklandi()
     {
         bool sol = GetAsyncKeyState(1) != 0, sag = GetAsyncKeyState(2) != 0; if (!sol && !sag) return false;
@@ -209,7 +209,7 @@ static class Kabuk
     public static void TasmaKapat() { OndeyseBas(TasmaSinifi, 27); }
 
     enum Panel { Degil, Buyuk, Hizli, Tasma }
-    static IntPtr panel; static Panel tur; static int sonUst; static readonly Dictionary<IntPtr, Dort> eskiYer = new Dictionary<IntPtr, Dort>();
+    static IntPtr panel; static Panel tur; static int sonUst, sabit; static bool sakli; static Stopwatch panelSure, kayis; static readonly Dictionary<IntPtr, Dort> eskiYer = new Dictionary<IntPtr, Dort>();
     static Panel Tur(IntPtr h)
     {
         switch (Sinif(h))
@@ -222,24 +222,46 @@ static class Kabuk
         int pid; GetWindowThreadProcessId(h, out pid);
         try { var ad = Process.GetProcessById(pid).ProcessName; return ad == "SearchHost" || ad == "StartMenuExperienceHost" || ad == "ShellExperienceHost" ? Panel.Buyuk : Panel.Degil; } catch (ArgumentException) { return Panel.Degil; }
     }
-    /// Başlat, takvim, hızlı ayarlar ve gizli simgeler ekranın altından değil çubuğun yanından açılsın. Sık çağrılır.
-    public static void PanelYerles(bool ustte, int cubukUst, int cubukAlt, int orta)
+    static void Opak(IntPtr h, byte a) { int e = GetWindowLong(h, -20); if ((e & 0x80000) == 0) SetWindowLong(h, -20, e | 0x80000); SetLayeredWindowAttributes(h, 0, a, 2); }
+    static void PanelGoster() { if (sakli) { sakli = false; Opak(panel, 255); } }
+    /// Gizli simgeler önce kendi eski yerinde belirmesin: açılmadan saydam yapılır, yerine konunca gösterilir
+    public static void TasmaSakla() { var h = FindWindow(TasmaSinifi, null); if (h != IntPtr.Zero && h != panel) Opak(h, 0); }
+    public static void TasmaGoster() { var h = FindWindow(TasmaSinifi, null); if (h != IntPtr.Zero) Opak(h, 255); }
+
+    delegate void OlayIsi(IntPtr k, uint olay, IntPtr h, int nesne, int alt, uint is_, uint t); static OlayIsi olay;
+    [DllImport("user32.dll")] static extern IntPtr SetWinEventHook(uint ilk, uint son, IntPtr m, OlayIsi f, uint surec, uint is_, uint bayrak);
+    /// Öndeki pencere değişir değişmez haber verir
+    public static void OndeDegisince(Action f) { olay = delegate { f(); }; SetWinEventHook(3, 3, IntPtr.Zero, olay, 0, 0, 0); }
+
+    /// Başlat, takvim, hızlı ayarlar ve gizli simgeler ekranın altından değil çubuğun yanından açılsın.
+    /// true: panel daha yerine oturmadı, birkaç milisaniye sonra yine çağır
+    public static bool PanelYerles(bool ustte, int cubukUst, int cubukAlt, int orta)
     {
-        var h = GetForegroundWindow(); if (h != panel) { panel = h; tur = Tur(h); sonUst = int.MinValue; }
-        if (tur == Panel.Degil) return;
+        var h = GetForegroundWindow();
+        if (h != panel)
+        {
+            PanelGoster(); panel = h; tur = Tur(h); sonUst = int.MinValue; sabit = 0; kayis = null; panelSure = Stopwatch.StartNew();
+            if (tur == Panel.Hizli || tur == Panel.Tasma) { sakli = true; Opak(h, 0); }
+        }
+        if (tur == Panel.Degil) return false; bool acele = panelSure.ElapsedMilliseconds < 700; if (!acele) PanelGoster(); // ne olursa olsun saydam kalmasın
         Dort d, b; GetWindowRect(h, out d); var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds; int en = d.Sag - d.Sol, boy = d.Alt - d.Ust;
         // Tam genişlikteki Başlat penceresinin içi kaydırılamaz; küçük olanlar da bildirimdir
-        if (tur == Panel.Buyuk && (en >= e.Width || boy < e.Height / 2)) return;
+        if (tur == Panel.Buyuk && (en >= e.Width || boy < e.Height / 2)) return false;
         // Pencere panelden uzundur; görünen kısım pencerenin bölgesidir. Açılırken büyüdüğü için durmasını bekle.
-        bool bolge = GetWindowRgnBox(h, out b) > 1; int ust = bolge ? b.Ust : 0, alt = bolge ? b.Alt : boy; if (ust != sonUst) { sonUst = ust; return; }
+        bool bolge = GetWindowRgnBox(h, out b) > 1; int ust = bolge ? b.Ust : 0, alt = bolge ? b.Alt : boy;
+        if (ust != sonUst) { sonUst = ust; sabit = 0; return acele; } if (acele && ++sabit < 3) return true;
         int y = ustte ? Math.Min(cubukAlt + 8 - ust, Math.Max(e.Bottom - alt, e.Top - ust)) : Math.Max(cubukUst - alt, e.Top - ust);
-        int x = tur == Panel.Tasma ? Math.Max(e.Left + 8, Math.Min(e.Right - en - 8, orta - en / 2)) : d.Sol;
-        if (x == d.Sol && y == d.Ust) return;
-        if (!eskiYer.ContainsKey(h)) eskiYer[h] = d;
-        SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x4015);
+        int x = tur == Panel.Tasma ? Math.Max(e.Left + 8, Math.Min(e.Right - en - 8, orta - en / 2)) : tur == Panel.Hizli ? e.Right - en : d.Sol; bool suruyor = false;
+        if (tur == Panel.Hizli && acele && System.Windows.SystemParameters.ClientAreaAnimation && System.Windows.Forms.Screen.AllScreens.Length == 1)
+        {
+            // Takvim gibi sağdan kayarak gelir. İkinci ekran varsa kaymaz, orada görünürdü
+            if (kayis == null) kayis = Stopwatch.StartNew(); double p = Math.Min(1, kayis.ElapsedMilliseconds / 200.0); x += (int)(en * Math.Pow(1 - p, 3)); suruyor = p < 1;
+        }
+        if (x != d.Sol || y != d.Ust) { if (!eskiYer.ContainsKey(h)) eskiYer[h] = d; SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x15); }
+        PanelGoster(); return suruyor || acele;
     }
     // shortcut: çökmede paneller taşındığı yerde kalır (bekçi eski yeri bilmez), oturum açılınca düzelir
-    public static void PanelGeri() { foreach (var k in eskiYer) SetWindowPos(k.Key, IntPtr.Zero, k.Value.Sol, k.Value.Ust, 0, 0, 0x15); eskiYer.Clear(); }
+    public static void PanelGeri() { PanelGoster(); foreach (var k in eskiYer) SetWindowPos(k.Key, IntPtr.Zero, k.Value.Sol, k.Value.Ust, 0, 0, 0x15); eskiYer.Clear(); }
 
     // ---- ekranda yer ayırma (AppBar) ----
     static bool kayitli;

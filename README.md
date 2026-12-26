@@ -2,26 +2,27 @@
 
 Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** altıncı deneme (0.6), yayınlanmadı. Yalnız Windows.
+**Durum:** yedinci deneme (0.7), yayınlanmadı. Yalnız Windows.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
 
 ## Kullanım
-- **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa liste çıkar.
+- **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa önizlemeleri çıkar.
+- **Üstünde bekle:** açık pencerelerin canlı önizlemesi çıkar; tıklayınca o pencere öne gelir, çarpıyla kapanır.
 - **Sürükle:** başka bir simgenin ortasına bırak, klasör olsun; iki simgenin arasına bırak, yeri değişsin; klasörün içinden çubuğa bırak, dışarı çıksın. Uzağa bırakmak vazgeçmektir.
-- **Sağ tık, simgede:** pencereler, yeni pencere, çubukta tut ya da kaldır, klasörün adı.
+- **Sağ tık, simgede:** Windows'un kendi listesi (son kullanılanlar, görevler), yeni pencere, çubukta tut ya da kaldır, pencereyi kapat. Klasörde adını değiştir ve dağıt.
 - **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.
 - **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor.
 - **Çizgi:** yerinde durur. Arkasına sürüklediğin uygulama orada kalır; açık programlar da onun arkasında belirir.
 - **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır; rengini Ayarlar > Yer'den seçersin.
 - **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir.
-- **Simgeler:** Ayarlar > Görünüm'den tema seç (özgün, çizgi, koyu, açık). Pakette olmayan uygulama kendi simgesiyle, renksiz görünür. Tek uygulama için sağ tık > Simgeyi değiştir.
+- **Simgeler:** Ayarlar > Görünüm'den tema seç (özgün, çizgi, koyu, açık). Pakette olmayan uygulama kendi simgesiyle, renksiz görünür.
 - **Sağ taraf:** gizli simgeler, klavye dili, ağ, ses ve pil, saat. Windows'un kendi panellerini çubuğun yanından açar.
 - **Tam ekranda** gizlenir; fareyi kenara dayayınca gelir.
 
 ## Evrak Çekmecesi
-Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen Ayarlar > İçerik'ten kapat.
+Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen çekmeceye sağ tıklayıp kaldır ya da Ayarlar > İçerik'ten kapat; belgelerin yerinde kalır.
 - PDF ya da fotoğrafı çubuktaki çekmeceye bırak. İlk seferde "Claude okusun" dersen o belge ve sonrakiler kendiliğinden okunur: ad, tür, kurum ve tarihler dolar, belge çekmeceye girer. Yanlış varsa kalemle düzelt. Ayarlar > İçerik'ten kapatırsan alanları kendin doldurursun.
 - **İndirilenler** sekmesi son inen dosyaları gösterir. Belgeyi çekmeceye taşı ya da dosyayı Geri Dönüşüm Kutusu'na at. Sen basmadan hiçbir dosyaya dokunulmaz.
 - Çekmeceye tıklayınca liste ve arama açılır; tarihi yaklaşanlar üstte durur.
@@ -37,7 +38,7 @@ Ayarlar `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur.
 
 ## Sınırlar
 - Yalnız ana ekranda durur; ikinci ekrandaki Windows çubuğuna dokunmaz.
-- Simge üstündeki okunmamış sayısı, indirme ilerlemesi ve pencere önizlemesi yok.
+- Simge üstündeki okunmamış sayısı, ve indirme ilerlemesi yok.
 - Takvim ekran boyunca uzanır, yeri değişmez.
 - Program çökerse taşınan paneller oturum yeniden açılana kadar o yerde kalabilir.
 

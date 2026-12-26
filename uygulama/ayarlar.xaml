@@ -25,12 +25,12 @@
   </StackPanel></TabItem>
   <TabItem Header="İçerik"><StackPanel>
     <CheckBox Content="Windows görev çubuğunu gizle" IsChecked="{Binding CubukGizle}"/>
-    <CheckBox Content="Evrak Çekmecesi" IsChecked="{Binding Cekmece}"/>
-    <CheckBox Content="Çekmecedeki belgeyi Claude okusun" IsChecked="{Binding HemenOku}"/>
     <CheckBox Content="Sağ köşeden masaüstüne git" IsChecked="{Binding Masaustu}"/>
     <CheckBox Content="Başlat düğmesi" IsChecked="{Binding Baslat}"/>
     <CheckBox Content="Ses, ağ ve pil" IsChecked="{Binding Sistem}"/>
     <CheckBox Content="Saat" IsChecked="{Binding Saat}"/>
+    <CheckBox Content="Evrak Çekmecesi'ni göster" IsChecked="{Binding Cekmece}"/>
+    <CheckBox Content="Bıraktığım belgeyi Claude okusun" IsChecked="{Binding HemenOku}" IsEnabled="{Binding Cekmece}" Margin="14,0,0,0"/>
     <CheckBox x:Name="Acilis" Content="Windows ile başlat"/>
     <DockPanel Margin="0,8,0,0"><Button x:Name="Cikis" DockPanel.Dock="Right" Content="Uygulamayı kapat"/><Button x:Name="Sifirla" Content="Varsayılana dön" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel></TabItem>

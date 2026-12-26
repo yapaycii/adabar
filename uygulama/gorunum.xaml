@@ -49,7 +49,7 @@
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox"><DockPanel Background="Transparent">
       <Border x:Name="z" DockPanel.Dock="Right" Width="36" Height="20" CornerRadius="10" Background="{DynamicResource Secili}" VerticalAlignment="Center"><Ellipse x:Name="t" Width="12" Height="12" Margin="4,0" HorizontalAlignment="Left" Fill="{DynamicResource Yazi}"/></Border>
       <ContentPresenter VerticalAlignment="Center"/></DockPanel>
-      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="z" Property="Background" Value="{DynamicResource Yazi}"/><Setter TargetName="t" Property="Fill" Value="{DynamicResource Zemin}"/><Setter TargetName="t" Property="HorizontalAlignment" Value="Right"/></Trigger></ControlTemplate.Triggers>
+      <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="z" Property="Background" Value="{DynamicResource Yazi}"/><Setter TargetName="t" Property="Fill" Value="{DynamicResource Zemin}"/><Setter TargetName="t" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".4"/></Trigger></ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 

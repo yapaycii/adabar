@@ -15,16 +15,10 @@ static class Simgeler
 {
     public static int Tema, Boy = 28; public static Color Yazi = Colors.White; // Tema: özgün, çizgi, koyu, açık
     static readonly Dictionary<string, ImageSource> bellek = new Dictionary<string, ImageSource>();
-    static string Klasor { get { return Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), "simgeler"); } }
 
     public static ImageSource Al(Oge o)
     {
         ImageSource r;
-        if (o.Resim != null)
-        {
-            string a = "r:" + o.Resim; if (!bellek.TryGetValue(a, out r)) { try { r = Oku(Path.Combine(Klasor, o.Resim)); } catch (Exception) { r = null; } bellek[a] = r; }
-            if (r != null) return r; // dosyası kaybolduysa uygulamanın kendi simgesi
-        }
         if (o.KlasorMu) return null;
         if (Tema == 0) return Kabuk.Simge(o.Id);
         string k = Tema + ":" + Boy + ":" + (Tema == 1 ? Yazi.ToString() : "") + ":" + o.Id;
@@ -94,20 +88,5 @@ static class Simgeler
         int n = s.PixelWidth * 4; var p = new byte[n * s.PixelHeight]; new FormatConvertedBitmap(s, PixelFormats.Bgra32, null, 0).CopyPixels(p, n, 0);
         for (int i = 0; i < p.Length; i += 4) p[i] = p[i + 1] = p[i + 2] = (byte)(.0722 * p[i] + .7152 * p[i + 1] + .2126 * p[i + 2]);
         return BitmapSource.Create(s.PixelWidth, s.PixelHeight, 96, 96, PixelFormats.Bgra32, null, p, n);
-    }
-
-    /// Seçilen resmin küçük bir kopyasını veri klasörüne koyar, dosya adını döndürür
-    public static string Kopyala(string dosya)
-    {
-        var s = Oku(dosya); Directory.CreateDirectory(Klasor); string ad = Guid.NewGuid().ToString("N") + ".png";
-        double k = Math.Min(1, 128.0 / Math.Max(s.PixelWidth, s.PixelHeight));
-        var e = new PngBitmapEncoder(); e.Frames.Add(BitmapFrame.Create(new TransformedBitmap(s, new ScaleTransform(k, k))));
-        using (var f = File.Create(Path.Combine(Klasor, ad))) e.Save(f);
-        return ad;
-    }
-    static BitmapSource Oku(string dosya)
-    {
-        using (var f = File.OpenRead(dosya)) // .ico içinde birçok boy olur, en büyüğü
-            return BitmapDecoder.Create(f, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames.OrderByDescending(x => x.PixelWidth).First();
     }
 }

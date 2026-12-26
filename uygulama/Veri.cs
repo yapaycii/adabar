@@ -11,7 +11,7 @@ using System.Windows.Media;
 /// Uygulama ya da (Ic doluysa) klasör
 public class Oge
 {
-    public string Id { get; set; } public string Ad { get; set; } public string Exe { get; set; } public string Resim { get; set; } public List<Oge> Ic { get; set; }
+    public string Id { get; set; } public string Ad { get; set; } public string Exe { get; set; } public List<Oge> Ic { get; set; }
     [ScriptIgnore] public bool KlasorMu { get { return Ic != null; } }
     [ScriptIgnore] public bool CizgiMi { get { return Id == "cizgi"; } }
     /// Aynı uygulama mı: kimlik, yoksa dosya yolu
