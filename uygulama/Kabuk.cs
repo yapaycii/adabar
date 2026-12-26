@@ -116,6 +116,8 @@ static partial class Kabuk
     public static string Baslik(IntPtr h) { var s = new StringBuilder(256); GetWindowText(h, s, 256); return s.ToString(); }
     static string Sinif(IntPtr h) { var s = new StringBuilder(128); GetClassName(h, s, 128); return s.ToString(); }
 
+    /// Kimliği uygulama listesinde olmayan pencere: program açıkken kurulmuş olabilir
+    public static Action<string> Taninmadi;
     /// Pencerenin hangi uygulamaya ait olduğu
     public static Oge Kimlik(IntPtr h, List<Oge> yuklu)
     {
@@ -137,6 +139,7 @@ static partial class Kabuk
         var esit = StringComparison.OrdinalIgnoreCase;
         var u = string.IsNullOrEmpty(kimlik) ? null : yuklu.FirstOrDefault(x => string.Equals(x.Id, kimlik, esit));
         if (u != null) return u;
+        if (!string.IsNullOrEmpty(kimlik) && Taninmadi != null) Taninmadi(kimlik);
         if (exe == null) return new Oge { Id = "pencere:" + pid, Ad = Baslik(h) };
         if (exe.EndsWith("\\explorer.exe", esit)) u = yuklu.FirstOrDefault(x => x.Id == "Microsoft.Windows.Explorer");
         if (u != null) return u;

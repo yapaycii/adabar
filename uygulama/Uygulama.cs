@@ -47,11 +47,18 @@ class Uygulama
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += delegate { d.BeginInvoke(new Action(EkranBak)); };
         Kabuk.TusDinle((t, ek) => d.BeginInvoke(new Action(() => { if (t == 'T') Cubuk.Klavye(); else Cubuk.Sirala(t - '0', ek); })));
         Program.Dinle(() => d.BeginInvoke(new Action(() => Kucuk.Ayarlar())));
-        Listele(() => { if (yeni && V.Ogeler.Count == 1) IlkOgeler(); });
+        Kabuk.Taninmadi = YeniUygulama; Listele(() => { if (yeni && V.Ogeler.Count == 1) IlkOgeler(); });
         app.Run();
         return 0;
     }
 
+    readonly HashSet<string> soruldu = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    /// Listeyi yeniler; kimlik başına bir kez, çünkü bazı kimlikler listede hiç olmaz. Tarayıcı pencereyi kayıttan önce açabildiği için biraz sonra bir daha bakar
+    async void YeniUygulama(string kimlik)
+    {
+        if (!ListeHazir || !soruldu.Add(kimlik)) return; Listele(() => { });
+        await System.Threading.Tasks.Task.Delay(10000); if (!Yuklu.Any(x => string.Equals(x.Id, kimlik, StringComparison.OrdinalIgnoreCase))) Listele(() => { });
+    }
     public void Listele(Action bitince)
     {
         var d = app.Dispatcher;
