@@ -2,7 +2,7 @@
 
 Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** 1.1.0, yayınlanmadı. Yalnız Windows. Türkçe ve İngilizce; dil Ayarlar > İçerik'ten değişir.
+**Durum:** 1.1.1, yayınlanmadı. Yalnız Windows. Türkçe ve İngilizce; dil Ayarlar > İçerik'ten değişir.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.

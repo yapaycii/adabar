@@ -72,6 +72,7 @@ public class Ayar : INotifyPropertyChanged
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
     public int Tema { get { return Al(0); } set { Koy(value, 0, 4); } }     // özgün, çizgi, koyu, açık, kullanıcının paketi
     public bool Centik { get { return Al(true); } set { Koy(value); } }     // çubuk gizliyken kenarda iz
+    public string BildirimRenk { get { return Al("#FF852E"); } set { if (RenkMi(value)) Koy(value); } } // okunmamış sayısı, yeni bildirim noktası
     public string CentikRenk { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // boş: yazı rengi
     public bool Cekmece { get { return Al(true); } set { Koy(value); } }    // Evrak Çekmecesi
     public bool HemenOku { get { return Al(false); } set { Koy(value); } }  // bırakılan belge sormadan Claude'a gitsin
@@ -139,15 +140,16 @@ public class Veri
         catch (Exception e)
         {
             if (e is IOException && !(e is InvalidDataException)) throw; // dosya kilitliyse üstüne yazma
-            File.Copy(dosya, dosya + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"));
-            return null;
+            File.Copy(dosya, dosya + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+            return dosya.EndsWith(".onceki") ? null : Oku(dosya + ".onceki"); // bir önceki kayıt
         }
     }
     static bool Bozuk(Oge o) { return o == null || o.Id == null || o.Ad == null; }
     public void Yaz(string dosya)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(dosya));
-        File.WriteAllText(dosya + ".yeni", new JavaScriptSerializer().Serialize(this));
-        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, null); else File.Move(dosya + ".yeni", dosya);
+        var b = new System.Text.UTF8Encoding(false).GetBytes(new JavaScriptSerializer().Serialize(this));
+        using (var f = new FileStream(dosya + ".yeni", FileMode.Create, FileAccess.Write)) { f.Write(b, 0, b.Length); f.Flush(true); } // diske insin: bilgisayar birden kapanırsa ayar kaybolmasın
+        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + ".onceki"); else File.Move(dosya + ".yeni", dosya);
     }
 }

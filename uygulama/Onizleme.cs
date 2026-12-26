@@ -35,7 +35,7 @@ class Onizleme : SadePencere
     readonly Cubuk cubuk; readonly List<IntPtr> kucukler = new List<IntPtr>(); readonly Dictionary<IntPtr, StackPanel> dugmeler = new Dictionary<IntPtr, StackPanel>(); readonly DispatcherTimer bak = new DispatcherTimer(); IntPtr aday; readonly StackPanel ic = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
     public Onizleme(Uygulama u, Cubuk c) : base(u)
     {
-        cubuk = c; bak.Tick += delegate { bak.Stop(); if (IsVisible) Kabuk.EkranaGetir(aday, H); };
+        cubuk = c; bak.Tick += delegate { bak.Stop(); if (IsVisible) Kabuk.EkranaGetir(aday, cubuk.H); }; // çağıran çubuk, önizleme de onun: ekranı kaplayan pencere gelince ikisi de üstte kalır
         AllowsTransparency = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Content = ic; SetResourceReference(BackgroundProperty, "Panel"); // saydam pencereye Windows görüntü çizmiyor
         SourceInitialized += delegate { Kabuk.DwmAyar(H, 33, 2); Kabuk.DwmAyar(H, 34, -2); }; Closing += (s, e) => { Kapan(); e.Cancel = !Bitti; }; // 33: yuvarlak köşe, 34: Windows kenar çizgisi çizmesin
     }
@@ -47,7 +47,7 @@ class Onizleme : SadePencere
         StackPanel s; if (!dugmeler.TryGetValue(h, out s)) return; bool vardi = s.Children.Count > 0; s.Children.Clear(); Bildirilen b;
         if (Kabuk.Gelen.TryGetValue(h, out b)) foreach (var x in b.Dugmeler.Where(x => x.Gorunur))
         {
-            var d = x; object g = d.Ad; if (d.Simge != null) g = new Image { Source = Simgeler.TekRenk(d.Simge, Simgeler.Yazi), Width = 16, Height = 16 };
+            var d = x; object g = d.Ad; var sm = b.Simgesi(d); if (sm != null) g = new Image { Source = Simgeler.TekRenk(sm, Simgeler.Yazi), Width = 16, Height = 16 };
             var t = Uygulama.Dugme(g, d.Ad, () => Kabuk.DugmeBas(h, d.No)); t.IsEnabled = d.Acik; t.Opacity = d.Acik ? 1 : .4; t.MinWidth = 36; s.Children.Add(t);
         }
         if (!ilk && IsVisible && vardi != s.Children.Count > 0) Dispatcher.BeginInvoke(new Action(() => { if (IsVisible) Goster(O, Acik, Orta); }));
@@ -77,11 +77,11 @@ class Onizleme : SadePencere
             var kapat = Uygulama.Glif("\uE711", Soz.C("Kapat: ") + ad, () => Kabuk.Kapat(h)); kapat.ToolTip = null; kapat.FontSize = 10; kapat.Width = 28; kapat.MinHeight = 28; kapat.Height = 28; kapat.HorizontalAlignment = HorizontalAlignment.Right; kapat.VerticalAlignment = VerticalAlignment.Top; kapat.Margin = new Thickness(0, 2, 4, 0);
             var satir = dugmeler[h] = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center }; DugmeCiz(h, true); ic.Children.Add(new StackPanel { Children = { new Grid { Children = { d, kapat } }, satir } });
         }
-        bool yeni = !IsVisible; if (yeni) { Kabuk.DwmAyar(H, 13, 1); Show(); } // 13: çizilene kadar gizli tut, beyaz parlamasın
+        bool yeni = !IsVisible; if (yeni) { if (Owner == null) Owner = cubuk; Kabuk.DwmAyar(H, 13, 1); Show(); } // 13: çizilene kadar gizli tut, beyaz parlamasın
         UpdateLayout(); Yanas(Orta, cubuk); var m = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice;
         foreach (var y in yerler) { var a = y.Value.TranslatePoint(new Point(), this); Kabuk.KucukYerles(y.Key, new Rect(m.Transform(a), m.Transform(new Point(a.X + y.Value.Width, a.Y + y.Value.Height)))); }
         if (yeni) Dispatcher.BeginInvoke(new Action(() => Kabuk.DwmAyar(H, 13, 0)), DispatcherPriority.ContextIdle);
     }
     void Birak() { foreach (var k in kucukler) Kabuk.DwmUnregisterThumbnail(k); kucukler.Clear(); }
-    public void Kapan() { if (!IsVisible) return; bak.Stop(); Kabuk.EkranaGetir(IntPtr.Zero, H); Hide(); Birak(); ic.Children.Clear(); }
+    public void Kapan() { if (!IsVisible) return; bak.Stop(); Kabuk.EkranaGetir(IntPtr.Zero, cubuk.H); Hide(); Birak(); ic.Children.Clear(); }
 }

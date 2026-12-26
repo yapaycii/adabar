@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 static class Program
 {
@@ -104,7 +104,12 @@ static class Test
             v.Yaz(f); v.Yaz(f); var o = Veri.Oku(f);
             Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
             Bak(Sira(o.Ogeler) == "A B İş(C D)" && o.Ogeler[0].Id == "dosya:C:\\a b.exe", "öğeler geri okunmalı");
-            File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) == null && Directory.GetFiles(d, "*.bozuk-*").Length == 1, "bozuk dosya saklanmalı");
+            File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) != null && Directory.GetFiles(d, "*.bozuk-*").Length == 1, "bozuk dosya saklanmalı, önceki kayıt açılmalı");
+            // Her ayar kapatıp açınca aynı kalmalı
+            var kv = new Veri(); var hs = typeof(Ayar).GetProperties().Where(q => !q.IsDefined(typeof(System.Web.Script.Serialization.ScriptIgnoreAttribute), false)).ToList(); foreach (var q in hs) { object x = q.GetValue(kv.Ayar, null); q.SetValue(kv.Ayar, x is bool ? !(bool)x : x is int ? ((int)x == 0 ? 1 : (int)x - 1) : q.Name == "Dil" ? "en" : (object)"#123456", null); }
+            kv.Yaz(f); var ao = Veri.Oku(f); foreach (var q in hs) Bak(Equals(q.GetValue(kv.Ayar, null), q.GetValue(ao.Ayar, null)) && !Equals(q.GetValue(ao.Ayar, null), q.GetValue(new Ayar(), null)), "kalıcı olmayan ayar: " + q.Name);
+            var sr = new byte[86 + 2 * 4 * 4]; Action<int, int> k2 = (y, v2) => BitConverter.GetBytes((short)v2).CopyTo(sr, y); k2(4, 0x4C49); k2(8, 2); k2(14, 2); k2(16, 2); k2(32, 0x4D42); k2(42, 54); k2(50, 2); k2(54, 4); k2(60, 32); sr[86] = 7; sr[86 + 16] = 9; // alttan üste: ilk satır ikinci resmin altı
+            var sl = Bildirilen.SeritOku(sr); var sp = new byte[16]; Bak(sl.Count == 2, "simge şeridi adedi"); sl[1].CopyPixels(sp, 8, 0); Bak(sp[8] == 7, "şeritte ikinci simge"); sl[0].CopyPixels(sp, 8, 0); Bak(sp[8] == 9, "şeritte ilk simge"); Array.Resize(ref sr, 100); Bak(Bildirilen.SeritOku(sr).Count == 0, "eksik şerit okunmamalı");
 
             var l = o.Ogeler; Oge A = l[0], B = l[1], K = l[2], C = K.Ic[0], D = K.Ic[1];
             var yeni = Dizi.Birlestir(l, A, B); yeni.Ad = "Y"; Bak(Sira(l) == "Y(A B) İş(C D)", "iki uygulama klasör olmalı: " + Sira(l));

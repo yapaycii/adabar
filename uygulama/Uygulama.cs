@@ -154,7 +154,7 @@ class Uygulama
     Brush ZeminBoya(byte opak) { return Ayar.Boya(Ayar.Renge(A.Renk), Ayar.Renge(A.Gecis ? A.Renk2 : A.Renk), opak); }
     void Boya()
     {
-        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y; Simgeler.Boy = A.Simge;
+        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y; Simgeler.Boy = A.Simge; Bildirim.Color = Ayar.Renge(A.BildirimRenk);
         renkler["Zemin"] = new SolidColorBrush(z); renkler["Panel"] = ZeminBoya(255); renkler["Yazi"] = new SolidColorBrush(y);
         renkler["Ust"] = new SolidColorBrush(Color.FromArgb(34, y.R, y.G, y.B)); renkler["Secili"] = new SolidColorBrush(Color.FromArgb(64, y.R, y.G, y.B));
         var v = VurguRengi; renkler["Vurgu"] = new SolidColorBrush(Color.FromArgb((byte)(A.VurguGuc * 2.55), v.R, v.G, v.B)); renkler["VurguUst"] = new SolidColorBrush(Color.FromArgb((byte)(A.VurguGuc * 1.5), v.R, v.G, v.B)); // üstüne gelinen, öndekinden daha soluk
@@ -165,6 +165,7 @@ class Uygulama
     public Effect Golge() { return A.Saydam < 30 ? null : new DropShadowEffect { BlurRadius = 5, ShadowDepth = 0, Opacity = .9, Color = Zemin }; }
 
     // ---- ortak parçalar ----
+    public static readonly SolidColorBrush Bildirim = new SolidColorBrush(); // rengi ayardan
     public static readonly SolidColorBrush Turuncu = new SolidColorBrush(Color.FromRgb(255, 133, 46));
     public static readonly FontFamily GlifYazi = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static Image Goruntu(ImageSource s, double b) { var i = new Image { Source = s, Width = b, Height = b }; RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i; }
@@ -285,7 +286,7 @@ class KucukPencere : SadePencere
             tut = false; Activate();
         };
         renkSec("ZeminRenk", () => Ayar.Renge(U.A.Renk), s => U.A.Renk = s); renkSec("GecisRenk", () => Ayar.Renge(U.A.Renk2), s => U.A.Renk2 = s);
-        renkSec("VurguRenk", () => U.VurguRengi, s => U.A.Vurgu = s); renkSec("CentikRenk", () => U.A.CentikRenk == "" ? Ayar.YaziRengi(U.Zemin) : Ayar.Renge(U.A.CentikRenk), s => U.A.CentikRenk = s);
+        renkSec("VurguRenk", () => U.VurguRengi, s => U.A.Vurgu = s); renkSec("BildirimRenk", () => Ayar.Renge(U.A.BildirimRenk), s => U.A.BildirimRenk = s); renkSec("CentikRenk", () => U.A.CentikRenk == "" ? Ayar.YaziRengi(U.Zemin) : Ayar.Renge(U.A.CentikRenk), s => U.A.CentikRenk = s);
         Action vurgu = () => ((Button)bul("VurguRenk")).Background = new SolidColorBrush(U.VurguRengi); System.ComponentModel.PropertyChangedEventHandler degisti = delegate { vurgu(); }; vurgu(); U.A.PropertyChanged += degisti; t.Unloaded += delegate { U.A.PropertyChanged -= degisti; };
         PaketBagla((TextBlock)bul("PaketDurum"), (Button)bul("PaketYukle"), (Button)bul("PaketSil"));
         var ac = (CheckBox)bul("Acilis"); ac.IsChecked = U.Acilis;

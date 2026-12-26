@@ -238,5 +238,7 @@ static class Soz
         { "Bildirim ayarları", "Notification settings" },
         { "Yeni bildirim var", "New notifications" },
         { "Önce klasörü zip'ten çıkar, sonra içindeki programa çift tıkla.", "Extract the folder from the zip first, then double-click the program inside it." },
+        { "Bildirim rengini değiştir", "Change notification color" },
+        { "Bildirim sayısı ve noktası", "Notification count and dot" },
     };
 }

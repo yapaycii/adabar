@@ -1,6 +1,6 @@
 <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Grid.Resources><Style x:Key="Etiket" TargetType="TextBlock"><Setter Property="Margin" Value="2,8,0,4"/><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value=".8"/></Style>
-    <Style x:Key="Ana" TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Style x:Key="Ana" TargetType="Button"><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
       <Border x:Name="b" Background="{DynamicResource Yazi}" CornerRadius="9" MinHeight="36"><TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Zemin}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></Grid.Resources>
 

@@ -95,8 +95,10 @@ class Cubuk : SadePencere
     void IlerlemeYaz() { foreach (var h in hucreler) if (h.Dolgu != null) { var b = Bildirdigi(Penceresi(h.O), x => x.Durum > 1); if (b != null) h.Dolgu.Width = simge * b.Deger / 65535; } }
     static UIElement RozetYap(int n)
     {
-        return new Border { MinWidth = 16, Height = 16, CornerRadius = new CornerRadius(8), Background = Uygulama.Turuncu, Padding = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
-            Child = new TextBlock { Text = n > 99 ? "99+" : n.ToString(), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(17, 20, 18)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        // Yazı kutusunun üst boşluğu alttakinden büyük; sayı şeklinin kendisi ortalanır
+        var s = new FormattedText(n > 99 ? "99+" : n.ToString(), Soz.Kultur, FlowDirection.LeftToRight, new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.Bold, FontStretches.Normal), 10.5, Brushes.Black, 1).BuildGeometry(new Point()); s = s.Clone(); s.Transform = new TranslateTransform(-s.Bounds.X, -s.Bounds.Y);
+        return new Border { MinWidth = 16, Height = 16, CornerRadius = new CornerRadius(8), Background = Uygulama.Bildirim, Padding = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
+            Child = new System.Windows.Shapes.Path { Data = s, Fill = new SolidColorBrush(Ayar.YaziRengi(Uygulama.Bildirim.Color)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
     }
     static bool Eslesir(Oge s, Oge p) { return s.Ayni(p) || (s.Exe != null && p.Exe != null && string.Equals(s.Exe, p.Exe, StringComparison.OrdinalIgnoreCase) && (s.Id.StartsWith("dosya:") || p.Id.StartsWith("dosya:"))); }
     /// Çubuktaki karşılığı (klasörlerin içi dahil)
@@ -134,7 +136,7 @@ class Cubuk : SadePencere
         {
             saat = new TextBlock { FontSize = 12, TextAlignment = TextAlignment.Right }; gun = new TextBlock { FontSize = 11, Opacity = .75, TextAlignment = TextAlignment.Right };
             var k = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Orientation = simge < 24 ? Orientation.Horizontal : Orientation.Vertical }; k.Children.Add(saat); k.Children.Add(gun); if (simge < 24) saat.Margin = new Thickness(0, 0, 6, 0);
-            var ks = new StackPanel { Orientation = Orientation.Horizontal }; ks.Children.Add(k); haber = new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Turuncu, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed }; ks.Children.Add(haber);
+            var ks = new StackPanel { Orientation = Orientation.Horizontal }; ks.Children.Add(k); haber = new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Bildirim, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed }; ks.Children.Add(haber);
             var b = saatTus = Uygulama.Dugme(ks, Soz.C("Bildirimler ve takvim"), () => { U.GorulenBildirim = Kabuk.YeniBildirim; Kabuk.WinTusu(0x4E); SistemBak(); }); b.Padding = new Thickness(8, 0, 8, 0); s.Children.Add(b);
             AyarMenusu(b, "saat", "Tarih ve saat ayarları", "dateandtime", "Bildirim ayarları", "notifications");
         }
@@ -168,7 +170,7 @@ class Cubuk : SadePencere
     {
         var y = new Path { Data = Geometry.Parse("M3,4 L4.6,1.5 H15.4 L17,4 M3,4 H17 V16.5 A1.5,1.5 0 0 1 15.5,18 H4.5 A1.5,1.5 0 0 1 3,16.5 Z M3,11 H17 M8,7.5 H12 M8,14.5 H12"), StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Width = 20, Height = 20 };
         y.SetResourceReference(Shape.StrokeProperty, "Yazi"); var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = y, Width = 18, Height = 18 });
-        if (U.Evrak.E.Nokta(DateTime.Now)) g.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Turuncu, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 3, 0) });
+        if (U.Evrak.E.Nokta(DateTime.Now)) g.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Bildirim, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 3, 0) });
         Button b = null; b = Uygulama.Dugme(g, Soz.C("Evrak Çekmecesi"), () => { U.Evrak.Orta = OrtaX(b); if (U.Evrak.IsVisible) U.Evrak.Hide(); else U.Evrak.Ac(); }); b.Padding = new Thickness(0); b.AllowDrop = true;
         DragEventHandler ust = (s, e) => { e.Handled = true; bool v = EvrakPencere.Uygun(e.Data); e.Effects = v ? DragDropEffects.Copy : DragDropEffects.None; if (v) b.SetResourceReference(BackgroundProperty, "Secili"); };
         b.DragEnter += ust; b.DragOver += ust; b.DragLeave += delegate { b.Background = Brushes.Transparent; };
@@ -204,7 +206,7 @@ class Cubuk : SadePencere
         else if (w.Count > 0)
         {
             var n = new Border { Height = 3, Width = onda ? 14 : 4, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 1), Opacity = onda || yanip ? 1 : .6 };
-            if (yanip) { n.Width = 14; n.Background = Uygulama.Turuncu; } else n.SetResourceReference(Border.BackgroundProperty, "Yazi");
+            if (yanip) { n.Width = 14; n.Background = Uygulama.Bildirim; } else n.SetResourceReference(Border.BackgroundProperty, "Yazi");
             g.Children.Add(n);
         }
         h.Kutu = new Border { Child = g, CornerRadius = new CornerRadius(9), RenderTransformOrigin = new Point(.5, .5) };
@@ -238,7 +240,7 @@ class Cubuk : SadePencere
     /// Çubuk gizliyken bir uygulama dikkat isterse çentik turuncu olur. İnce kenarı kendi rengine zıttır: siyah çentik koyu pencerede kaybolmaz
     void CentikBoya()
     {
-        var c = acik.Any(p => p.Yanip) ? Uygulama.Turuncu.Color : U.A.CentikRenk == "" ? Ayar.YaziRengi(U.Zemin) : Ayar.Renge(U.A.CentikRenk); var b = centik.Background as SolidColorBrush; if (b != null && b.Color == c) return;
+        var c = acik.Any(p => p.Yanip) ? Uygulama.Bildirim.Color : U.A.CentikRenk == "" ? Ayar.YaziRengi(U.Zemin) : Ayar.Renge(U.A.CentikRenk); var b = centik.Background as SolidColorBrush; if (b != null && b.Color == c) return;
         centik.Background = new SolidColorBrush(c); var k = Ayar.YaziRengi(c); centik.BorderBrush = new SolidColorBrush(Color.FromArgb(120, k.R, k.G, k.B));
     }
     double Gizlilik { get { return (U.A.Yer == 0 ? -1 : 1) * (Height + 4); } }
