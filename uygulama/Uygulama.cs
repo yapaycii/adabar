@@ -30,7 +30,7 @@ class Uygulama
     {
         try { V = Veri.Oku(Program.VeriDosyasi); }
         catch (Exception e) { MessageBox.Show("Ayarlar okunamadı:\n" + e.Message, "Görev Adası"); return 1; }
-        bool yeni = V == null; if (yeni) V = new Veri();
+        bool yeni = V == null; if (yeni) V = new Veri(); Dizi.CizgiKoy(V.Ogeler);
         app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(Xaml<ResourceDictionary>("gorunum.xaml")); app.Resources.MergedDictionaries.Add(renkler);
         kayit = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; kayit.Tick += delegate { Yaz(); };
@@ -43,7 +43,7 @@ class Uygulama
         Cubuk.Show(); CubukDenetle();
         var d = app.Dispatcher;
         Program.Dinle(() => d.BeginInvoke(new Action(() => Kucuk.Ayarlar())));
-        Listele(() => { if (yeni && V.Ogeler.Count == 0) IlkOgeler(); });
+        Listele(() => { if (yeni && V.Ogeler.Count == 1) IlkOgeler(); });
         app.Run();
         return 0;
     }
@@ -73,7 +73,7 @@ class Uygulama
             {
                 string ad = Path.GetFileNameWithoutExtension(f);
                 var u = Yuklu.FirstOrDefault(x => ad == "File Explorer" ? x.Id == "Microsoft.Windows.Explorer" : string.Equals(x.Ad, ad, StringComparison.CurrentCultureIgnoreCase));
-                if (u != null) V.Ogeler.Add(u);
+                if (u != null) Dizi.Ekle(V.Ogeler, u);
             }
         Degisti();
     }
@@ -86,7 +86,7 @@ class Uygulama
         try { V.Yaz(Program.VeriDosyasi); }
         catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show("Kaydedilemedi:\n" + e.Message, "Görev Adası"); }
     }
-    void Birak() { Cubuk.YerBirak(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
+    void Birak() { Kabuk.PanelGeri(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
     public void Kapat() { Birak(); app.Shutdown(); }
 
     // ---- Windows görev çubuğu ----
@@ -100,21 +100,21 @@ class Uygulama
             bekciVar = true;
             Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--bekci " + Process.GetCurrentProcess().Id + " " + V.OncekiCubuk) { UseShellExecute = false });
         }
-        if (DateTime.UtcNow < gecici) return;
-        if (gecici != DateTime.MinValue && Kabuk.CubukKullanimda()) { gecici = DateTime.UtcNow.AddSeconds(1.5); return; }
-        gecici = DateTime.MinValue; if (Kabuk.CubukGorunur) Kabuk.CubukGizle();
+        if (DateTime.UtcNow > gecici && Kabuk.CubukGorunur) Kabuk.CubukGizle();
     }
-    /// Gizli simgeler Windows'un kendi çubuğunda durur; işin bitene kadar onu gösterir
+    /// Gizli simgeler Windows'un kendi çubuğuna bağlı; o saydamken açtırılır, ekranda yalnız simgeler görünür
     public void GizliSimgeler()
     {
-        if (A.CubukGizle) { gecici = DateTime.UtcNow.AddSeconds(4); Kabuk.CubukGoster(); }
-        Kabuk.WinTusu(0x42); // Win+B
+        if (Kabuk.TasmaAcik) { Kabuk.TasmaKapat(); return; }
+        gecici = DateTime.UtcNow.AddSeconds(1.5); Kabuk.CubukGoster(); Kabuk.WinTusu(0x42); // Win+B: gizli simgeler düğmesine odaklanır
+        bool basildi = false; var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        t.Tick += delegate { if (!basildi) basildi = Kabuk.TasmaAc(); if (Kabuk.TasmaAcik || DateTime.UtcNow > gecici) { t.Stop(); gecici = DateTime.MinValue; } }; t.Start();
     }
 
     public Color Zemin { get { return (Color)ColorConverter.ConvertFromString(A.Renk); } }
     void Boya()
     {
-        Color z = Zemin, y = Ayar.YaziRengi(z);
+        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y;
         renkler["Zemin"] = new SolidColorBrush(Color.FromRgb(z.R, z.G, z.B)); renkler["Yazi"] = new SolidColorBrush(y);
         renkler["Ust"] = new SolidColorBrush(Color.FromArgb(34, y.R, y.G, y.B)); renkler["Secili"] = new SolidColorBrush(Color.FromArgb(64, y.R, y.G, y.B));
     }
@@ -124,16 +124,17 @@ class Uygulama
 
     // ---- ortak parçalar ----
     public static readonly FontFamily GlifYazi = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+    static Image Goruntu(ImageSource s, double b) { var i = new Image { Source = s, Width = b, Height = b }; RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i; }
     public static FrameworkElement Resim(Oge u, double b)
     {
+        if (u.CizgiMi) { var z = new Border { Width = 3, Height = b * .7, CornerRadius = new CornerRadius(1.5) }; z.SetResourceReference(Border.BackgroundProperty, "Yazi"); return z; }
+        var s = Simgeler.Al(u); if (s != null) return Goruntu(s, b);
         if (u.KlasorMu)
         {
             var g = new UniformGrid { Rows = 2, Columns = 2 };
             foreach (var x in u.Ic.Take(4)) { var r = Resim(x, b * .38); r.Margin = new Thickness(b * .02); g.Children.Add(r); }
             var c = new Border { Width = b, Height = b, CornerRadius = new CornerRadius(b * .26), Padding = new Thickness(b * .08), Child = g }; c.SetResourceReference(Border.BackgroundProperty, "Secili"); return c;
         }
-        var s = Kabuk.Simge(u.Id);
-        if (s != null) { var i = new Image { Source = s, Width = b, Height = b }; RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i; }
         var t = new TextBlock { Text = u.Ad.Substring(0, Math.Min(1, u.Ad.Length)).ToUpper(), FontSize = b * .5, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         var k = new Border { Width = b, Height = b, CornerRadius = new CornerRadius(b * .24), Child = t }; k.SetResourceReference(Border.BackgroundProperty, "Secili"); return k;
     }
@@ -210,14 +211,14 @@ class Balon : SadePencere
 class KucukPencere : SadePencere
 {
     readonly StackPanel ic = new StackPanel { Margin = new Thickness(14, 10, 14, 14) }; readonly Border dis = new Border { CornerRadius = new CornerRadius(16) };
-    ListBox liste; TextBox ara; bool secim;
+    ListBox liste; TextBox ara; bool secim, tut;
     public class Satir { public Oge U; public bool Var; public string Ad { get { return U.Ad; } } public ImageSource Simge { get { return Kabuk.Simge(U.Id); } } public string Isaret { get { return Var ? "\uE73E" : ""; } } }
 
     public KucukPencere(Uygulama u) : base(u)
     {
         Width = 300; SizeToContent = SizeToContent.Height; dis.Child = ic; dis.SetResourceReference(Border.BackgroundProperty, "Zemin"); dis.SetResourceReference(Border.BorderBrushProperty, "Secili"); dis.BorderThickness = new Thickness(1); Content = dis;
         SizeChanged += delegate { Yerles(); }; PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) Hide(); };
-        Closing += (s, e) => { e.Cancel = true; Hide(); };
+        Closing += (s, e) => { e.Cancel = true; Hide(); }; Deactivated += delegate { if (!tut) Hide(); };
     }
     public void Yerles() { if (IsVisible) { var y = U.Cubuk.Yeri; Yanas(y.Left + y.Width / 2); } }
     void Baslik(string s)
@@ -234,8 +235,9 @@ class KucukPencere : SadePencere
         Func<string, FrameworkElement> bul = ad => (FrameworkElement)t.FindName(ad);
         ((Button)bul("OzelRenk")).Click += delegate
         {
-            var z = U.Zemin; using (var r = new System.Windows.Forms.ColorDialog { FullOpen = true, Color = System.Drawing.Color.FromArgb(z.R, z.G, z.B) })
+            var z = U.Zemin; tut = true; using (var r = new System.Windows.Forms.ColorDialog { FullOpen = true, Color = System.Drawing.Color.FromArgb(z.R, z.G, z.B) })
                 if (r.ShowDialog(new Sahip { Handle = H }) == System.Windows.Forms.DialogResult.OK) U.A.Renk = string.Format("#{0:X2}{1:X2}{2:X2}", r.Color.R, r.Color.G, r.Color.B);
+            tut = false; Activate();
         };
         var ac = (CheckBox)bul("Acilis"); ac.IsChecked = U.Acilis;
         ac.Click += delegate { try { U.Acilis = ac.IsChecked == true; } catch (Exception e) { MessageBox.Show("Olmadı:\n" + e.Message, "Görev Adası"); } ac.IsChecked = U.Acilis; };
@@ -262,7 +264,7 @@ class KucukPencere : SadePencere
     }
     void Isaretle(Satir s)
     {
-        var o = U.Cubuk.Bul(s.U); if (o != null) Dizi.Cikar(U.V.Ogeler, o); else U.V.Ogeler.Add(s.U);
+        var o = U.Cubuk.Bul(s.U); if (o != null) Dizi.Cikar(U.V.Ogeler, o); else Dizi.Ekle(U.V.Ogeler, s.U);
         s.Var = o == null; liste.Items.Refresh(); U.Degisti();
     }
 }

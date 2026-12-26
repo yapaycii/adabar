@@ -11,8 +11,9 @@ using System.Windows.Media;
 /// Uygulama ya da (Ic doluysa) klasör
 public class Oge
 {
-    public string Id { get; set; } public string Ad { get; set; } public string Exe { get; set; } public List<Oge> Ic { get; set; }
+    public string Id { get; set; } public string Ad { get; set; } public string Exe { get; set; } public string Resim { get; set; } public List<Oge> Ic { get; set; }
     [ScriptIgnore] public bool KlasorMu { get { return Ic != null; } }
+    [ScriptIgnore] public bool CizgiMi { get { return Id == "cizgi"; } }
     /// Aynı uygulama mı: kimlik, yoksa dosya yolu
     public bool Ayni(Oge o) { return string.Equals(Id, o.Id, StringComparison.OrdinalIgnoreCase); }
 }
@@ -20,6 +21,10 @@ public class Oge
 /// Telefondaki gibi: bırakınca klasör olur, tek uygulama kalınca klasör dağılır
 public static class Dizi
 {
+    /// Sırada her zaman tek çizgi olur; arkasındakiler katlanabilen bölümdür
+    public static void CizgiKoy(List<Oge> l) { var c = l.FirstOrDefault(o => o.CizgiMi) ?? new Oge { Id = "cizgi", Ad = "Çizgi" }; l.RemoveAll(o => o.CizgiMi && o != c); if (!l.Contains(c)) l.Add(c); }
+    /// Yeni uygulama çizginin önüne gelir
+    public static void Ekle(List<Oge> l, Oge o) { int i = l.FindIndex(x => x.CizgiMi); l.Insert(i < 0 ? l.Count : i, o); }
     public static void Cikar(List<Oge> l, Oge o)
     {
         if (l.Remove(o)) return;
@@ -34,7 +39,7 @@ public static class Dizi
     }
     public static Oge Birlestir(List<Oge> l, Oge hedef, Oge o)
     {
-        if (hedef == o || o.KlasorMu || !l.Contains(hedef) || (hedef.KlasorMu && hedef.Ic.Contains(o))) return null;
+        if (hedef == o || o.KlasorMu || o.CizgiMi || hedef.CizgiMi || !l.Contains(hedef) || (hedef.KlasorMu && hedef.Ic.Contains(o))) return null;
         Cikar(l, o);
         if (hedef.KlasorMu) { hedef.Ic.Add(o); return hedef; }
         var k = new Oge { Id = "klasor:" + Guid.NewGuid().ToString("N").Substring(0, 8), Ad = "Klasör", Ic = new List<Oge> { hedef, o } };
@@ -61,6 +66,9 @@ public class Ayar : INotifyPropertyChanged
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
     public int Gorunme { get { return Al(0); } set { Koy(value, 0, 1); } }  // hep, kenara gelince
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
+    public int Tema { get { return Al(0); } set { Koy(value, 0, 3); } }     // özgün, koyu, açık, tek renk
+    public bool Katli { get { return Al(false); } set { Koy(value); } }     // çizginin arkası
+    public bool Masaustu { get { return Al(true); } set { Koy(value); } }   // köşeden masaüstü
     public bool Baslat { get { return Al(true); } set { Koy(value); } }
     public bool Sistem { get { return Al(true); } set { Koy(value); } }
     public bool Saat { get { return Al(true); } set { Koy(value); } }

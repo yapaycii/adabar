@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.3.0.0")]
 
 static class Program
 {
@@ -99,6 +99,14 @@ static class Test
             Dizi.Tasi(l, D, A); Bak(Sira(l) == "D A İş(C B)", "klasörden çıkıp öne geçmeli: " + Sira(l));
             Dizi.Tasi(l, D, null); Bak(Sira(l) == "A İş(C B) D", "sona taşınmalı: " + Sira(l));
             Dizi.Tasi(l, B, C); Bak(l.Contains(B) && Sira(l) == "A B C D", "klasör dağılsa da öğe kaybolmamalı: " + Sira(l));
+            Dizi.CizgiKoy(l); Dizi.CizgiKoy(l); Dizi.Ekle(l, new Oge { Id = "e", Ad = "E" }); var cz = l.Last(); Bak(Sira(l) == "A B C D E Çizgi", "tek çizgi sonda olmalı, yeni öğe önüne gelmeli: " + Sira(l));
+            Bak(Dizi.Birlestir(l, cz, A) == null && Dizi.Birlestir(l, A, cz) == null, "çizgi klasöre girmemeli"); Dizi.Tasi(l, cz, C); Bak(Sira(l) == "A B Çizgi C D E", "çizgi taşınmalı: " + Sira(l));
+
+            // turuncu karo, ortasında beyaz kare
+            var px = new byte[64 * 64 * 4]; for (int i = 0; i < 64 * 64; i++) { bool ic = i % 64 > 20 && i % 64 < 44 && i / 64 > 20 && i / 64 < 44; px[i * 4] = (byte)(ic ? 255 : 46); px[i * 4 + 1] = (byte)(ic ? 255 : 133); px[i * 4 + 2] = 255; px[i * 4 + 3] = 255; }
+            var kr = System.Windows.Media.Imaging.BitmapSource.Create(64, 64, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, px, 256);
+            var ks = Simgeler.Boya(kr, 1, System.Windows.Media.Colors.White); var q = new byte[96 * 96 * 4]; ks.CopyPixels(q, 96 * 4, 0); int orta = (48 * 96 + 48) * 4, yan = (48 * 96 + 10) * 4;
+            Bak(q[orta + 2] > 240 && q[orta] < 70 && q[yan + 2] < 60 && q[3] == 0, "koyu temada zemin koyu, şekil turuncu olmalı");
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
             return 0;
         }
