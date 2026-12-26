@@ -25,19 +25,47 @@ static partial class Kabuk
         if (DwmQueryThumbnailSourceSize(k, out b) != 0 || b.X < 50 || b.Y < 50) { DwmUnregisterThumbnail(k); return IntPtr.Zero; }
         boy = new Size(b.X, b.Y); return k;
     }
+    [StructLayout(LayoutKind.Sequential)] struct Yerlesim { public int Boy, Bayrak, Hal; public Nokta Kucuk, Buyuk; public Dort Olagan; }
+    [DllImport("user32.dll")] static extern bool GetWindowPlacement(IntPtr h, ref Yerlesim y);
+    [DllImport("dwmapi.dll", EntryPoint = "DwmGetWindowAttribute")] static extern int CerceveAl(IntPtr h, int a, out Dort d, int n);
+    /// Pencerenin ekranda kapladığı (küçültülmüşse açılınca kaplayacağı) yer, piksel
+    public static System.Drawing.Rectangle PencereYeri(IntPtr h)
+    {
+        Dort d; var y = new Yerlesim { Boy = Marshal.SizeOf(typeof(Yerlesim)) }; GetWindowPlacement(h, ref y); bool kucuk = y.Hal == 2;
+        if (kucuk && (y.Bayrak & 2) != 0) return System.Windows.Forms.Screen.FromHandle(h).WorkingArea; // tam boydan küçültülmüş
+        if (kucuk) { d = y.Olagan; int p = (int)(7 * global::Cubuk.Olcek); return System.Drawing.Rectangle.FromLTRB(d.Sol + p, d.Ust, d.Sag - p, d.Alt - p); } // Windows'un görünmez kenar payı
+        if (CerceveAl(h, 9, out d, 16) != 0) return new System.Drawing.Rectangle(); return System.Drawing.Rectangle.FromLTRB(d.Sol, d.Ust, d.Sag, d.Alt);
+    }
+    public static void AltinaKoy(IntPtr h, IntPtr ustteki, System.Drawing.Rectangle r) { SetWindowPos(h, ustteki, r.X, r.Y, r.Width, r.Height, 0x10); }
     public static void KucukYerles(IntPtr k, Rect r) { var o = new KucukOzellik { Bayrak = 1 | 4 | 8, Hedef = new Dort { Sol = (int)r.Left, Ust = (int)r.Top, Sag = (int)r.Right, Alt = (int)r.Bottom }, Opak = 255, Gorunur = 1 }; DwmUpdateThumbnailProperties(k, ref o); }
+}
+
+/// Üstünde durulan pencerenin tam boy canlı görüntüsü, kendi yerinde. Pencerenin kendisi ve ötekiler yerinden oynamaz; görüntü çubuğun hemen altında durur
+class Bakis : SadePencere
+{
+    readonly Cubuk cubuk; IntPtr goruntu;
+    public Bakis(Uygulama u, Cubuk c) : base(u) { cubuk = c; AllowsTransparency = false; ShowActivated = false; Background = Brushes.Black; SourceInitialized += delegate { Kabuk.DwmAyar(H, 34, -2); }; Closing += (s, e) => { Gizle(); e.Cancel = !Bitti; }; }
+    protected override int EkStil { get { return 0x08000000; } }
+    public void Goster(IntPtr h)
+    {
+        new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle(); Size b; var eski = goruntu; var r = Kabuk.PencereYeri(h);
+        if (r.Width < 50 || r.Height < 50 || (goruntu = Kabuk.KucukAc(H, h, out b)) == IntPtr.Zero) { goruntu = eski; Gizle(); return; }
+        if (!IsVisible) { Kabuk.DwmAyar(H, 13, 1); Show(); } Kabuk.DwmAyar(H, 33, System.Windows.Forms.Screen.FromRectangle(r).WorkingArea.Size == r.Size ? 1 : 2);
+        Kabuk.AltinaKoy(H, cubuk.H, r); Kabuk.KucukYerles(goruntu, new Rect(0, 0, r.Width, r.Height)); if (eski != IntPtr.Zero) Kabuk.DwmUnregisterThumbnail(eski); Kabuk.DwmAyar(H, 13, 0);
+    }
+    public void Gizle() { if (IsVisible) Hide(); if (goruntu != IntPtr.Zero) Kabuk.DwmUnregisterThumbnail(goruntu); goruntu = IntPtr.Zero; }
 }
 
 class Onizleme : SadePencere
 {
     const double En = 200, Boy = 118;
     public Oge O; public List<IntPtr> Acik = new List<IntPtr>(); public double Orta;
-    readonly Cubuk cubuk; readonly List<IntPtr> kucukler = new List<IntPtr>(); readonly Dictionary<IntPtr, StackPanel> dugmeler = new Dictionary<IntPtr, StackPanel>(); readonly DispatcherTimer bak = new DispatcherTimer(); IntPtr aday; readonly StackPanel ic = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
+    readonly Cubuk cubuk; public readonly Bakis Bakis; readonly List<IntPtr> kucukler = new List<IntPtr>(); readonly Dictionary<IntPtr, StackPanel> dugmeler = new Dictionary<IntPtr, StackPanel>(); readonly DispatcherTimer bak = new DispatcherTimer(); IntPtr aday; readonly StackPanel ic = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
     public Onizleme(Uygulama u, Cubuk c) : base(u)
     {
-        cubuk = c; bak.Tick += delegate { bak.Stop(); if (IsVisible) Kabuk.EkranaGetir(aday, cubuk.H); }; // çağıran çubuk, önizleme de onun: ekranı kaplayan pencere gelince ikisi de üstte kalır
+        cubuk = c; bak.Tick += delegate { bak.Stop(); if (aday == IntPtr.Zero) Bakis.Gizle(); else if (IsVisible) Bakis.Goster(aday); }; Bakis = new Bakis(u, c);
         AllowsTransparency = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Content = ic; SetResourceReference(BackgroundProperty, "Panel"); // saydam pencereye Windows görüntü çizmiyor
-        SourceInitialized += delegate { Kabuk.DwmAyar(H, 33, 2); Kabuk.DwmAyar(H, 34, -2); }; Closing += (s, e) => { Kapan(); e.Cancel = !Bitti; }; // 33: yuvarlak köşe, 34: Windows kenar çizgisi çizmesin
+        SourceInitialized += delegate { Kabuk.DwmAyar(H, 33, 2); Kabuk.DwmAyar(H, 34, -2); }; Closing += (s, e) => { Kapan(); e.Cancel = !Bitti; if (Bitti) { Bakis.Bitti = true; Bakis.Close(); } }; // 33: yuvarlak köşe, 34: Windows kenar çizgisi çizmesin
     }
     /// Biraz durunca pencere ekrana gelir; biri zaten ekrandaysa yanındakine hemen geçer. Sıfır: geri çekilir
     void Bak(IntPtr h, int ms) { aday = h; bak.Stop(); bak.Interval = TimeSpan.FromMilliseconds(ms); bak.Start(); }
@@ -69,8 +97,8 @@ class Onizleme : SadePencere
             else { kucukler.Add(k); double c = Math.Min(1, Math.Min(En / b.Width, Boy / b.Height)); yer.Width = Math.Max(120, b.Width * c); yer.Child = new Border { Width = b.Width * c, Height = b.Height * c, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; yerler.Add(new KeyValuePair<IntPtr, Border>(k, (Border)yer.Child)); }
             var s = new StackPanel(); var u = new DockPanel { Height = 24, Margin = new Thickness(0, 0, 28, 0) }; var i = Uygulama.Resim(o, 16); DockPanel.SetDock(i, Dock.Left); u.Children.Add(i);
             u.Children.Add(new TextBlock { Text = ad, FontSize = 12, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }); u.Width = yer.Width - 28; u.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(u); s.Children.Add(yer);
-            var d = Uygulama.Dugme(s, ad, () => { Kabuk.Gec(h); Kapan(); }); d.ToolTip = null; d.Padding = new Thickness(8, 4, 8, 8);
-            d.MouseEnter += delegate { Bak(h, Kabuk.Bakiliyor ? 40 : 350); }; d.MouseLeave += delegate { Bak(IntPtr.Zero, 120); };
+            var d = Uygulama.Dugme(s, ad, () => { Kabuk.Gec(h); Kapan(true); }); d.ToolTip = null; d.Padding = new Thickness(8, 4, 8, 8);
+            d.MouseEnter += delegate { Bak(h, Bakis.IsVisible ? 40 : 350); }; d.MouseLeave += delegate { Bak(IntPtr.Zero, 120); };
             d.PreviewMouseDown += (q, e) => { if (e.ChangedButton == MouseButton.Middle) Kabuk.Kapat(h); }; d.MouseRightButtonUp += delegate { Kapan(); Kabuk.PencereMenusu(h); };
             // Taşınan dosya üstünde beklerse o pencere öne gelir, dosya oraya bırakılır
             d.AllowDrop = true; var surme = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; surme.Tick += delegate { surme.Stop(); Kabuk.Gec(h); }; d.DragEnter += delegate { surme.Start(); }; d.DragLeave += delegate { surme.Stop(); }; d.DragOver += (q, e) => { e.Effects = DragDropEffects.None; e.Handled = true; };
@@ -83,5 +111,6 @@ class Onizleme : SadePencere
         if (yeni) Dispatcher.BeginInvoke(new Action(() => Kabuk.DwmAyar(H, 13, 0)), DispatcherPriority.ContextIdle);
     }
     void Birak() { foreach (var k in kucukler) Kabuk.DwmUnregisterThumbnail(k); kucukler.Clear(); }
-    public void Kapan() { if (!IsVisible) return; bak.Stop(); Kabuk.EkranaGetir(IntPtr.Zero, cubuk.H); Hide(); Birak(); ic.Children.Clear(); }
+    /// gecildi: pencerenin kendisi öne gelene kadar görüntüsü kalsın, araya eski pencere girmesin
+    public void Kapan(bool gecildi = false) { if (!IsVisible) return; if (gecildi) Bak(IntPtr.Zero, 200); else { bak.Stop(); Bakis.Gizle(); } Hide(); Birak(); ic.Children.Clear(); }
 }

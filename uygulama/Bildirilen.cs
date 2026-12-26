@@ -100,18 +100,6 @@ static partial class Kabuk
     static BitmapSource SimgedenResim(IntPtr h) { var r = Imaging.CreateBitmapSourceFromHIcon(h, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); r.Freeze(); return r; }
     public static void DugmeBas(IntPtr h, int no) { PostMessage(h, 0x111, (IntPtr)((0x1800 << 16) | (no & 0xFFFF)), IntPtr.Zero); }
 
-    // ---- pencereyi ekrana getirme ----
-    // Windows'un kendi önizlemesi: seçilen pencere yerinde görünür, ötekiler saydamlaşır; hiçbir pencerenin yeri ya da sırası değişmez.
-    [DllImport("dwmapi.dll", EntryPoint = "#113")] static extern int CanliBak(bool ac, IntPtr h, IntPtr cagiran, int tur, IntPtr r);
-    static IntPtr bakilan, bakan;
-    public static bool Bakiliyor { get { return bakilan != IntPtr.Zero; } }
-    /// h sıfırsa eski haline döner
-    public static void EkranaGetir(IntPtr h, IntPtr cagiran)
-    {
-        if (h == bakilan) return;
-        try { if (h == IntPtr.Zero) CanliBak(false, bakilan, bakan, 1, IntPtr.Zero); else CanliBak(true, h, cagiran, 1, IntPtr.Zero); } catch (EntryPointNotFoundException) { return; } // Windows bir gün kaldırırsa küçük önizleme kalır
-        bakilan = h; bakan = cagiran;
-    }
     /// Pencerenin kendi menüsü (taşı, boyutlandır, kapat)
     public static void PencereMenusu(IntPtr h) { Nokta n; GetCursorPos(out n); SetForegroundWindow(h); PostMessage(h, 0x313, IntPtr.Zero, (IntPtr)((n.Y << 16) | (n.X & 0xFFFF))); }
 }

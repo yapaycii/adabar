@@ -34,7 +34,7 @@ class Cubuk : SadePencere
         Ekran = ekran; this.ana = ana; Left = E.Left; Top = E.Top;
         ShowActivated = false; panel.RenderTransform = kay; ust.RenderTransform = kay; araCizgi.SetResourceReference(Shape.FillProperty, "Yazi"); ust.Children.Add(araCizgi);
         Content = new Grid { Children = { panel, ust, centik } }; panel.AllowDrop = true; panel.Drop += (s, e) => DosyaBirak(e);
-        PreviewMouseDown += delegate { U.Cubuk = this; U.Balon.Kapan(); U.Kucuk.Hide(); }; PreviewDragEnter += delegate { U.Cubuk = this; }; kose = new Kose(u); oniz = new Onizleme(u, this); Closing += (s, e) => e.Cancel = !Bitti;
+        PreviewMouseDown += delegate { U.Cubuk = this; U.Balon.TikKapat(); U.Kucuk.Hide(); }; PreviewMouseUp += delegate { Dispatcher.BeginInvoke(new Action(U.Balon.TikBitti), DispatcherPriority.Background); }; PreviewDragEnter += delegate { U.Cubuk = this; }; kose = new Kose(u); oniz = new Onizleme(u, this); Closing += (s, e) => e.Cancel = !Bitti;
         Deactivated += delegate { klavye = false; }; PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape && klavye) { klavye = false; if (oncekiOnde != IntPtr.Zero) Kabuk.Gec(oncekiOnde); } };
         if (ana) { hizli.Tick += delegate { if (!Panel()) hizli.Stop(); }; Kabuk.OndeDegisince(() => { if (Panel()) hizli.Start(); }); }
         panel.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2) U.Masaustu(); }; // boş yere çift tıklama: masaüstü
@@ -246,7 +246,7 @@ class Cubuk : SadePencere
     double Gizlilik { get { return (U.A.Yer == 0 ? -1 : 1) * (Height + 4); } }
     public void YerBirak() { Kabuk.YerBirak(H); }
     static Point FareYeri() { Kabuk.Nokta n; Kabuk.GetCursorPos(out n); return new Point(n.X / Olcek, n.Y / Olcek); }
-    static double Olcek { get { return System.Windows.Forms.Screen.PrimaryScreen.Bounds.Height / SystemParameters.PrimaryScreenHeight; } }
+    public static double Olcek { get { return System.Windows.Forms.Screen.PrimaryScreen.Bounds.Height / SystemParameters.PrimaryScreenHeight; } }
     /// Panel hangi ekranda açıldıysa o ekrandaki çubuğun yanına konur
     bool Panel()
     {
@@ -370,6 +370,7 @@ class Cubuk : SadePencere
     }
     void OgeMenusu(Oge o, bool sabit, List<Pencere> w, double x)
     {
+        if (U.Balon.TikKapatti("menu:" + o.Id)) return; // liste hazırlanırken bilgi silinebilir, önce bak
         var m = new Balon.Menu(U.Balon); var l = U.V.Ogeler;
         if (o.KlasorMu) { m.Ekle(Soz.C("Aç"), () => KlasorAc(o, x, false)); m.Ekle(Soz.C("Adını değiştir"), () => KlasorAc(o, x, true)); m.Ekle(Soz.C("Klasörü dağıt"), () => { int i = l.IndexOf(o); l.RemoveAt(i); l.InsertRange(i, o.Ic); U.Degisti(); }); }
         else
@@ -387,7 +388,7 @@ class Cubuk : SadePencere
         m.Ekle(Soz.C("Uygulama ekle"), () => U.Kucuk.Sec()); m.Ekle(Soz.C("Ayarlar"), () => U.Kucuk.Ayarlar()); m.Cizgi();
         m.Ekle(Soz.C("Görev görünümü"), () => Kabuk.WinTusu(0x09)); m.Ekle(Soz.C("Masaüstünü göster"), () => U.Masaustu());
         m.Ekle(Soz.C("Görev Yöneticisi"), () => Kabuk.Baslat(new Oge { Id = "dosya:taskmgr.exe", Ad = Soz.C("Görev Yöneticisi") })); m.Cizgi();
-        m.Ekle(Soz.C("AdaBar'ı kapat"), () => U.Kapat()); U.Balon.Goster("genel", x, m);
+        m.EkleSimgeli(Soz.C("AdaBar'ı kapat"), "\uE711", () => U.Kapat()); U.Balon.Goster("genel", x, m);
     }
 
     void KlasorAc(Oge k, double x, bool adSec)

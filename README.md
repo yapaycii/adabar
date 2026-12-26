@@ -19,7 +19,7 @@ Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalı
 
 ## Kullanım
 - **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa önizlemeleri çıkar.
-- **Üstünde bekle:** açık pencerelerin canlı önizlemesi çıkar; onun üstünde durunca pencerenin kendisi ekrana gelir, çekilince geri gider. Tıklayınca o pencere öne gelir; çarpı ya da orta tuş kapatır, sağ tık pencerenin kendi menüsünü açar. Spotify gibi uygulamaların oynat ve sonraki düğmeleri de burada.
+- **Üstünde bekle:** açık pencerelerin canlı önizlemesi çıkar; onun üstünde durunca pencere kendi yerinde büyük görünür, öteki pencereler yerinden oynamaz. Tıklayınca o pencere öne gelir; çarpı ya da orta tuş kapatır, sağ tık pencerenin kendi menüsünü açar. Spotify gibi uygulamaların oynat ve sonraki düğmeleri de burada.
 - **Sürükle:** başka bir simgenin ortasına bırak, klasör olsun; iki simgenin arasına bırak, yeri değişsin; klasörün içinden çubuğa bırak, dışarı çıksın. Uzağa bırakmak vazgeçmektir.
 - **Sağ tık, simgede:** Windows'un kendi listesi (son kullanılanlar, görevler), yeni pencere, çubukta tut ya da kaldır, pencereyi kapat. Klasörde adını değiştir ve dağıt.
 - **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.

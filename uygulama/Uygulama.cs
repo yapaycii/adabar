@@ -211,7 +211,7 @@ class SadePencere : Window
         U = u; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false; Topmost = true; FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 13; Title = "AdaBar"; UseLayoutRounding = true;
         SetResourceReference(ForegroundProperty, "Yazi"); Language = XmlLanguage.GetLanguage(Soz.Kultur.Name); PreviewMouseDown += delegate { Kabuk.BizeTiklandi = true; };
-        SourceInitialized += delegate { H = new WindowInteropHelper(this).Handle; Kabuk.SetWindowLong(H, -20, Kabuk.GetWindowLong(H, -20) | 0x80 | EkStil); Kabuk.DwmAyar(H, 12, 1); }; // 12: pencere ekrana getirilirken çubuk kaybolmasın
+        SourceInitialized += delegate { H = new WindowInteropHelper(this).Handle; Kabuk.SetWindowLong(H, -20, Kabuk.GetWindowLong(H, -20) | 0x80 | EkStil); Kabuk.DwmAyar(H, 12, 1); }; // 12: Windows masaüstüne göz attırırken çubuk kaybolmasın
     }
     protected virtual int EkStil { get { return 0; } }
     public void OneGetir() { Activate(); Kabuk.SetForegroundWindow(H); }
@@ -228,6 +228,8 @@ class SadePencere : Window
 class Balon : SadePencere
 {
     public string Anahtar; string kapanan; DateTime kapandi; double orta; public bool Tut;
+    /// Çubuğa basınca kapanan menü; aynı tıklama onu yeniden açmasın
+    string tikKapatti; public void TikKapat() { Kapan(); tikKapatti = Demin(kapanan, 100) ? kapanan : null; } public void TikBitti() { tikKapatti = null; } public bool TikKapatti(string a) { return tikKapatti == a; }
     readonly Border dis = new Border();
     public Balon(Uygulama u) : base(u)
     {
@@ -237,9 +239,10 @@ class Balon : SadePencere
     }
     public void Kapan() { if (!IsVisible) return; Hide(); kapanan = Anahtar; kapandi = DateTime.UtcNow; }
     /// Aynı simgeye ikinci tıklama kapatsın: pencereyi zaten o tıklama kapattı
-    public bool Demin(string a) { return !IsVisible && kapanan == a && (DateTime.UtcNow - kapandi).TotalMilliseconds < 400; }
+    public bool Demin(string a, int ms = 400) { return !IsVisible && kapanan == a && (DateTime.UtcNow - kapandi).TotalMilliseconds < ms; }
     public void Goster(string anahtar, double x, FrameworkElement ic)
     {
+        if (ic is Menu && TikKapatti(anahtar)) return;
         Anahtar = anahtar; orta = x; Tut = false; ic.Effect = U.Golge(); dis.Child = ic is Menu ? new ScrollViewer { Content = ic, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, MaxHeight = SystemParameters.PrimaryScreenHeight * .8, Focusable = false } : ic; dis.Background = U.SaydamZemin(); dis.CornerRadius = new CornerRadius(Math.Min(U.A.Kose, 18));
         Show(); UpdateLayout(); Yanas(x); OneGetir();
     }
@@ -248,9 +251,10 @@ class Balon : SadePencere
     {
         readonly Balon b; public Menu(Balon b) { this.b = b; Margin = new Thickness(5); MinWidth = 170; }
         public void Ekle(string ad, Action is_) { var d = Satir(new TextBlock { Text = ad, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis }, ad, is_); Children.Add(d); }
-        public Button Satir(object ic, string ad, Action is_)
+        public void EkleSimgeli(string ad, string glif, Action is_) { var s = new DockPanel(); var g = new TextBlock { Text = glif, FontFamily = Uygulama.GlifYazi, FontSize = 11, Margin = new Thickness(24, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(g, Dock.Right); s.Children.Add(g); s.Children.Add(new TextBlock { Text = ad }); Satir(s, ad, is_, true); }
+        public Button Satir(object ic, string ad, Action is_, bool genis = false)
         {
-            var d = new Button { Content = ic, HorizontalContentAlignment = HorizontalAlignment.Left }; AutomationProperties.SetName(d, ad);
+            var d = new Button { Content = ic, HorizontalContentAlignment = genis ? HorizontalAlignment.Stretch : HorizontalAlignment.Left }; AutomationProperties.SetName(d, ad); if (genis) Children.Add(d);
             d.Click += delegate { b.Kapan(); is_(); }; return d;
         }
         public void Baslik(string s) { Children.Add(new TextBlock { Text = s, FontSize = 12, Opacity = .75, Margin = new Thickness(10, 6, 10, 2) }); }
@@ -301,7 +305,8 @@ class KucukPencere : SadePencere
         var sifirla = (Button)bul("Sifirla"); object eskiAd = sifirla.Content; bool emin = false; sifirla.LostFocus += delegate { emin = false; sifirla.Content = eskiAd; };
         sifirla.Click += delegate { if (emin) U.A.Sifirla(); emin = !emin; sifirla.Content = emin ? Soz.C("Evet, hepsini sıfırla") : eskiAd; }; // ilk basış yalnız sorar
         GuncelBagla((TextBlock)bul("GuncelDurum"), (Button)bul("Guncelle")); ((TextBlock)bul("Surum")).Text = "AdaBar " + Guncelleme.Surum;
-        ((Button)bul("Cikis")).Click += delegate { U.Kapat(); };
+        var cikis = (Button)bul("Cikis"); var cs = new StackPanel { Orientation = Orientation.Horizontal }; cs.Children.Add(new TextBlock { Text = "\uE711", FontFamily = Uygulama.GlifYazi, FontSize = 11, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center }); cs.Children.Add(new TextBlock { Text = (string)cikis.Content }); AutomationProperties.SetName(cikis, (string)cikis.Content); cikis.Content = cs;
+        cikis.Click += delegate { U.Kapat(); };
         Goster(); t.Focus();
     }
     void GuncelBagla(TextBlock durum, Button dugme)
