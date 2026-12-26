@@ -1,0 +1,31 @@
+<TabControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib">
+  <TabItem Header="Görünüm"><StackPanel>
+    <DockPanel Margin="0,0,0,8"><Button x:Name="OzelRenk" DockPanel.Dock="Right" Content="Özel" Padding="8,0"/>
+      <ListBox x:Name="Renkler" SelectedItem="{Binding Renk}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Renk">
+        <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="h" Width="30" Height="30" CornerRadius="15" BorderThickness="2" BorderBrush="Transparent" Background="Transparent"><Ellipse Width="20" Height="20" Fill="{Binding}" Stroke="{DynamicResource Secili}"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="h" Property="BorderBrush" Value="{DynamicResource Yazi}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+        <s:String>#0B0D0C</s:String><s:String>#F4F6F4</s:String><s:String>#1F4E79</s:String><s:String>#1E5B4F</s:String><s:String>#7A2E3A</s:String><s:String>#FF852E</s:String>
+      </ListBox></DockPanel>
+    <TextBlock><Run Text="Saydamlık"/> <Run Text="{Binding Saydam, Mode=OneWay, StringFormat=%{0}}"/></TextBlock><Slider Maximum="85" LargeChange="10" SmallChange="5" Value="{Binding Saydam}" AutomationProperties.Name="Saydamlık"/>
+    <TextBlock><Run Text="Simge boyu"/> <Run Text="{Binding Simge, Mode=OneWay}"/></TextBlock><Slider Minimum="24" Maximum="64" LargeChange="8" SmallChange="2" Value="{Binding Simge}" AutomationProperties.Name="Simge boyu"/>
+    <TextBlock><Run Text="Köşe yuvarlaklığı"/> <Run Text="{Binding Kose, Mode=OneWay}"/></TextBlock><Slider Maximum="36" LargeChange="6" SmallChange="2" Value="{Binding Kose}" AutomationProperties.Name="Köşe yuvarlaklığı"/>
+    <CheckBox Content="Uygulama adlarını göster" IsChecked="{Binding Adlar}"/>
+  </StackPanel></TabItem>
+  <TabItem Header="Yer"><StackPanel>
+    <TextBlock Text="Ekranın"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Yer}"><ListBoxItem>Üstünde</ListBoxItem><ListBoxItem>Altında</ListBoxItem></ListBox>
+    <TextBlock Text="Hiza"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Hiza}"><ListBoxItem>Sol</ListBoxItem><ListBoxItem>Orta</ListBoxItem><ListBoxItem>Sağ</ListBoxItem></ListBox>
+    <TextBlock><Run Text="Kenar boşluğu"/> <Run Text="{Binding Bosluk, Mode=OneWay}"/></TextBlock><Slider Maximum="80" LargeChange="8" SmallChange="2" Value="{Binding Bosluk}" AutomationProperties.Name="Kenar boşluğu"/>
+    <TextBlock><Run Text="Bir satırdaki uygulama"/> <Run Text="{Binding Sutun, Mode=OneWay}"/></TextBlock><Slider Minimum="3" Maximum="8" LargeChange="1" SmallChange="1" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Sutun}" AutomationProperties.Name="Bir satırdaki uygulama"/>
+  </StackPanel></TabItem>
+  <TabItem Header="Davranış"><StackPanel>
+    <TextBlock Text="Ada nasıl açılsın"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Acilma}"><ListBoxItem>Üstüne gelince</ListBoxItem><ListBoxItem>Tıklayınca</ListBoxItem></ListBox>
+    <TextBlock Text="Kapalıyken"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Kapali}"><ListBoxItem>Simgeler</ListBoxItem><ListBoxItem>İnce çizgi</ListBoxItem></ListBox>
+    <TextBlock Text="Büyütülmüş pencere varken"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Buyuk}"><ListBoxItem>İnce çizgi</ListBoxItem><ListBoxItem>Aynı</ListBoxItem><ListBoxItem>Gizli</ListBoxItem></ListBox>
+    <CheckBox Content="Adayı göster" IsChecked="{Binding Ada}"/>
+    <CheckBox x:Name="Acilis" Content="Windows ile başlat"/>
+    <Button x:Name="Cubuk" Content="Görev çubuğuna klasör ekle" Background="{DynamicResource Ust}" Margin="0,8,0,8"/>
+    <DockPanel><Button x:Name="Cikis" DockPanel.Dock="Right" Content="Uygulamayı kapat"/><Button x:Name="Sifirla" Content="Varsayılana dön" HorizontalAlignment="Left"/></DockPanel>
+  </StackPanel></TabItem>
+</TabControl>
