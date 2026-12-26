@@ -26,7 +26,6 @@ static class Soz
 
     static readonly Dictionary<string, string> karsilik = new Dictionary<string, string>
     {
-        { "Görev Adası", "Task Island" },
         { "Ayarlar okunamadı:", "Couldn't read the settings:" },
         { "Evrak listesi okunamadı:", "Couldn't read the document list:" },
         { "Kaydedilemedi:", "Couldn't save:" },
@@ -78,7 +77,7 @@ static class Soz
         { "Görev görünümü", "Task view" },
         { "Masaüstünü göster", "Show desktop" },
         { "Görev Yöneticisi", "Task Manager" },
-        { "Görev Adası'nı kapat", "Quit Task Island" },
+        { "AdaBar'ı kapat", "Quit AdaBar" },
         { "Klasör adı", "Folder name" },
         { "Sık kullanılanlar", "Frequent" },
         { "Son kullanılanlar", "Recent" },
@@ -240,5 +239,13 @@ static class Soz
         { "Önce klasörü zip'ten çıkar, sonra içindeki programa çift tıkla.", "Extract the folder from the zip first, then double-click the program inside it." },
         { "Bildirim rengini değiştir", "Change notification color" },
         { "Bildirim sayısı ve noktası", "Notification count and dot" },
+        { "Güncelleme denetle", "Check for updates" },
+        { "Güncellemeyi kur", "Install update" },
+        { "Bakılıyor…", "Checking…" },
+        { "Güncel, yeni sürüm yok.", "You have the latest version." },
+        { "{0} sürümü çıktı.", "Version {0} is available." },
+        { "İndiriliyor… Bitince çubuk birkaç saniye kapanıp yeni sürümle açılır, ayarların kalır.", "Downloading… The bar then closes for a few seconds and reopens updated. Your settings stay." },
+        { "Güncelleme bilgisi alınamadı. İnternet bağlantını kontrol et.", "Couldn't check for updates. Check your internet connection." },
+        { "Güncelleme kurulamadı, eski sürüm yerinde duruyor. ", "The update couldn't be installed; the current version is unchanged. " },
     };
 }

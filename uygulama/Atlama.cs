@@ -96,11 +96,11 @@ static partial class Kabuk
     /// Kısayol olduğu gibi Windows'a verilir; Mağaza uygulamaları neyi açacağını kısayolun içindeki ek bilgiden okur
     static void KisayolAc(IKisayol k, string ad)
     {
-        string f = Path.Combine(Path.GetTempPath(), "GorevAdasi.lnk");
+        string f = Path.Combine(Path.GetTempPath(), "AdaBar.lnk");
         try { ((IPersistFile)k).Save(f, false); Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
         catch (Exception) { Acilamadi(ad); }
     }
-    static void Acilamadi(string ad) { System.Windows.MessageBox.Show(ad + Soz.C(" açılamadı. Taşınmış ya da silinmiş olabilir."), Soz.C("Görev Adası")); }
+    static void Acilamadi(string ad) { System.Windows.MessageBox.Show(ad + Soz.C(" açılamadı. Taşınmış ya da silinmiş olabilir."), "AdaBar"); }
     /// Belge, listesi açılan uygulamayla açılsın; varsayılan program başka olabilir
     static void BelgeAc(Oge o, object x, string yol, string ad)
     {

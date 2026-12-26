@@ -328,7 +328,7 @@ static partial class Kabuk
         catch (System.ComponentModel.Win32Exception e) { if (e.NativeErrorCode != 1223) Acilmadi(u, e); } // 1223: kullanıcı izin penceresinde vazgeçti
         catch (Exception e) { Acilmadi(u, e); }
     }
-    static void Acilmadi(Oge u, Exception e) { MessageBox.Show(u.Ad + Soz.C(" açılamadı. Kaldırılmış ya da taşınmış olabilir.") + "\n\n" + e.Message, Soz.C("Görev Adası")); }
+    static void Acilmadi(Oge u, Exception e) { MessageBox.Show(u.Ad + Soz.C(" açılamadı. Kaldırılmış ya da taşınmış olabilir.") + "\n\n" + e.Message, "AdaBar"); }
     public static void WindowsAyari(string ad) { try { Process.Start(new ProcessStartInfo("ms-settings:" + ad) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } }
 
     static readonly Dictionary<string, ImageSource> simgeler = new Dictionary<string, ImageSource>();

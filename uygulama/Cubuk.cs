@@ -161,7 +161,7 @@ class Cubuk : SadePencere
         double x = OrtaX(b); Action ac = null;
         ac = () => U.Balon.Goster("pano", x, U.Pano.Govde(k =>
         {
-            U.Balon.Kapan(); if (!Pano.Koy(k)) { MessageBox.Show(Soz.C("Pano şu an başka bir programda. Birazdan yeniden dene."), Soz.C("Görev Adası")); return; }
+            U.Balon.Kapan(); if (!Pano.Koy(k)) { MessageBox.Show(Soz.C("Pano şu an başka bir programda. Birazdan yeniden dene."), "AdaBar"); return; }
             b.Content = "\uE73E"; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.2) }; t.Tick += delegate { t.Stop(); b.Content = "\uF0E3"; }; t.Start(); // kopyalandı işareti
         }, ac)); ac();
     }
@@ -387,7 +387,7 @@ class Cubuk : SadePencere
         m.Ekle(Soz.C("Uygulama ekle"), () => U.Kucuk.Sec()); m.Ekle(Soz.C("Ayarlar"), () => U.Kucuk.Ayarlar()); m.Cizgi();
         m.Ekle(Soz.C("Görev görünümü"), () => Kabuk.WinTusu(0x09)); m.Ekle(Soz.C("Masaüstünü göster"), () => U.Masaustu());
         m.Ekle(Soz.C("Görev Yöneticisi"), () => Kabuk.Baslat(new Oge { Id = "dosya:taskmgr.exe", Ad = Soz.C("Görev Yöneticisi") })); m.Cizgi();
-        m.Ekle(Soz.C("Görev Adası'nı kapat"), () => U.Kapat()); U.Balon.Goster("genel", x, m);
+        m.Ekle(Soz.C("AdaBar'ı kapat"), () => U.Kapat()); U.Balon.Goster("genel", x, m);
     }
 
     void KlasorAc(Oge k, double x, bool adSec)

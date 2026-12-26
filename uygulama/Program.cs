@@ -7,9 +7,9 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 
-[assembly: AssemblyTitle("Görev Adası")]
-[assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyTitle("AdaBar")]
+[assembly: AssemblyProduct("AdaBar")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 static class Program
 {
@@ -25,6 +25,7 @@ static class Program
         int oku = Array.IndexOf(a, "--oku"); if (oku >= 0) return Dene(a[oku + 1]);
         if (a.Contains("--test")) return Test.Calistir();
         int i = Array.IndexOf(a, "--bekci"); if (i >= 0) return Bekci(int.Parse(a[i + 1]), int.Parse(a[i + 2]));
+        int k = Array.IndexOf(a, "--bekle"); if (k >= 0) Guncelleme.Bekle(int.Parse(a[k + 1]));
         // Zip'ten çıkarılmadan açılırsa geçici klasörde çalışır, ayarlar kaybolurdu
         string gecici = Path.GetTempPath(); if (Klasor.StartsWith(gecici, StringComparison.OrdinalIgnoreCase) && System.Text.RegularExpressions.Regex.IsMatch(Klasor.Substring(gecici.Length), @"^(Rar\$|7z|Temp\d+_[^\\]*\.zip)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { ZipUyar(); return 1; }
         string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
@@ -48,7 +49,7 @@ static class Program
         Kabuk.BantGeri(); Kabuk.CubukGeriAl(onceki); return 0;
     }
 
-    [MethodImpl(MethodImplOptions.NoInlining)] static void ZipUyar() { System.Windows.MessageBox.Show(Soz.C("Önce klasörü zip'ten çıkar, sonra içindeki programa çift tıkla."), Soz.C("Görev Adası")); }
+    [MethodImpl(MethodImplOptions.NoInlining)] static void ZipUyar() { System.Windows.MessageBox.Show(Soz.C("Önce klasörü zip'ten çıkar, sonra içindeki programa çift tıkla."), "AdaBar"); }
 
     static int Dene(string f)
     {
@@ -94,7 +95,7 @@ static class Test
     // Hata varsa çıkış kodu 1 olur ve nedeni test-sonucu.txt dosyasına yazılır.
     public static int Calistir()
     {
-        string d = Path.Combine(Path.GetTempPath(), "gorev-adasi-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json");
+        string d = Path.Combine(Path.GetTempPath(), "adabar-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json");
         try
         {
             Soz.Sec("tr"); Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
@@ -152,6 +153,13 @@ static class Test
             var bl = new Bildirilen(); yaz(0, 12, 5, "Oynat", 0); yaz(1, 12, 6, "Sonraki", 1); bl.DugmeOku(dz, null); yaz(0, 8, 6, "yok", 0); yaz(1, 0, 0, "", 0); bl.DugmeOku(dz, null);
             Bak(bl.Dugmeler.Count == 2 && bl.Dugmeler[0].Ad == "Oynat" && bl.Dugmeler[1].Ad == "Sonraki" && bl.Dugmeler[1].Acik, "önizleme düğmeleri: yalnız maskedeki alan değişmeli");
             Bak(Pano.TurYazi(new Pano.Kayit { Metin = " https://a.b/c " }) == "Bağlantı" && Pano.TurYazi(new Pano.Kayit { Metin = "https://a.b ve yazı" }) == "Metin" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d } }) == "Klasör" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d + "\\a.pdf" } }) == "PDF", "panodaki tür");
+            string sj = "{\"tag_name\":\"v9.1.0\",\"body\":\"Yeni **şey**.\\n\\n**English:** New thing.\",\"assets\":[{\"name\":\"AdaBar.zip\",\"digest\":\"sha256:AB\",\"browser_download_url\":\"https://github.com/yapaycii/adabar/releases/download/v9.1.0/AdaBar.zip\"}]}";
+            var gy = Guncelleme.Oku(sj, new Version(1, 9, 9)); Bak(gy != null && gy.Notlar == "Yeni şey." && gy.Ozet == "AB" && Guncelleme.Oku(sj, new Version(9, 1, 0)) == null && Guncelleme.Oku(sj, new Version(9, 10, 0)) == null, "sürüm karşılaştırma ve not");
+            bool yabanci = false; try { Guncelleme.Oku(sj.Replace("github.com/yapaycii/adabar", "github.com/baska/adabar"), new Version(1, 0, 0)); } catch (InvalidDataException) { yabanci = true; } Bak(yabanci, "başka adresten indirmemeli");
+            string sx = Path.Combine(d, "AdaBar.exe"); File.WriteAllText(sx, "eski"); Func<string, byte[]> paket = kaynak => { var ms = new MemoryStream(); using (var za = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create)) using (var zs = za.CreateEntry("AdaBar/AdaBar.exe").Open()) { var zb = kaynak == null ? new byte[9] : File.ReadAllBytes(kaynak); zs.Write(zb, 0, zb.Length); } return ms.ToArray(); };
+            var ben = Assembly.GetExecutingAssembly().Location; int red = 0; try { Guncelleme.Degistir(paket(null), Guncelleme.Surum, sx, () => { }); } catch (InvalidDataException) { red++; } try { Guncelleme.Degistir(paket(ben), Guncelleme.Surum, sx, () => { throw new IOException(); }); } catch (IOException) { red++; }
+            Bak(red == 2 && File.ReadAllText(sx) == "eski" && !File.Exists(sx + ".yeni") && !File.Exists(sx + ".eski"), "bozuk ya da açılmayan güncellemede eski program kalmalı");
+            Guncelleme.Degistir(paket(ben), Guncelleme.Surum, sx, () => { }); Bak(new FileInfo(sx).Length == new FileInfo(ben).Length && File.ReadAllText(sx + ".eski") == "eski", "güncelleme dosyayı değiştirmeli");
             var p = new Pano.Kayit { Metin = "a" }; var pano = new Pano(new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("test")).Handle); pano.Ekle(p); pano.Ekle(new Pano.Kayit { Metin = "b" }); pano.Ekle(new Pano.Kayit { Metin = "a" }); Bak(pano.Liste.Count == 2 && pano.Liste[0].Metin == "a", "aynı metin başa geçmeli");
             var gz = new System.Windows.DataObject(); gz.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4])); Bak(Pano.Gizli(gz) && !Pano.Gizli(new System.Windows.DataObject("a")), "parola yöneticisinin kopyaladığı listeye girmemeli");
             Soz.Sec("en"); foreach (var ad in new[] { "ayarlar.xaml", "evrak.xaml" }) { var kalan = Soz.Eksik(ad); Bak(kalan == "", "çevirisi eksik: " + kalan); Uygulama.Xaml<System.Windows.FrameworkElement>(ad); }

@@ -30,14 +30,14 @@ class Uygulama
     public int Calistir()
     {
         try { V = Veri.Oku(Program.VeriDosyasi); }
-        catch (Exception e) { MessageBox.Show(Soz.C("Ayarlar okunamadı:") + "\n" + e.Message, Soz.C("Görev Adası")); return 1; }
+        catch (Exception e) { MessageBox.Show(Soz.C("Ayarlar okunamadı:") + "\n" + e.Message, "AdaBar"); return 1; }
         bool yeni = V == null; if (yeni) V = new Veri(); Soz.Sec(A.Dil); Dizi.CizgiKoy(V.Ogeler);
         app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources.MergedDictionaries.Add(Xaml<ResourceDictionary>("gorunum.xaml")); app.Resources.MergedDictionaries.Add(renkler);
         kayit = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; kayit.Tick += delegate { Yaz(); };
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // saydam pencerede ekran kartı fayda etmiyor, belleği üçe katlıyor
         Boya(); Evrak liste;
-        try { liste = new Evrak(global::Evrak.Yeri(Program.BelgeKlasoru)); } catch (Exception x) { MessageBox.Show(Soz.C("Evrak listesi okunamadı:") + "\n" + x.Message, Soz.C("Görev Adası")); return 1; }
+        try { liste = new Evrak(global::Evrak.Yeri(Program.BelgeKlasoru)); } catch (Exception x) { MessageBox.Show(Soz.C("Evrak listesi okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
         Evrak = new EvrakPencere(this, liste); Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this, Kabuk.Ekranlar()[0], true); Cubuklar.Add(Cubuk);
         A.PropertyChanged += delegate { if (Soz.Sec(A.Dil)) app.Dispatcher.BeginInvoke(new Action(DilDegisti)); Boya(); CubukDenetle(); EkranBak(); Pano.Dinle(A.Pano); Kaydet(); };
         app.SessionEnding += delegate { Birak(); };
@@ -121,7 +121,7 @@ class Uygulama
     {
         kayit.Stop();
         try { V.Yaz(Program.VeriDosyasi); }
-        catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show(Soz.C("Kaydedilemedi:") + "\n" + e.Message, Soz.C("Görev Adası")); }
+        catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show(Soz.C("Kaydedilemedi:") + "\n" + e.Message, "AdaBar"); }
     }
     void Birak() { Kabuk.PanelGeri(); Kabuk.BantGeri(); Kabuk.TusAcik = false; foreach (var c in Cubuklar) c.YerBirak(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
     public void Kapat() { Birak(); app.Shutdown(); }
@@ -187,11 +187,11 @@ class Uygulama
     }
     public static Button Glif(string g, string ad, Action is_) { var b = Dugme(g, ad, is_); b.SetResourceReference(FrameworkElement.StyleProperty, "Glif"); return b; }
 
-    static string AcilisLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Görev Adası.lnk"); } }
+    static string AcilisLnk { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "AdaBar.lnk"); } }
     public bool Acilis
     {
         get { return File.Exists(AcilisLnk); }
-        set { if (value) Kabuk.Kisayol(AcilisLnk, Assembly.GetExecutingAssembly().Location, "", null, "Yapayci.GorevAdasi"); else File.Delete(AcilisLnk); }
+        set { if (value) Kabuk.Kisayol(AcilisLnk, Assembly.GetExecutingAssembly().Location, "", null, "Yapayci.AdaBar"); else File.Delete(AcilisLnk); }
     }
 }
 
@@ -202,7 +202,7 @@ class SadePencere : Window
     public SadePencere(Uygulama u)
     {
         U = u; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
-        ShowInTaskbar = false; Topmost = true; FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 13; Title = Soz.C("Görev Adası"); UseLayoutRounding = true;
+        ShowInTaskbar = false; Topmost = true; FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 13; Title = "AdaBar"; UseLayoutRounding = true;
         SetResourceReference(ForegroundProperty, "Yazi"); Language = XmlLanguage.GetLanguage(Soz.Kultur.Name); PreviewMouseDown += delegate { Kabuk.BizeTiklandi = true; };
         SourceInitialized += delegate { H = new WindowInteropHelper(this).Handle; Kabuk.SetWindowLong(H, -20, Kabuk.GetWindowLong(H, -20) | 0x80 | EkStil); Kabuk.DwmAyar(H, 12, 1); }; // 12: pencere ekrana getirilirken çubuk kaybolmasın
     }
@@ -290,11 +290,28 @@ class KucukPencere : SadePencere
         Action vurgu = () => ((Button)bul("VurguRenk")).Background = new SolidColorBrush(U.VurguRengi); System.ComponentModel.PropertyChangedEventHandler degisti = delegate { vurgu(); }; vurgu(); U.A.PropertyChanged += degisti; t.Unloaded += delegate { U.A.PropertyChanged -= degisti; };
         PaketBagla((TextBlock)bul("PaketDurum"), (Button)bul("PaketYukle"), (Button)bul("PaketSil"));
         var ac = (CheckBox)bul("Acilis"); ac.IsChecked = U.Acilis;
-        ac.Click += delegate { try { U.Acilis = ac.IsChecked == true; } catch (Exception e) { MessageBox.Show(Soz.C("Olmadı:") + "\n" + e.Message, Soz.C("Görev Adası")); } ac.IsChecked = U.Acilis; };
+        ac.Click += delegate { try { U.Acilis = ac.IsChecked == true; } catch (Exception e) { MessageBox.Show(Soz.C("Olmadı:") + "\n" + e.Message, "AdaBar"); } ac.IsChecked = U.Acilis; };
         var sifirla = (Button)bul("Sifirla"); object eskiAd = sifirla.Content; bool emin = false; sifirla.LostFocus += delegate { emin = false; sifirla.Content = eskiAd; };
         sifirla.Click += delegate { if (emin) U.A.Sifirla(); emin = !emin; sifirla.Content = emin ? Soz.C("Evet, hepsini sıfırla") : eskiAd; }; // ilk basış yalnız sorar
+        GuncelBagla((TextBlock)bul("GuncelDurum"), (Button)bul("Guncelle")); ((TextBlock)bul("Surum")).Text = "AdaBar " + Guncelleme.Surum;
         ((Button)bul("Cikis")).Click += delegate { U.Kapat(); };
         Goster(); t.Focus();
+    }
+    void GuncelBagla(TextBlock durum, Button dugme)
+    {
+        Guncelleme.Yeni yeni = null; Action<string> yaz = s => { durum.Text = s; durum.Visibility = Visibility.Visible; };
+        dugme.Click += async delegate
+        {
+            dugme.IsEnabled = false;
+            try
+            {
+                if (yeni != null) { yaz(Soz.C("İndiriliyor… Bitince çubuk birkaç saniye kapanıp yeni sürümle açılır, ayarların kalır.")); await System.Threading.Tasks.Task.Run(() => Guncelleme.Kur(yeni)); U.Kapat(); return; }
+                yaz(Soz.C("Bakılıyor…")); yeni = await System.Threading.Tasks.Task.Run(() => Guncelleme.Bak());
+                yaz(yeni == null ? Soz.C("Güncel, yeni sürüm yok.") : string.Format(Soz.C("{0} sürümü çıktı."), yeni.Surum) + "\n" + yeni.Notlar); if (yeni != null) dugme.Content = Soz.C("Güncellemeyi kur");
+            }
+            catch (Exception e) { yaz(yeni == null ? Soz.C("Güncelleme bilgisi alınamadı. İnternet bağlantını kontrol et.") : Soz.C("Güncelleme kurulamadı, eski sürüm yerinde duruyor. ") + e.Message); } // ağ, disk ya da bozuk yanıt; program çalışmaya devam eder
+            dugme.IsEnabled = true;
+        };
     }
     void PaketBagla(TextBlock durum, Button yukle, Button sil)
     {

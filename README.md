@@ -1,11 +1,21 @@
-# Görev Adası (geçici ad)
+# AdaBar
 
-Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
+Windows görev çubuğunun yerine geçen tek sıralık, sade bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur. Türkçe ve İngilizce, Windows 11 için.
 
-**Durum:** 1.1.1, yayınlanmadı. Yalnız Windows. Türkçe ve İngilizce; dil Ayarlar > İçerik'ten değişir.
+*A slim replacement for the Windows taskbar, with phone-style folders. [English below](#adabar-english).*
 
-## Çalıştır
-`GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
+## İndir
+1. **[AdaBar.zip dosyasını indir](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**.
+2. İnen zip'e sağ tıkla, **Tümünü ayıkla**'yı seç ve klasörü kalacağı yere koy.
+3. **AdaBar** dosyasına çift tıkla. Başka bir şey kurmak gerekmez.
+
+Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalıştır**'a tıkla; dosya imzasız olduğu için bu uyarı çıkabilir. Her açılışta gelsin istersen Ayarlar > İçerik'ten **Windows ile başlat**'ı işaretle. Açıkken yeniden çift tıklarsan ayarlar açılır.
+
+## Güncelleme
+**Ayarlar > İçerik > Güncelleme denetle**. Yeni sürüm varsa **Güncellemeyi kur** ile tek tıkla kurulur, ayarların olduğu gibi kalır. Bütün sürümler: [Sürümler sayfası](https://github.com/yapaycii/adabar/releases)
+
+## Kapatma ve kaldırma
+Çubuğun boş yerine sağ tıkla, **AdaBar'ı kapat** de; Windows'un görev çubuğu geri gelir. Kaldırmak için önce **Windows ile başlat**'ı kapat, programdan çık, sonra klasörü sil.
 
 ## Kullanım
 - **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa önizlemeleri çıkar.
@@ -40,7 +50,7 @@ Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen çekmeceye
 Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
-Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
+Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
 
 ## Sınırlar
 - Gizli simgeler, ses, ağ ve pil yalnız ana ekrandaki çubukta.
@@ -55,6 +65,16 @@ Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmeces
 Çizgi simgeler [Arcticons](https://github.com/Arcticons-Team/Arcticons) paketinden, lisansı [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Çizimler uygulamanın okuduğu biçime çevrildi, çizgi kalınlığı simge boyuna göre değişir. Antigravity simgesi [Lobe Icons](https://github.com/lobehub/lobe-icons) paketinden (MIT). `uygulama/simgeler.gz` aynı lisansla paylaşılır; `paketleme/simge-paketi.py` ile yeniden üretilir. Logolar sahiplerinin markasıdır.
 
 ## Geliştirme
-Uygulamaların görev çubuğuna bildirdiklerini okuma yöntemi [ManagedShell](https://github.com/cairoshell/ManagedShell) projesinden öğrenildi (Apache-2.0). Paylaşılacak zip: `python paketleme/paketle.py`.
+Uygulamaların görev çubuğuna bildirdiklerini okuma yöntemi [ManagedShell](https://github.com/cairoshell/ManagedShell) projesinden öğrenildi (Apache-2.0). Derleme: `paketleme/derle.cmd`; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Paylaşılacak zip: `python paketleme/paketle.py`.
 
-Test: `GorevAdasi.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `GorevAdasi.exe --veri=<klasör>` (çekmece de o klasörde olur). Bir belgeyi yalnız okutmak: `GorevAdasi.exe --oku <dosya>`, sonuç yanına `.txt` olarak yazılır.
+Test: `AdaBar.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `AdaBar.exe --veri=<klasör>` (çekmece de o klasörde olur). Bir belgeyi yalnız okutmak: `AdaBar.exe --oku <dosya>`, sonuç yanına `.txt` olarak yazılır.
+
+---
+
+# AdaBar (English)
+
+A slim, single-row replacement for the Windows taskbar. Drop one app on another to make a folder, like on a phone. It has live window previews, clipboard history, a drawer for your documents, themes and your own icon packs.
+
+**[Download AdaBar.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
+
+To update, use **Settings > Content > Check for updates**. To quit, right-click an empty spot and choose **Quit AdaBar**; the Windows taskbar comes back. AdaBar goes online only when you check for updates. If you let Claude read a document, that document is sent to your own Claude account.

@@ -50,6 +50,8 @@
     <CheckBox Content="Bıraktığım belgeyi Claude okusun" IsChecked="{Binding HemenOku}" IsEnabled="{Binding Cekmece}" Margin="14,0,0,0"/>
     <CheckBox x:Name="Acilis" Content="Windows ile başlat"/>
     <TextBlock Text="Dil" Margin="0,8,0,0"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding DilSira}" AutomationProperties.Name="Dil"><ListBoxItem>Türkçe</ListBoxItem><ListBoxItem>English</ListBoxItem></ListBox>
+    <DockPanel Margin="0,0,0,8"><Button x:Name="Guncelle" DockPanel.Dock="Right" Content="Güncelleme denetle" Background="{DynamicResource Ust}"/><TextBlock x:Name="Surum" VerticalAlignment="Center"/></DockPanel>
+    <TextBlock x:Name="GuncelDurum" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
     <DockPanel Margin="-10,0"><Button x:Name="Cikis" DockPanel.Dock="Right" Content="Uygulamayı kapat"/><Button x:Name="Sifirla" Content="Varsayılana dön" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel></TabItem>
 </TabControl>
