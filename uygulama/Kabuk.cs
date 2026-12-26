@@ -157,6 +157,15 @@ static class Kabuk
     [DllImport("user32.dll")] static extern short GetAsyncKeyState(int tus);
     [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(Nokta n);
     /// Son bakıştan beri başka bir programın üstüne tıklandı mı. Odak bildirimi her zaman gelmediği için fareye bakılır.
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Islem { public IntPtr H; public uint Is; public string Kaynak, Hedef; public ushort Bayrak; public bool Iptal; public IntPtr Esleme; public string Baslik; }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SHFileOperation(ref Islem i);
+    /// Geri Dönüşüm Kutusu'na atar. Kutuya sığmayıp kalıcı silinecekse Windows sorar. Dosya gittiyse true
+    public static bool CopeAt(string yol, IntPtr sahip)
+    {
+        var i = new Islem { H = sahip, Is = 3, Kaynak = yol + "\0", Bayrak = 0x40 | 0x10 | 0x4 | 0x4000 }; // geri alınabilir, onaysız, sessiz, kalıcı silmede uyar
+        return SHFileOperation(ref i) == 0 && !i.Iptal;
+    }
+
     public static bool DisariTiklandi()
     {
         bool sol = GetAsyncKeyState(1) != 0, sag = GetAsyncKeyState(2) != 0; if (!sol && !sag) return false;

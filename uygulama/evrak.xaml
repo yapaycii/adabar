@@ -5,7 +5,8 @@
       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></Grid.Resources>
 
   <StackPanel x:Name="Cekmece">
-    <Grid x:Name="AraKutu" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Text="Ad, tür, kurum ya da tarih ara" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
+    <ListBox x:Name="Sekme" Style="{DynamicResource Secenek}" Margin="0,0,0,8" BorderThickness="0" SelectedIndex="0" AutomationProperties.Name="Bölüm"><ListBoxItem x:Name="EvrakSekme" Content="Evraklar"/><ListBoxItem Content="İndirilenler"/></ListBox>
+    <Grid x:Name="AraKutu" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
     <TextBlock x:Name="Bos" TextWrapping="Wrap" TextAlignment="Center" Margin="12,20" Opacity=".8"/>
     <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
     <DockPanel Margin="0,8,0,0"><Button x:Name="Klasor" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
@@ -17,7 +18,6 @@
     <StackPanel x:Name="ClaudeBolumu" Margin="0,8,0,0">
       <Button x:Name="Okut" Content="Claude okusun" Style="{StaticResource Ana}"/>
       <TextBlock x:Name="OkutNot" TextWrapping="Wrap" FontSize="12" Opacity=".8" Margin="2,6,0,0"/>
-      <CheckBox x:Name="Hemen" Content="Bundan sonra bırakınca hemen okusun" FontSize="12"/>
     </StackPanel>
     <TextBlock x:Name="Mesaj" TextWrapping="Wrap" Margin="2,8,0,0" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Ad" Style="{StaticResource Etiket}"/><TextBox x:Name="Ad" MaxLength="80" AutomationProperties.Name="Ad"/>

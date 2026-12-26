@@ -9,12 +9,12 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.5.0.0")]
+[assembly: AssemblyVersion("0.6.0.0")]
 
 static class Program
 {
     public static string Klasor = AppDomain.CurrentDomain.BaseDirectory;
-    public static string VeriDosyasi, EvrakKlasoru;
+    public static string VeriDosyasi, EvrakKlasoru, InenKlasoru;
     static string boru;
 
     [STAThread]
@@ -26,6 +26,7 @@ static class Program
         int i = Array.IndexOf(a, "--bekci"); if (i >= 0) return Bekci(int.Parse(a[i + 1]), int.Parse(a[i + 2]));
         string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
         // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
+        InenKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Downloads")) : Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", null) as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         EvrakKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Evrak Çekmecesi")) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Evrak Çekmecesi");
         VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "cubuk.json"));
         boru = "GorevAdasi-" + System.Diagnostics.Process.GetCurrentProcess().SessionId + "-" + VeriDosyasi.ToLowerInvariant().Aggregate(17u, (h, c) => h * 31 + c);
@@ -122,6 +123,9 @@ static class Test
             ev = new Evrak(ev.Klasor); Bak(ev.Liste.Count == 3 && ev.Ara("SARJLI bosch").Count == 1 && ev.Ara("20.01.2027").Count == 2, "arama Türkçe harfe takılmamalı");
             Bak(ev.Nokta(bug) && ev.HaberVerilecek(bug).Count == 2 && ev.HaberVerilecek(bug).Count == 0 && ev.HaberVerilecek(new DateTime(2027, 1, 14)).Count == 2, "her eşikte bir kez haber verilmeli"); ev.Gor(bug); Bak(!ev.Nokta(bug), "görülünce nokta sönmeli");
             var bd = ev.Liste[1]; ev.Degistir(bd, new Belge { Ad = "Matkap", Tur = "Fatura", Bitis = "2028-01-20" }); Bak(bd.Dosya == "Fatura\\Matkap.pdf" && File.Exists(ev.Yol(bd)) && bd.Haber == 999, "düzenlenince dosya da taşınmalı");
+            string ind = Path.Combine(d, "ind"); Directory.CreateDirectory(ind); foreach (var x in new[] { "Eski.pdf", "Yarım.crdownload", "Kurulum.exe", "İşlem dökümü.pdf" }) File.WriteAllText(Path.Combine(ind, x), "%PDF-"); File.SetCreationTime(Path.Combine(ind, "Eski.pdf"), new DateTime(2020, 1, 1));
+            var inen = Evrak.Inenler(ind, ""); Bak(inen.Count == 3 && inen[2].Name == "Eski.pdf" && Evrak.Inenler(ind, "islem").Count == 1 && Evrak.Inenler(ind + "yok", "").Count == 0, "inenler yeniden eskiye, yarım inenler olmadan");
+            ev.Ekle(Path.Combine(ind, "Eski.pdf"), new Belge { Ad = "Taşınan", Tur = "Diğer" }, true); Bak(!File.Exists(Path.Combine(ind, "Eski.pdf")) && File.Exists(ev.Yol(ev.Liste.Last())), "İndirilenler'den alınan taşınmalı");
             Bak(Evrak.Anla("5.3.2027") == "2027-03-05" && Evrak.Anla("") == "" && Evrak.Anla("31.02.2027") == null && Evrak.DosyaAdi("CON") == "_CON" && Evrak.DosyaAdi("...") == "Belge", "tarih ve dosya adı");
             var cs = Okuyucu.Coz(new[] { "bozuk", "{\"type\":\"result\",\"is_error\":false,\"structured_output\":{\"ad\":\"A\",\"tur\":\"Uydurma\",\"tarih\":\"2027-02-31\",\"bitis\":\"2028-01-02\",\"aciklama\":\"n\"}}" });
             Bak(cs.B.Tur == "Diğer" && cs.B.Tarih == "" && cs.B.Bitis == "2028-01-02" && cs.B.Kurum == "", "Claude'un cevabı denetlenmeli");

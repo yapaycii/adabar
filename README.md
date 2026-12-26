@@ -2,7 +2,7 @@
 
 Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** beşinci deneme (0.5), yayınlanmadı. Yalnız Windows.
+**Durum:** altıncı deneme (0.6), yayınlanmadı. Yalnız Windows.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
@@ -22,17 +22,18 @@ Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir 
 
 ## Evrak Çekmecesi
 Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen Ayarlar > İçerik'ten kapat.
-- PDF ya da fotoğrafı çubuktaki çekmeceye bırak. Açılan kartta "Claude okusun" dersen ad, tür, kurum ve tarihleri Claude doldurur; sen kontrol edip onaylarsın. İstersen elle doldurursun.
+- PDF ya da fotoğrafı çubuktaki çekmeceye bırak. İlk seferde "Claude okusun" dersen o belge ve sonrakiler kendiliğinden okunur: ad, tür, kurum ve tarihler dolar, belge çekmeceye girer. Yanlış varsa kalemle düzelt. Ayarlar > İçerik'ten kapatırsan alanları kendin doldurursun.
+- **İndirilenler** sekmesi son inen dosyaları gösterir. Belgeyi çekmeceye taşı ya da dosyayı Geri Dönüşüm Kutusu'na at. Sen basmadan hiçbir dosyaya dokunulmaz.
 - Çekmeceye tıklayınca liste ve arama açılır; tarihi yaklaşanlar üstte durur.
 - Bitişe 30 ve 7 gün kala ve son gün Windows bildirimi gelir, çekmecede turuncu nokta çıkar. Program açık olmalı.
-- Belgeler `Belgeler\Evrak Çekmecesi` içinde, türüne göre normal klasörlerde durur. Verdiğin dosya kopyalanır, aslına dokunulmaz.
+- Belgeler `Belgeler\Evrak Çekmecesi` içinde, türüne göre normal klasörlerde durur. Bıraktığın dosya kopyalanır, aslına dokunulmaz; İndirilenler sekmesinden alınan taşınır.
 - Okutma için Claude Code kurulu ve girişi açık olmalı. Yalnız o belge gönderilir; Claude bilgisayardaki başka dosyayı göremez.
 
 ## Windows görev çubuğu
 Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
-Ayarlar `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; yalnız "Claude okusun" dediğin belge Claude'a gider.
+Ayarlar `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
 
 ## Sınırlar
 - Yalnız ana ekranda durur; ikinci ekrandaki Windows çubuğuna dokunmaz.

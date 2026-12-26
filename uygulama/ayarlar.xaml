@@ -19,11 +19,14 @@
     <TextBlock Text="Görünme"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Gorunme}"><ListBoxItem>Hep</ListBoxItem><ListBoxItem>Kenara gelince</ListBoxItem></ListBox>
     <TextBlock><Run Text="Kenar boşluğu"/> <Run Text="{Binding Bosluk, Mode=OneWay}"/></TextBlock><Slider Maximum="40" LargeChange="4" SmallChange="2" Value="{Binding Bosluk}" AutomationProperties.Name="Kenar boşluğu"/>
     <!-- Yalnız "Kenara gelince" seçiliyken anlamlı -->
-    <DockPanel IsEnabled="{Binding Gorunme}" Opacity="{Binding Gorunme}"><Button x:Name="CentikRenk" DockPanel.Dock="Right" Content="Renk" Margin="6,0,0,0" AutomationProperties.Name="Çentiğin rengi"/><CheckBox Content="Gizliyken çentik göster" IsChecked="{Binding Centik}"/></DockPanel>
+    <DockPanel IsEnabled="{Binding Gorunme}" Opacity="{Binding Gorunme}"><Button x:Name="CentikRenk" DockPanel.Dock="Right" Padding="0" Width="32" Height="32" Margin="8,0,0,0" ToolTip="Çentiğin rengini değiştir" AutomationProperties.Name="Çentiğin rengi">
+      <Ellipse Width="20" Height="20" Stroke="{DynamicResource Secili}"><Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{Binding CentikRenk}"/>
+        <Style.Triggers><DataTrigger Binding="{Binding CentikRenk}" Value=""><Setter Property="Fill" Value="{DynamicResource Yazi}"/></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse></Button><CheckBox Content="Gizliyken çentik göster" IsChecked="{Binding Centik}"/></DockPanel>
   </StackPanel></TabItem>
   <TabItem Header="İçerik"><StackPanel>
     <CheckBox Content="Windows görev çubuğunu gizle" IsChecked="{Binding CubukGizle}"/>
     <CheckBox Content="Evrak Çekmecesi" IsChecked="{Binding Cekmece}"/>
+    <CheckBox Content="Çekmecedeki belgeyi Claude okusun" IsChecked="{Binding HemenOku}"/>
     <CheckBox Content="Sağ köşeden masaüstüne git" IsChecked="{Binding Masaustu}"/>
     <CheckBox Content="Başlat düğmesi" IsChecked="{Binding Baslat}"/>
     <CheckBox Content="Ses, ağ ve pil" IsChecked="{Binding Sistem}"/>

@@ -41,8 +41,8 @@ public class Evrak
     }
     public string Yol(Belge b) { return Path.Combine(Klasor, b.Dosya); }
 
-    /// Belgeyi kopyalar; kullanıcının verdiği dosyaya dokunmaz
-    public void Ekle(string kaynak, Belge b) { b.Dosya = Yer(b, Path.GetExtension(kaynak)); Directory.CreateDirectory(Path.GetDirectoryName(Yol(b))); File.Copy(kaynak, Yol(b)); Liste.Add(b); Yaz(); }
+    /// Belgeyi kopyalar; aslına yalnız İndirilenler'den alınırken dokunur, o zaman taşır
+    public void Ekle(string kaynak, Belge b, bool tasi = false) { b.Dosya = Yer(b, Path.GetExtension(kaynak)); Directory.CreateDirectory(Path.GetDirectoryName(Yol(b))); if (tasi) File.Move(kaynak, Yol(b)); else File.Copy(kaynak, Yol(b)); Liste.Add(b); Yaz(); }
     /// Ad ya da tür değiştiyse dosyanın adı ve klasörü de değişir
     public void Degistir(Belge b, Belge yeni)
     {
@@ -85,6 +85,20 @@ public class Evrak
         var l = new List<Belge>();
         foreach (var b in Liste) { var k = Kalan(b, bugun); if (k == null || k < 0 || k > 30) continue; int esik = k == 0 ? 0 : k <= 7 ? 7 : 30; if (esik < b.Haber) { b.Haber = esik; l.Add(b); } }
         if (l.Count > 0) Yaz(); return l;
+    }
+
+    // ---- İndirilenler ----
+    static readonly string[] yarim = { ".crdownload", ".part", ".partial", ".download", ".tmp", ".ini" };
+    /// Son inen en üstte; gizli dosyalar ve yarım inenler yok
+    public static List<FileInfo> Inenler(string klasor, string q)
+    {
+        if (!Directory.Exists(klasor)) return new List<FileInfo>(); var k = Sade(q).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        return new DirectoryInfo(klasor).EnumerateFiles().Where(f => (f.Attributes & (FileAttributes.Hidden | FileAttributes.System)) == 0 && !yarim.Contains(f.Extension.ToLowerInvariant()) && k.All(Sade(f.Name).Contains)).OrderByDescending(f => f.CreationTimeUtc).ToList();
+    }
+    public static string DosyaBilgi(FileInfo f, DateTime bugun)
+    {
+        int g = (int)(bugun.Date - f.CreationTime.Date).TotalDays; double m = f.Length / 1048576.0;
+        return (g == 0 ? "bugün" : g == 1 ? "dün" : f.CreationTime.ToString("dd.MM.yyyy")) + " · " + (m >= 1000 ? (m / 1024).ToString("0.0", tr) + " GB" : m >= 1 ? m.ToString("0.0", tr) + " MB" : Math.Max(1, f.Length / 1024) + " KB");
     }
 
     static string Sade(string s) { return new string((s ?? "").Replace('ı', 'i').Replace('İ', 'I').Normalize(NormalizationForm.FormD).ToLowerInvariant().Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()); }
