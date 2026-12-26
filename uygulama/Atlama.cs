@@ -51,7 +51,7 @@ static partial class Kabuk
         try
         {
             var d = (ISonBelgeler)new SonBelgelerNesnesi(); d.SetAppID(o.Id); var g = typeof(IDiziN).GUID; IDiziN a; if (d.GetList(tur, 10, ref g, out a) != 0) return;
-            var b = new AtlamaBolum { Ad = tur == 1 ? "Sık kullanılanlar" : "Son kullanılanlar" }; uint n; a.GetCount(out n); var iu = new Guid("00000000-0000-0000-C000-000000000046");
+            var b = new AtlamaBolum { Ad = tur == 1 ? Soz.C("Sık kullanılanlar") : Soz.C("Son kullanılanlar") }; uint n; a.GetCount(out n); var iu = new Guid("00000000-0000-0000-C000-000000000046");
             for (uint i = 0; i < n && i < 10; i++)
             {
                 object x; a.GetAt(i, ref iu, out x); string ad = null, yol = null; var k = x as IKabukOge;
@@ -70,7 +70,7 @@ static partial class Kabuk
         {
             int tur = BitConverter.ToInt32(v, y); y += 4; var b = new AtlamaBolum();
             if (tur == 1) { int hangi = BitConverter.ToInt32(v, y); y += 8; SonOku(o, hangi == 1 ? 1 : 0, l); continue; } // 8: tür ve bölüm sonu
-            if (tur == 0) { int u = BitConverter.ToUInt16(v, y); b.Ad = Coz(Encoding.Unicode.GetString(v, y + 2, u * 2)); y += 2 + u * 2; } else b.Ad = "Görevler";
+            if (tur == 0) { int u = BitConverter.ToUInt16(v, y); b.Ad = Coz(Encoding.Unicode.GetString(v, y + 2, u * 2)); y += 2 + u * 2; } else b.Ad = Soz.C("Görevler");
             int adet = BitConverter.ToInt32(v, y); y += 4; l.Add(b);
             for (int j = 0; j < adet && j < 100; j++)
             {
@@ -100,7 +100,7 @@ static partial class Kabuk
         try { ((IPersistFile)k).Save(f, false); Process.Start(new ProcessStartInfo(f) { UseShellExecute = true }); }
         catch (Exception) { Acilamadi(ad); }
     }
-    static void Acilamadi(string ad) { System.Windows.MessageBox.Show(ad + " açılamadı. Taşınmış ya da silinmiş olabilir.", "Görev Adası"); }
+    static void Acilamadi(string ad) { System.Windows.MessageBox.Show(ad + Soz.C(" açılamadı. Taşınmış ya da silinmiş olabilir."), Soz.C("Görev Adası")); }
     /// Belge, listesi açılan uygulamayla açılsın; varsayılan program başka olabilir
     static void BelgeAc(Oge o, object x, string yol, string ad)
     {

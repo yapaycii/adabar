@@ -42,7 +42,7 @@ public static class Dizi
         if (hedef == o || o.KlasorMu || o.CizgiMi || hedef.CizgiMi || !l.Contains(hedef) || (hedef.KlasorMu && hedef.Ic.Contains(o))) return null;
         Cikar(l, o);
         if (hedef.KlasorMu) { hedef.Ic.Add(o); return hedef; }
-        var k = new Oge { Id = "klasor:" + Guid.NewGuid().ToString("N").Substring(0, 8), Ad = "Klasör", Ic = new List<Oge> { hedef, o } };
+        var k = new Oge { Id = "klasor:" + Guid.NewGuid().ToString("N").Substring(0, 8), Ad = Soz.C("Klasör"), Ic = new List<Oge> { hedef, o } };
         l[l.IndexOf(hedef)] = k; return k;
     }
 }
@@ -58,6 +58,10 @@ public class Ayar : INotifyPropertyChanged
     public void Sifirla() { d.Clear(); Bildir(""); }
 
     public string Renk { get { return Al("#0B0D0C"); } set { if (RenkMi(value)) Koy(value); } }
+    public bool Gecis { get { return Al(false); } set { Koy(value); } }      // zemin iki renk arasında geçiş yapar
+    public string Renk2 { get { return Al("#1F4E79"); } set { if (RenkMi(value)) Koy(value); } }
+    public string Vurgu { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // simge arkasındaki işaret; boş: yazı rengi
+    public int VurguGuc { get { return Al(14); } set { Koy(value, 0, 100); } }
     public int Saydam { get { return Al(12); } set { Koy(value, 0, 85); } }
     public int Simge { get { return Al(28); } set { Koy(value, 18, 56); } }
     public int Kose { get { return Al(14); } set { Koy(value, 0, 36); } }
@@ -66,7 +70,7 @@ public class Ayar : INotifyPropertyChanged
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
     public int Gorunme { get { return Al(0); } set { Koy(value, 0, 1); } }  // hep, kenara gelince
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
-    public int Tema { get { return Al(0); } set { Koy(value, 0, 3); } }     // özgün, çizgi, koyu, açık
+    public int Tema { get { return Al(0); } set { Koy(value, 0, 4); } }     // özgün, çizgi, koyu, açık, kullanıcının paketi
     public bool Centik { get { return Al(true); } set { Koy(value); } }     // çubuk gizliyken kenarda iz
     public string CentikRenk { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // boş: yazı rengi
     public bool Cekmece { get { return Al(true); } set { Koy(value); } }    // Evrak Çekmecesi
@@ -75,14 +79,44 @@ public class Ayar : INotifyPropertyChanged
     public bool Baslat { get { return Al(true); } set { Koy(value); } }
     public bool Sistem { get { return Al(true); } set { Koy(value); } }
     public bool Saat { get { return Al(true); } set { Koy(value); } }
+    public bool Pano { get { return Al(true); } set { Koy(value); } }       // kopyalananların geçici listesi
+    public bool Ekranlar { get { return Al(true); } set { Koy(value); } }   // öteki ekranlarda da çubuk
+    public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: Windows'un dili
+    [ScriptIgnore] public int DilSira { get { return Soz.En ? 1 : 0; } set { if (value >= 0) Dil = value == 1 ? "en" : "tr"; } }
+    /// Seçili hazır tema; elle değiştirildiyse -1
+    [ScriptIgnore] public int Hazir
+    {
+        get { return HazirTema.Hepsi.FindIndex(t => t.Renk == Renk && t.Gecis == Gecis && (!Gecis || t.Renk2 == Renk2) && t.Vurgu == Vurgu && t.Guc == VurguGuc && t.Saydam == Saydam); }
+        set { if (value < 0 || value == Hazir) return; var t = HazirTema.Hepsi[value]; d["Renk"] = t.Renk; d["Gecis"] = t.Gecis; if (t.Gecis) d["Renk2"] = t.Renk2; d["Vurgu"] = t.Vurgu; d["VurguGuc"] = t.Guc; d["Saydam"] = t.Saydam; Bildir(""); }
+    }
 
     public static bool RenkMi(string s) { try { return ColorConverter.ConvertFromString(s) is Color; } catch (Exception) { return false; } }
+    public static Color Renge(string s) { return (Color)ColorConverter.ConvertFromString(s); }
+    public static Color Orta(Color a, Color b) { return Color.FromRgb((byte)((a.R + b.R) / 2), (byte)((a.G + b.G) / 2), (byte)((a.B + b.B) / 2)); }
+    public static Brush Boya(Color a, Color b, byte opak) { a.A = b.A = opak; return a == b ? (Brush)new SolidColorBrush(a) : new LinearGradientBrush(a, b, new System.Windows.Point(0, 0), new System.Windows.Point(1, 1)); }
     /// Zemin rengi üstünde daha okunaklı olan: beyaz mı siyah mı
     public static Color YaziRengi(Color c)
     {
         double p = 0.2126 * c.ScR + 0.7152 * c.ScG + 0.0722 * c.ScB; // Sc değerleri zaten doğrusal
         return 1.05 / (p + .05) >= (p + .05) / .05 ? Colors.White : Color.FromRgb(17, 20, 18);
     }
+}
+
+/// Görünüm sekmesindeki hazır temalar
+public class HazirTema
+{
+    public string Ad, Renk, Renk2, Vurgu; public int Guc, Saydam; public bool Gecis { get { return Renk2 != null; } }
+    HazirTema(string ad, string renk, string renk2, string vurgu, int guc, int saydam) { Ad = ad; Renk = renk; Renk2 = renk2; Vurgu = vurgu; Guc = guc; Saydam = saydam; }
+    public static readonly List<HazirTema> Hepsi = new List<HazirTema>
+    {
+        new HazirTema("Gece", "#0B0D0C", null, "", 14, 12), new HazirTema("Kâğıt", "#F4F6F4", null, "", 10, 6), new HazirTema("Cam", "#0B0D0C", null, "", 18, 60), new HazirTema("Grafit", "#2A2E35", null, "#8AB4F8", 28, 8),
+        new HazirTema("Okyanus", "#0C2340", "#14596B", "#6FD6E8", 26, 8), new HazirTema("Orman", "#10291F", "#2C5C40", "#A8E08A", 24, 8), new HazirTema("Akşam", "#33173F", "#8F3A3A", "#FFB37A", 30, 8), new HazirTema("Lavanta", "#E9E3F8", "#CFE4F6", "#6B4FBB", 20, 6)
+    };
+    public string Gorunen { get { return Soz.C(Ad); } }
+    public Color Yazi { get { return Ayar.YaziRengi(Ayar.Orta(Ayar.Renge(Renk), Ayar.Renge(Renk2 ?? Renk))); } }
+    public Brush Firca { get { return Ayar.Boya(Ayar.Renge(Renk), Ayar.Renge(Renk2 ?? Renk), 255); } }
+    public Brush YaziFirca { get { return new SolidColorBrush(Yazi); } }
+    public Brush VurguFirca { get { var c = Vurgu == "" ? Yazi : Ayar.Renge(Vurgu); return new SolidColorBrush(Color.FromArgb((byte)(Math.Min(100, Guc * 2) * 2.55), c.R, c.G, c.B)); } }
 }
 
 public class Veri
@@ -92,13 +126,9 @@ public class Veri
     public int OncekiCubuk { get; set; }
     public Veri() { Ayar = new Ayar(); Ogeler = new List<Oge>(); OncekiCubuk = -1; }
 
-    // 0.1 denemesinin dosyası (veri\ayarlar.json); yalnız okunur
-    public class Eski { public Ayar Ayar { get; set; } public List<EskiKlasor> Klasorler { get; set; } }
-    public class EskiKlasor { public string Ad { get; set; } public List<Oge> Uyg { get; set; } }
-
     public static Veri Oku(string dosya)
     {
-        if (!File.Exists(dosya)) return EskidenAl(Path.Combine(Path.GetDirectoryName(dosya), "ayarlar.json"));
+        if (!File.Exists(dosya)) return null;
         try
         {
             var v = new JavaScriptSerializer().Deserialize<Veri>(File.ReadAllText(dosya));
@@ -114,20 +144,6 @@ public class Veri
         }
     }
     static bool Bozuk(Oge o) { return o == null || o.Id == null || o.Ad == null; }
-    static Veri EskidenAl(string dosya)
-    {
-        if (!File.Exists(dosya)) return null;
-        Eski e; try { e = new JavaScriptSerializer().Deserialize<Eski>(File.ReadAllText(dosya)); } catch (Exception) { return null; }
-        if (e == null || e.Ayar == null || e.Klasorler == null) return null;
-        var v = new Veri { Ayar = e.Ayar }; var var_ = new HashSet<string>();
-        foreach (var k in e.Klasorler.Where(k => k != null && k.Uyg != null))
-        {
-            var l = k.Uyg.Where(o => !Bozuk(o) && var_.Add(o.Id)).ToList();
-            // "Sabitler" bizim açtığımız klasördü, yeni düzende tek sıraya yayılır
-            if (k.Ad == "Sabitler" || l.Count < 2) v.Ogeler.AddRange(l); else v.Ogeler.Add(new Oge { Id = "klasor:" + v.Ogeler.Count, Ad = k.Ad ?? "Klasör", Ic = l });
-        }
-        return v;
-    }
     public void Yaz(string dosya)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(dosya));

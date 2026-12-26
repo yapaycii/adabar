@@ -31,15 +31,16 @@ class Onizleme : SadePencere
 {
     const double En = 200, Boy = 118;
     public Oge O; public List<IntPtr> Acik = new List<IntPtr>(); public double Orta;
-    readonly List<IntPtr> kucukler = new List<IntPtr>(); readonly StackPanel ic = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
-    public Onizleme(Uygulama u) : base(u)
+    readonly Cubuk cubuk; readonly List<IntPtr> kucukler = new List<IntPtr>(); readonly StackPanel ic = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(6) };
+    public Onizleme(Uygulama u, Cubuk c) : base(u)
     {
-        AllowsTransparency = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Content = ic; SetResourceReference(BackgroundProperty, "Zemin"); // saydam pencereye Windows görüntü çizmiyor
-        SourceInitialized += delegate { Kabuk.DwmAyar(H, 33, 2); }; Closing += (s, e) => { e.Cancel = true; Kapan(); }; // 33: yuvarlak köşe
+        cubuk = c;
+        AllowsTransparency = false; ShowActivated = false; SizeToContent = SizeToContent.WidthAndHeight; Content = ic; SetResourceReference(BackgroundProperty, "Panel"); // saydam pencereye Windows görüntü çizmiyor
+        SourceInitialized += delegate { Kabuk.DwmAyar(H, 33, 2); Kabuk.DwmAyar(H, 34, -2); }; Closing += (s, e) => { Kapan(); e.Cancel = !Bitti; }; // 33: yuvarlak köşe, 34: Windows kenar çizgisi çizmesin
     }
     protected override int EkStil { get { return 0x08000000; } }
     /// Yan yana sığmayacak kadar çok pencere varsa liste gösterilir
-    public static bool Sigar(int n) { return n * (En + 16) + 28 <= SystemParameters.PrimaryScreenWidth; }
+    public bool Sigar(int n) { return n * (En + 16) + 28 <= cubuk.E.Width; }
     /// Çubukla önizleme arasındaki boşluk da içeride sayılır
     public bool Icinde(Point f) { return IsVisible && new Rect(Left - 6, Top - 12, ActualWidth + 12, ActualHeight + 24).Contains(f); }
 
@@ -55,11 +56,11 @@ class Onizleme : SadePencere
             var s = new StackPanel(); var u = new DockPanel { Height = 24, Margin = new Thickness(0, 0, 28, 0) }; var i = Uygulama.Resim(o, 16); DockPanel.SetDock(i, Dock.Left); u.Children.Add(i);
             u.Children.Add(new TextBlock { Text = ad, FontSize = 12, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis }); u.Width = yer.Width - 28; u.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(u); s.Children.Add(yer);
             var d = Uygulama.Dugme(s, ad, () => { Kapan(); Kabuk.Gec(h); }); d.ToolTip = null; d.Padding = new Thickness(8, 4, 8, 8);
-            var kapat = Uygulama.Glif("\uE711", "Kapat: " + ad, () => Kabuk.Kapat(h)); kapat.ToolTip = null; kapat.FontSize = 10; kapat.Width = 28; kapat.MinHeight = 28; kapat.Height = 28; kapat.HorizontalAlignment = HorizontalAlignment.Right; kapat.VerticalAlignment = VerticalAlignment.Top; kapat.Margin = new Thickness(0, 2, 4, 0);
+            var kapat = Uygulama.Glif("\uE711", Soz.C("Kapat: ") + ad, () => Kabuk.Kapat(h)); kapat.ToolTip = null; kapat.FontSize = 10; kapat.Width = 28; kapat.MinHeight = 28; kapat.Height = 28; kapat.HorizontalAlignment = HorizontalAlignment.Right; kapat.VerticalAlignment = VerticalAlignment.Top; kapat.Margin = new Thickness(0, 2, 4, 0);
             ic.Children.Add(new Grid { Children = { d, kapat } });
         }
         bool yeni = !IsVisible; if (yeni) { Kabuk.DwmAyar(H, 13, 1); Show(); } // 13: çizilene kadar gizli tut, beyaz parlamasın
-        UpdateLayout(); Yanas(Orta); var m = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice;
+        UpdateLayout(); Yanas(Orta, cubuk); var m = PresentationSource.FromVisual(this).CompositionTarget.TransformToDevice;
         foreach (var y in yerler) { var a = y.Value.TranslatePoint(new Point(), this); Kabuk.KucukYerles(y.Key, new Rect(m.Transform(a), m.Transform(new Point(a.X + y.Value.Width, a.Y + y.Value.Height)))); }
         if (yeni) Dispatcher.BeginInvoke(new Action(() => Kabuk.DwmAyar(H, 13, 0)), DispatcherPriority.ContextIdle);
     }

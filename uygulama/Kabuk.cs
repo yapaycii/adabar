@@ -27,7 +27,6 @@ static partial class Kabuk
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Dort d);
-    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll")] static extern int GetWindowThreadProcessId(IntPtr h, out int pid);
     [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr h);
@@ -149,7 +148,17 @@ static partial class Kabuk
     }
 
     public static IntPtr Onde() { return GetForegroundWindow(); }
-    public static void Gec(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); SetForegroundWindow(h); }
+    public static void Gec(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); OneAl(h); }
+    /// Windows tuş kısayolundan sonra odağı bize bırakmayabiliyor; o zaman öndeki programın girişine kısa süre bağlanılır
+    public static void OneAl(IntPtr h)
+    {
+        if (SetForegroundWindow(h) && GetForegroundWindow() == h) return; int pid, o = GetWindowThreadProcessId(GetForegroundWindow(), out pid), b = GetCurrentThreadId(); if (o == 0 || o == b) return;
+        if (AttachThreadInput(b, o, true)) { SetForegroundWindow(h); AttachThreadInput(b, o, false); }
+    }
+    [DllImport("kernel32.dll")] static extern int GetCurrentThreadId();
+    [DllImport("user32.dll")] static extern bool AttachThreadInput(int a, int b, bool bagla);
+    /// Önde masaüstü mü var
+    public static bool Masaustu(IntPtr h) { var s = Sinif(h); return s == "Progman" || s == "WorkerW"; }
     public static void Kucult(IntPtr h) { PostMessage(h, 0x112, (IntPtr)0xF020, IntPtr.Zero); }
     public static bool Kucuk(IntPtr h) { return IsIconic(h); }
     public static void Kapat(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }
@@ -165,10 +174,13 @@ static partial class Kabuk
         return SHFileOperation(ref i) == 0 && !i.Iptal;
     }
 
+    /// Bu tıklama bizim pencerede başladı. Tıklayınca pencere kısalırsa fare dışarıda kalır, o yüzden yere değil başlangıca bakılır
+    public static bool BizeTiklandi;
     /// Son bakıştan beri başka bir programın üstüne tıklandı mı. Odak bildirimi her zaman gelmediği için fareye bakılır.
     public static bool DisariTiklandi()
     {
-        bool sol = GetAsyncKeyState(1) != 0, sag = GetAsyncKeyState(2) != 0; if (!sol && !sag) return false;
+        bool sol = GetAsyncKeyState(1) != 0, sag = GetAsyncKeyState(2) != 0; if (!sol && !sag) { BizeTiklandi = false; return false; }
+        if (BizeTiklandi) return false;
         Nokta n; int pid; GetCursorPos(out n); GetWindowThreadProcessId(WindowFromPoint(n), out pid); return pid != ben;
     }
 
@@ -190,15 +202,18 @@ static partial class Kabuk
     static CubukVeri CV(IntPtr h) { return new CubukVeri { Boyut = Marshal.SizeOf(typeof(CubukVeri)), H = h }; }
     /// Otomatik gizleme kapanırsa çubuk görünmese de yeri boş kalır
     public static bool CubukYerTutar { get { return (CubukDurumu() & 1) == 0; } }
-    public static bool CubukGorunur { get { return IsWindowVisible(Cubuk); } }
+    public static bool CubukGorunur(bool hepsi) { return Cubuklar(hepsi).Any(IsWindowVisible); }
     public static int CubukDurumu() { var v = CV(Cubuk); return (int)SHAppBarMessage(4, ref v); }
     static void CubukDurumu(int d) { var v = CV(Cubuk); v.L = (IntPtr)d; SHAppBarMessage(10, ref v); }
     /// Otomatik gizleme açılmazsa çubuğun yeri boş kalır, pencereler oraya büyümez.
     /// Bir de tamamen saydam yapılır: Windows onu kendiliğinden göstermeye kalkınca ekranda belirmesin.
-    public static void CubukGizle() { if ((CubukDurumu() & 1) == 0) CubukDurumu(1); Saydam(0); ShowWindow(Cubuk, 0); }
-    static void Saydam(byte a) { var h = Cubuk; SetWindowLong(h, -20, GetWindowLong(h, -20) | 0x80000); SetLayeredWindowAttributes(h, 0, a, 2); }
+    /// hepsi: öteki ekranlardaki Windows çubukları da
+    public static void CubukGizle(bool hepsi) { if ((CubukDurumu() & 1) == 0) CubukDurumu(1); foreach (var h in Cubuklar(hepsi)) { Opak(h, 0); ShowWindow(h, 0); } }
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr ust, IntPtr once, string sinif, string ad);
+    static List<IntPtr> Cubuklar(bool hepsi) { var l = new List<IntPtr> { Cubuk }; var h = IntPtr.Zero; while (hepsi && (h = FindWindowEx(IntPtr.Zero, h, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero) l.Add(h); return l; }
+    public static void IkincilerGeri() { foreach (var h in Cubuklar(true).Skip(1)) { Opak(h, 255); ShowWindow(h, 5); } }
     public static void CubukGoster() { ShowWindow(Cubuk, 5); }
-    public static void CubukGeriAl(int onceki) { CubukDurumu(onceki); Saydam(255); ShowWindow(Cubuk, 5); }
+    public static void CubukGeriAl(int onceki) { CubukDurumu(onceki); Opak(Cubuk, 255); ShowWindow(Cubuk, 5); IkincilerGeri(); }
 
     // ---- Windows'un kendi panelleri ----
     const string TasmaSinifi = "TopLevelWindowForOverflowXamlIsland";
@@ -234,8 +249,8 @@ static partial class Kabuk
     public static void OndeDegisince(Action f) { olay = delegate { f(); }; SetWinEventHook(3, 3, IntPtr.Zero, olay, 0, 0, 0); }
 
     /// Başlat, takvim, hızlı ayarlar ve gizli simgeler ekranın altından değil çubuğun yanından açılsın.
-    /// true: panel daha yerine oturmadı, birkaç milisaniye sonra yine çağır
-    public static bool PanelYerles(bool ustte, int cubukUst, int cubukAlt, int orta)
+    /// true: panel daha yerine oturmadı, birkaç milisaniye sonra yine çağır. e: panelin açıldığı ekran
+    public static bool PanelYerles(System.Drawing.Rectangle e, bool ustte, int cubukUst, int cubukAlt, int orta)
     {
         var h = GetForegroundWindow();
         if (h != panel)
@@ -244,7 +259,7 @@ static partial class Kabuk
             if (tur == Panel.Hizli || tur == Panel.Tasma) { sakli = true; Opak(h, 0); }
         }
         if (tur == Panel.Degil) return false; bool acele = panelSure.ElapsedMilliseconds < 700; if (!acele) PanelGoster(); // ne olursa olsun saydam kalmasın
-        Dort d, b; GetWindowRect(h, out d); var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds; int en = d.Sag - d.Sol, boy = d.Alt - d.Ust;
+        Dort d, b; GetWindowRect(h, out d); int en = d.Sag - d.Sol, boy = d.Alt - d.Ust;
         // Tam genişlikteki Başlat penceresinin içi kaydırılamaz; küçük olanlar da bildirimdir
         if (tur == Panel.Buyuk && (en >= e.Width || boy < e.Height / 2)) return false;
         // Pencere panelden uzundur; görünen kısım pencerenin bölgesidir. Açılırken büyüdüğü için durmasını bekle.
@@ -260,20 +275,27 @@ static partial class Kabuk
         if (x != d.Sol || y != d.Ust) { if (!eskiYer.ContainsKey(h)) eskiYer[h] = d; SetWindowPos(h, IntPtr.Zero, x, y, 0, 0, 0x15); }
         PanelGoster(); return suruyor || acele;
     }
+    /// Panelin açıldığı ekranda bizim çubuk yoksa Windows'un koyduğu yerde kalsın
+    public static void PanelBirak() { PanelGoster(); panel = GetForegroundWindow(); tur = Panel.Degil; }
+    public static System.Drawing.Point PencereOrtasi(IntPtr h) { Dort d; GetWindowRect(h, out d); return new System.Drawing.Point((d.Sol + d.Sag) / 2, (d.Ust + d.Alt) / 2); }
     // shortcut: çökmede paneller taşındığı yerde kalır (bekçi eski yeri bilmez), oturum açılınca düzelir
     public static void PanelGeri() { PanelGoster(); foreach (var k in eskiYer) SetWindowPos(k.Key, IntPtr.Zero, k.Value.Sol, k.Value.Ust, 0, 0, 0x15); eskiYer.Clear(); }
 
     // ---- ekranda yer ayırma (AppBar) ----
-    static bool kayitli;
-    public static Dort YerAyir(IntPtr h, int mesaj, bool ustte, int boy)
+    static readonly HashSet<IntPtr> kayitli = new HashSet<IntPtr>();
+    public static Dort YerAyir(IntPtr h, int mesaj, bool ustte, int boy, System.Drawing.Rectangle e)
     {
-        var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds; var v = CV(h);
-        if (!kayitli) { v.Mesaj = mesaj; SHAppBarMessage(0, ref v); kayitli = true; }
+        var v = CV(h); if (kayitli.Add(h)) { v.Mesaj = mesaj; SHAppBarMessage(0, ref v); }
         v.Kenar = ustte ? 1 : 3; v.D = new Dort { Sol = e.Left, Sag = e.Right, Ust = ustte ? e.Top : e.Bottom - boy, Alt = ustte ? e.Top + boy : e.Bottom };
         SHAppBarMessage(2, ref v); if (ustte) v.D.Alt = v.D.Ust + boy; else v.D.Ust = v.D.Alt - boy;
         SHAppBarMessage(3, ref v); return v.D;
     }
-    public static void YerBirak(IntPtr h) { if (!kayitli) return; var v = CV(h); SHAppBarMessage(1, ref v); kayitli = false; }
+    public static void YerBirak(IntPtr h) { if (!kayitli.Remove(h)) return; var v = CV(h); SHAppBarMessage(1, ref v); }
+
+    // ---- ekranlar ----
+    /// Ana ekran başta
+    public static List<System.Drawing.Rectangle> Ekranlar() { return System.Windows.Forms.Screen.AllScreens.OrderBy(s => s.Primary ? 0 : 1).Select(s => s.Bounds).ToList(); }
+    public static System.Drawing.Rectangle CalismaAlani(System.Drawing.Rectangle e) { return System.Drawing.Rectangle.Intersect(e, System.Windows.Forms.Screen.FromRectangle(e).WorkingArea); }
 
     // ---- ses ----
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class SesNesnesi { }
@@ -301,7 +323,7 @@ static partial class Kabuk
     public static void Baslat(Oge u)
     {
         try { Process.Start(new ProcessStartInfo(Yol(u.Id)) { UseShellExecute = true }); }
-        catch (Exception e) { MessageBox.Show(u.Ad + " açılamadı. Kaldırılmış ya da taşınmış olabilir.\n\n" + e.Message, "Görev Adası"); }
+        catch (Exception e) { MessageBox.Show(u.Ad + Soz.C(" açılamadı. Kaldırılmış ya da taşınmış olabilir.") + "\n\n" + e.Message, Soz.C("Görev Adası")); }
     }
 
     static readonly Dictionary<string, ImageSource> simgeler = new Dictionary<string, ImageSource>();
@@ -331,24 +353,23 @@ static partial class Kabuk
         finally { if (h != IntPtr.Zero) DeleteObject(h); }
     }
 
-    /// 0 normal, 1 ekranı kaplayan pencere, 2 tam ekran (oyun, video), -1 değişmedi say
-    public static int OndekiDurum()
+    /// 0 normal, 2 tam ekran (oyun, video), -1 değişmedi say, -2 öndeki pencere bu ekranda değil
+    public static int OndekiDurum(System.Drawing.Rectangle e)
     {
-        var h = GetForegroundWindow(); int pid; Dort d;
-        GetWindowThreadProcessId(h, out pid);
-        if (h == IntPtr.Zero || pid == ben) return -1;
-        var s = new StringBuilder(128); GetClassName(h, s, 128);
-        switch (s.ToString())
+        var h = GetForegroundWindow(); int pid; Dort d; GetWindowThreadProcessId(h, out pid); if (h == IntPtr.Zero || pid == ben) return -1;
+        switch (Sinif(h))
         {
-            case "Progman": case "WorkerW": return 0;
-            case "Shell_TrayWnd": case "TopLevelWindowForOverflowXamlIsland": case "XamlExplorerHostIslandWindow": case "Windows.UI.Core.CoreWindow": return -1;
+            case "Progman": case "WorkerW": return -2;
+            case "Shell_TrayWnd": case "Shell_SecondaryTrayWnd": case "TopLevelWindowForOverflowXamlIsland": case "XamlExplorerHostIslandWindow": case "Windows.UI.Core.CoreWindow": return -1;
         }
-        GetWindowRect(h, out d);
-        var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
-        if (d.Sol >= e.Right || d.Sag <= e.Left || d.Ust >= e.Bottom || d.Alt <= e.Top) return 0; // başka ekranda
-        bool baslikli = (GetWindowLong(h, -16) & 0xC00000) == 0xC00000;
-        if (!baslikli && d.Sol <= e.Left && d.Ust <= e.Top && d.Sag >= e.Right && d.Alt >= e.Bottom) return 2;
-        return IsZoomed(h) ? 1 : 0;
+        GetWindowRect(h, out d); if (d.Sol >= e.Right || d.Sag <= e.Left || d.Ust >= e.Bottom || d.Alt <= e.Top) return -2;
+        return TamKaplar(h, e) ? 2 : 0;
+    }
+    /// Başlıksız ve ekranı bütünüyle kaplıyor
+    public static bool TamKaplar(IntPtr h, System.Drawing.Rectangle e)
+    {
+        Dort d; if (!IsWindowVisible(h) || IsIconic(h) || (GetWindowLong(h, -16) & 0xC00000) == 0xC00000) return false;
+        GetWindowRect(h, out d); return d.Sol <= e.Left && d.Ust <= e.Top && d.Sag >= e.Right && d.Alt >= e.Bottom;
     }
 
     public static void Kisayol(string lnk, string hedef, string arg, string simge, string kimlik)

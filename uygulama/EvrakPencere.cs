@@ -17,64 +17,65 @@ class EvrakPencere : SadePencere
     public readonly Evrak E; public double Orta; readonly Queue<Is> sira = new Queue<Is>(); readonly List<Is> isler = new List<Is>(); readonly Dictionary<Belge, string> yeniler = new Dictionary<Belge, string>(); Is yeni; Belge eski; bool calisiyor; CancellationTokenSource okuma; bool tut; DateTime sonBakis;
     /// Çekmeceye girecek dosya. Hata doluysa Claude okuyamadı, kullanıcıyı bekliyor
     class Is { public string Dosya, Hata; public bool Tasi; public readonly CancellationTokenSource Iptal = new CancellationTokenSource(); }
-    readonly Border dis = new Border { CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 14, 14) }; readonly TextBlock baslik = new TextBlock { FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
-    readonly StackPanel cekmece, kart, satirlar, claude; readonly TextBox ara, ad, kurum, tarih, bitis; readonly ListBox tur; readonly TextBlock bos, dosyaAdi, mesaj, bitisNot, okutNot, araYazi; readonly Grid araKutu; readonly Button okut, kaydet, cop; readonly ListBox sekme; readonly ListBoxItem evrakSekme;
+    readonly Border dis = new Border { CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 14) }; readonly TextBlock baslik = new TextBlock { FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+    readonly StackPanel cekmece, kart, satirlar, claude; readonly TextBox ara, ad, kurum, tarih, bitis; readonly ListBox tur; readonly TextBlock bos, dosyaAdi, mesaj, bitisNot, okutNot, araYazi; readonly Grid araKutu; readonly Button okut, kaydet, cop; readonly ListBox sekme; readonly ListBoxItem evrakSekme; readonly ScrollViewer kaydir; // sekme değişince boyu küçülmez, sekmeler farenin altından kaymaz
 
     public EvrakPencere(Uygulama u, Evrak e) : base(u)
     {
-        E = e; Width = 340; SizeToContent = SizeToContent.Height; Title = "Evrak Çekmecesi"; dis.SetResourceReference(Border.BackgroundProperty, "Zemin"); dis.SetResourceReference(Border.BorderBrushProperty, "Secili");
+        E = e; Width = 340; SizeToContent = SizeToContent.Height; Title = Soz.C("Evrak Çekmecesi"); dis.SetResourceReference(Border.BackgroundProperty, "Panel");
         var g = Uygulama.Xaml<Grid>("evrak.xaml"); Func<string, object> b = g.FindName;
         cekmece = (StackPanel)b("Cekmece"); kart = (StackPanel)b("Kart"); satirlar = (StackPanel)b("Satirlar"); claude = (StackPanel)b("ClaudeBolumu"); ara = (TextBox)b("Ara"); araKutu = (Grid)b("AraKutu"); araYazi = (TextBlock)b("AraYazi"); ad = (TextBox)b("Ad"); kurum = (TextBox)b("Kurum"); tarih = (TextBox)b("Tarih"); bitis = (TextBox)b("Bitis");
         tur = (ListBox)b("Tur"); bos = (TextBlock)b("Bos"); dosyaAdi = (TextBlock)b("DosyaAdi"); mesaj = (TextBlock)b("Mesaj"); bitisNot = (TextBlock)b("BitisNot"); okutNot = (TextBlock)b("OkutNot"); okut = (Button)b("Okut"); kaydet = (Button)b("Kaydet"); cop = (Button)b("Cop"); sekme = (ListBox)b("Sekme"); evrakSekme = (ListBoxItem)b("EvrakSekme");
-        foreach (var t in Evrak.Turler) tur.Items.Add(new ListBoxItem { Content = t });
-        var ust = new DockPanel { Margin = new Thickness(0, 0, -6, 6) }; var x = Uygulama.Glif("\uE711", "Kapat", Hide); x.FontSize = 11; DockPanel.SetDock(x, Dock.Right); ust.Children.Add(x); ust.Children.Add(baslik);
+        foreach (var t in Evrak.Turler) tur.Items.Add(new ListBoxItem { Content = Soz.C(t) });
+        var ust = new DockPanel { Margin = new Thickness(0, 0, -6, 6) }; var x = Uygulama.Glif("\uE711", Soz.C("Kapat"), Hide); x.FontSize = 11; DockPanel.SetDock(x, Dock.Right); ust.Children.Add(x); ust.Children.Add(baslik);
         var s = new StackPanel(); s.Children.Add(ust); s.Children.Add(g); dis.Child = s; Content = dis;
 
-        SizeChanged += delegate { if (IsVisible) Yanas(Orta); }; PreviewKeyDown += (o, k) => { if (k.Key == Key.Escape) Hide(); }; Closing += (o, c) => { c.Cancel = true; Hide(); }; Deactivated += delegate { if (!tut) Hide(); };
+        SizeChanged += delegate { if (IsVisible) Yanas(Orta); }; PreviewKeyDown += (o, k) => { if (k.Key == Key.Escape) Hide(); }; Closing += (o, c) => { Hide(); c.Cancel = !Bitti; }; Deactivated += delegate { if (!tut) Hide(); };
         AllowDrop = true; Drop += (o, d) => Birak(d); ara.TextChanged += delegate { Doldur(); };
         ((Button)b("Ekle")).Click += delegate { Sec(); }; ((Button)b("Klasor")).Click += delegate { string k = Inen ? Program.InenKlasoru : E.Klasor; if (!Inen) Directory.CreateDirectory(k); Baslat(k); };
         ((Button)b("Bak")).Click += delegate { Baslat(yeni != null ? yeni.Dosya : E.Yol(eski)); }; ((Button)b("Vazgec")).Click += delegate { Siradaki(); };
         okut.Click += delegate { if (okuma != null) okuma.Cancel(); else if (eski != null) Okut(); else KendiOkusun(); }; kaydet.Click += delegate { Kaydet(); }; cop.Click += delegate { CopeAt(); };
-        sekme.SelectionChanged += delegate { if (ara.Text != "") ara.Text = ""; else Doldur(); ara.Focus(); };
-        IsVisibleChanged += delegate { if (!IsVisible && isler.Count == 0) yeniler.Clear(); };
+        kaydir = (ScrollViewer)b("Kaydir"); sekme.SelectionChanged += delegate { kaydir.MinHeight = Math.Max(kaydir.MinHeight, kaydir.ActualHeight); if (ara.Text != "") ara.Text = ""; else Doldur(); ara.Focus(); };
+        IsVisibleChanged += delegate { if (!IsVisible) kaydir.MinHeight = 0; if (!IsVisible && isler.Count == 0) yeniler.Clear(); };
     }
 
     /// Dosya seçme ya da soru penceresi açık
     public bool Mesgul { get { return tut; } }
-    public void Ac() { E.Gor(DateTime.Now); if (yeni == null && eski == null) Liste(); Show(); UpdateLayout(); Yanas(Orta); OneGetir(); if (cekmece.IsVisible) ara.Focus(); U.Cubuk.Yenile(); }
-    void Liste() { yeni = null; eski = null; baslik.Text = "Evrak Çekmecesi"; kart.Visibility = Visibility.Collapsed; cekmece.Visibility = Visibility.Visible; ara.Text = ""; Doldur(); }
-    void Baslat(string yol) { try { Process.Start(new ProcessStartInfo(yol) { UseShellExecute = true }); } catch (Exception e) { Uyar("Açılamadı: " + e.Message); } }
-    void Uyar(string s) { tut = true; MessageBox.Show(this, s, "Evrak Çekmecesi"); tut = false; }
+    public bool Bosta { get { return !IsVisible && !calisiyor && isler.Count == 0 && sira.Count == 0 && yeni == null && eski == null && yeniler.Count == 0; } }
+    public void Ac() { E.Gor(DateTime.Now); if (yeni == null && eski == null) Liste(); Show(); UpdateLayout(); Yanas(Orta); OneGetir(); if (cekmece.IsVisible) ara.Focus(); U.Yenile(); }
+    void Liste() { yeni = null; eski = null; baslik.Text = Soz.C("Evrak Çekmecesi"); kart.Visibility = Visibility.Collapsed; cekmece.Visibility = Visibility.Visible; ara.Text = ""; Doldur(); }
+    void Baslat(string yol) { try { Process.Start(new ProcessStartInfo(yol) { UseShellExecute = true }); } catch (Exception e) { Uyar(Soz.C("Açılamadı: ") + e.Message); } }
+    void Uyar(string s) { tut = true; MessageBox.Show(this, s, Soz.C("Evrak Çekmecesi")); tut = false; }
 
     // ---- liste ----
     bool Inen { get { return sekme.SelectedIndex == 1; } }
     void Doldur()
     {
-        satirlar.Children.Clear(); string q = ara.Text.Trim(); evrakSekme.Content = yeniler.Count > 0 ? "Evraklar, " + yeniler.Count + " yeni" : "Evraklar";
+        satirlar.Children.Clear(); string q = ara.Text.Trim(); evrakSekme.Content = yeniler.Count > 0 ? string.Format(Soz.C("Evraklar, {0} yeni"), yeniler.Count) : Soz.C("Evraklar");
         if (Inen) InenDoldur(q); else EvrakDoldur(q);
-        bos.Visibility = satirlar.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed; bos.Text = q != "" ? "Bununla eşleşen dosya yok." : Inen ? "İndirilenler boş." : "PDF ya da fotoğrafı çubuktaki çekmeceye bırak.";
-        araKutu.Visibility = !Inen && E.Liste.Count == 0 ? Visibility.Collapsed : Visibility.Visible; araYazi.Visibility = ara.Text == "" ? Visibility.Visible : Visibility.Collapsed; araYazi.Text = Inen ? "Dosya adı ara" : "Ad, tür, kurum ya da tarih ara";
+        bos.Visibility = satirlar.Children.Count == 0 ? Visibility.Visible : Visibility.Collapsed; bos.Text = q != "" ? Soz.C("Bununla eşleşen dosya yok.") : Inen ? Soz.C("İndirilenler boş.") : Soz.C("PDF ya da fotoğrafı çubuktaki çekmeceye bırak.");
+        araKutu.Visibility = !Inen && E.Liste.Count == 0 ? Visibility.Collapsed : Visibility.Visible; araYazi.Visibility = ara.Text == "" ? Visibility.Visible : Visibility.Collapsed; araYazi.Text = Inen ? Soz.C("Dosya adı ara") : Soz.C("Ad, tür, kurum ya da tarih ara");
     }
     void EvrakDoldur(string q)
     {
         bool hepsi = q == ""; var yeniL = hepsi ? yeniler.Keys.ToList() : new List<Belge>(); var yakin = hepsi ? E.Yaklasan(DateTime.Now).Except(yeniL).ToList() : new List<Belge>(); var l = E.Ara(q).Except(yakin).Except(yeniL).ToList();
         if (hepsi) foreach (var i in isler) IsSatir(i);
-        if (yeniL.Count > 0) { Ayrac("Yeni eklendi, tarihlere bir bak"); foreach (var b in yeniL) Satir(b, false); }
-        if (yakin.Count > 0) { Ayrac("Yaklaşanlar"); foreach (var b in yakin) Satir(b, true); }
-        if (l.Count > 0 && satirlar.Children.Count > 0) Ayrac("Diğerleri"); foreach (var b in l) Satir(b, false);
+        if (yeniL.Count > 0) { Ayrac(Soz.C("Yeni eklendi, tarihlere bir bak")); foreach (var b in yeniL) Satir(b, false); }
+        if (yakin.Count > 0) { Ayrac(Soz.C("Yaklaşanlar")); foreach (var b in yakin) Satir(b, true); }
+        if (l.Count > 0 && satirlar.Children.Count > 0) Ayrac(Soz.C("Diğerleri")); foreach (var b in l) Satir(b, false);
     }
     /// Son 50 dosya; gerisi aramayla bulunur
     void InenDoldur(string q)
     {
         List<FileInfo> l; try { l = Evrak.Inenler(Program.InenKlasoru, q); } catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; l = new List<FileInfo>(); }
-        foreach (var f in l.Take(50)) InenSatir(f); if (l.Count > 50) Ayrac(l.Count + " dosyadan son 50'si. Diğerleri için ara.");
+        foreach (var f in l.Take(50)) InenSatir(f); if (l.Count > 50) Ayrac(string.Format(Soz.C("{0} dosyadan son 50'si. Diğerleri için ara."), l.Count));
     }
     void InenSatir(FileInfo f)
     {
         var i = isler.FirstOrDefault(x => x.Dosya == f.FullName); string yol = f.FullName;
-        var r = new DockPanel(); var c = Kucuk("\uE74D", "Çöpe at: " + f.Name, () => { tut = true; bool t = Kabuk.CopeAt(yol, H); tut = false; if (!t) Uyar("Çöpe atılamadı. Dosya başka bir programda açık olabilir."); Doldur(); }); r.Children.Add(c);
-        if (Tanidik(yol)) r.Children.Add(Kucuk("\uE8DE", "Çekmeceye taşı: " + f.Name, () => Al(new[] { yol }, true)));
-        r.Children.Add(Yazi(f.Name, i == null ? Evrak.DosyaBilgi(f, DateTime.Now) : i.Hata ?? "Claude okuyor…", "Aç: " + f.Name, () => { if (kurulum.Contains(f.Extension.ToLowerInvariant())) Goster(yol); else Baslat(yol); Hide(); })); satirlar.Children.Add(r);
+        var r = new DockPanel(); var c = Kucuk("\uE74D", Soz.C("Çöpe at: ") + f.Name, () => { tut = true; bool t = Kabuk.CopeAt(yol, H); tut = false; if (!t) Uyar(Soz.C("Çöpe atılamadı. Dosya başka bir programda açık olabilir.")); Doldur(); }); r.Children.Add(c);
+        if (Tanidik(yol)) r.Children.Add(Kucuk("\uE8DE", Soz.C("Çekmeceye taşı: ") + f.Name, () => Al(new[] { yol }, true)));
+        r.Children.Add(Yazi(f.Name, i == null ? Evrak.DosyaBilgi(f, DateTime.Now) : i.Hata ?? Soz.C("Claude okuyor…"), Soz.C("Aç: ") + f.Name, () => { if (kurulum.Contains(f.Extension.ToLowerInvariant())) Goster(yol); else Baslat(yol); Hide(); })); satirlar.Children.Add(r);
     }
     /// Bunlar tek tıkla çalışmasın, klasörde gösterilsin
     static readonly string[] kurulum = { ".exe", ".msi", ".msix", ".appx", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".jar", ".scr", ".reg", ".lnk", ".hta", ".com" };
@@ -82,24 +83,24 @@ class EvrakPencere : SadePencere
     /// Okunan ya da okunamayan dosyanın satırı
     void IsSatir(Is i)
     {
-        var r = new DockPanel(); r.Children.Add(Kucuk("\uE711", "Vazgeç: " + Path.GetFileName(i.Dosya), () => { i.Iptal.Cancel(); isler.Remove(i); Doldur(); }));
-        r.Children.Add(Yazi(Path.GetFileName(i.Dosya), i.Hata == null ? "Claude okuyor…" : i.Hata + " Doldurmak için tıkla.", Path.GetFileName(i.Dosya), i.Hata == null ? (Action)null : () => { isler.Remove(i); eski = null; yeni = i; YeniKart(); })); satirlar.Children.Add(r);
+        var r = new DockPanel(); r.Children.Add(Kucuk("\uE711", Soz.C("Vazgeç: ") + Path.GetFileName(i.Dosya), () => { i.Iptal.Cancel(); isler.Remove(i); Doldur(); }));
+        r.Children.Add(Yazi(Path.GetFileName(i.Dosya), i.Hata == null ? Soz.C("Claude okuyor…") : i.Hata + Soz.C(" Doldurmak için tıkla."), Path.GetFileName(i.Dosya), i.Hata == null ? (Action)null : () => { isler.Remove(i); eski = null; yeni = i; YeniKart(); }, i.Hata != null)); satirlar.Children.Add(r);
     }
     static Button Kucuk(string g, string ad, Action a) { var b = Uygulama.Glif(g, ad, a); b.FontSize = 12; DockPanel.SetDock(b, Dock.Right); return b; }
-    static Button Yazi(string ust, string alt, string ad, Action a)
+    static Button Yazi(string ust, string alt, string ad, Action a, bool uzun = false)
     {
-        var i = new StackPanel(); i.Children.Add(new TextBlock { Text = ust, TextTrimming = TextTrimming.CharacterEllipsis }); bool uzun = alt.Contains("\n") || alt.EndsWith("tıkla.");
+        var i = new StackPanel(); i.Children.Add(new TextBlock { Text = ust, TextTrimming = TextTrimming.CharacterEllipsis }); uzun = uzun || alt.Contains("\n");
         i.Children.Add(new TextBlock { Text = alt, FontSize = 12, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = uzun ? TextWrapping.Wrap : TextWrapping.NoWrap });
         var d = Uygulama.Dugme(i, ad, a); d.ToolTip = null; d.Padding = new Thickness(10, 6, 6, 6); d.HorizontalContentAlignment = HorizontalAlignment.Stretch; return d;
     }
     void Ayrac(string s) { satirlar.Children.Add(new TextBlock { Text = s, FontSize = 12, Opacity = .8, Margin = new Thickness(10, 6, 0, 2) }); }
     void Satir(Belge b, bool yakin)
     {
-        var k = Evrak.Kalan(b, DateTime.Now); string not_, alt = string.Join(" · ", new[] { b.Tur, k == null ? "" : yakin ? Evrak.KalanYazi(k.Value) : "bitiş " + Evrak.Goster(b.Bitis), b.Kurum }.Where(s => !string.IsNullOrEmpty(s)));
-        if (!yakin && yeniler.TryGetValue(b, out not_) && ara.Text.Trim() == "") alt = string.Join("\n", new[] { string.IsNullOrEmpty(b.Kurum) ? b.Tur : b.Tur + " · " + b.Kurum, string.IsNullOrEmpty(b.Tarih) ? "" : "Belge tarihi " + Evrak.Goster(b.Tarih), k == null ? "Bitiş tarihi bulunamadı" : "Bitiş " + Evrak.Goster(b.Bitis), not_ }.Where(s => !string.IsNullOrEmpty(s)));
-        var r = new DockPanel(); r.Children.Add(Kucuk("\uE70F", "Düzenle: " + b.Ad, () => Duzenle(b)));
+        var k = Evrak.Kalan(b, DateTime.Now); string not_, alt = string.Join(" · ", new[] { Soz.C(b.Tur ?? ""), k == null ? "" : yakin ? Evrak.KalanYazi(k.Value) : Soz.C("bitiş ") + Evrak.Goster(b.Bitis), b.Kurum }.Where(s => !string.IsNullOrEmpty(s)));
+        if (!yakin && yeniler.TryGetValue(b, out not_) && ara.Text.Trim() == "") alt = string.Join("\n", new[] { Soz.C(b.Tur ?? "") + (string.IsNullOrEmpty(b.Kurum) ? "" : " · " + b.Kurum), string.IsNullOrEmpty(b.Tarih) ? "" : Soz.C("Belge tarihi ") + Evrak.Goster(b.Tarih), k == null ? Soz.C("Bitiş tarihi bulunamadı") : Soz.C("Bitiş ") + Evrak.Goster(b.Bitis), not_ }.Where(s => !string.IsNullOrEmpty(s)));
+        var r = new DockPanel(); r.Children.Add(Kucuk("\uE70F", Soz.C("Düzenle: ") + b.Ad, () => Duzenle(b)));
         if (yakin) { var n = new Border { Width = 4, CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 10, 0, 10), Background = Uygulama.Turuncu }; DockPanel.SetDock(n, Dock.Left); r.Children.Add(n); }
-        r.Children.Add(Yazi(b.Ad, alt, "Aç: " + b.Ad, () => { if (File.Exists(E.Yol(b))) { Baslat(E.Yol(b)); Hide(); } else Uyar("Dosya çekmece klasöründe yok. Taşınmış ya da silinmiş olabilir:\n" + E.Yol(b)); })); satirlar.Children.Add(r);
+        r.Children.Add(Yazi(b.Ad, alt, Soz.C("Aç: ") + b.Ad, () => { if (File.Exists(E.Yol(b))) { Baslat(E.Yol(b)); Hide(); } else Uyar(Soz.C("Dosya çekmece klasöründe yok. Taşınmış ya da silinmiş olabilir:") + "\n" + E.Yol(b)); })); satirlar.Children.Add(r);
     }
 
     // ---- ekleme ----
@@ -112,7 +113,7 @@ class EvrakPencere : SadePencere
     }
     void Sec()
     {
-        var d = new Microsoft.Win32.OpenFileDialog { Title = "Belge seç", Multiselect = true, Filter = "Belge|" + string.Join(";", Evrak.Uzantilar.Select(u => "*" + u)) };
+        var d = new Microsoft.Win32.OpenFileDialog { Title = Soz.C("Belge seç"), Multiselect = true, Filter = Soz.C("Belge") + "|" + string.Join(";", Evrak.Uzantilar.Select(u => "*" + u)) };
         tut = true; bool? t = d.ShowDialog(this); tut = false; if (t == true) Al(d.FileNames);
     }
     public void Al(string[] l, bool inen = false)
@@ -120,7 +121,7 @@ class EvrakPencere : SadePencere
         if (!inen) sekme.SelectedIndex = 0; isler.RemoveAll(x => x.Hata != null && l.Contains(x.Dosya));
         foreach (var f in l.Where(f => Tanidik(f) && isler.All(x => x.Dosya != f))) { var i = new Is { Dosya = f, Tasi = inen }; if (U.A.HemenOku) isler.Add(i); else sira.Enqueue(i); }
         if (yeni == null && eski == null && sira.Count > 0) Siradaki(); // açık kart varsa sırada bekler
-        Calis(); if (inen && IsVisible) { if (cekmece.IsVisible) Doldur(); } else Ac(); if (!l.Any(Tanidik)) Uyar("Çekmeceye yalnız PDF ve fotoğraf konabiliyor.");
+        Calis(); if (inen && IsVisible) { if (cekmece.IsVisible) Doldur(); } else Ac(); if (!l.Any(Tanidik)) Uyar(Soz.C("Çekmeceye yalnız PDF ve fotoğraf konabiliyor."));
     }
     /// Sıradakileri Claude'a okutur ve çekmeceye koyar; pencere kapalıyken de sürer
     async void Calis()
@@ -135,8 +136,8 @@ class EvrakPencere : SadePencere
             }
             catch (OperationCanceledException) { isler.Remove(i); }
             catch (OkumaHatasi e) { i.Hata = e.Message; }
-            catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; i.Hata = "Çekmeceye konamadı: " + e.Message; }
-            if (cekmece.IsVisible) Doldur(); U.Cubuk.Yenile();
+            catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; i.Hata = Soz.C("Çekmeceye konamadı: ") + e.Message; }
+            if (cekmece.IsVisible) Doldur(); U.Yenile();
         }
         calisiyor = false;
     }
@@ -152,9 +153,9 @@ class EvrakPencere : SadePencere
     void Duzenle(Belge b) { yeni = null; eski = b; Kart(b, b.Dosya); }
     void Kart(Belge b, string dosya)
     {
-        baslik.Text = eski != null ? "Belgeyi düzenle" : sira.Count > 0 ? "Yeni belge, sırada " + sira.Count + " tane daha" : "Yeni belge";
+        baslik.Text = eski != null ? Soz.C("Belgeyi düzenle") : sira.Count > 0 ? string.Format(Soz.C("Yeni belge, sırada {0} tane daha"), sira.Count) : Soz.C("Yeni belge");
         cekmece.Visibility = Visibility.Collapsed; kart.Visibility = Visibility.Visible; claude.Visibility = Visibility.Visible; cop.Visibility = eski != null ? Visibility.Visible : Visibility.Collapsed;
-        dosyaAdi.Text = dosya; kaydet.Content = eski != null ? "Kaydet" : "Çekmeceye koy"; OkumaDurumu(false); Mesaj("", false); Yerlestir(b, "");
+        dosyaAdi.Text = dosya; kaydet.Content = eski != null ? Soz.C("Kaydet") : Soz.C("Çekmeceye koy"); OkumaDurumu(false); Mesaj("", false); Yerlestir(b, "");
     }
     void Yerlestir(Belge b, string not_)
     {
@@ -162,7 +163,7 @@ class EvrakPencere : SadePencere
         bitisNot.Text = not_; bitisNot.Visibility = not_ == "" ? Visibility.Collapsed : Visibility.Visible;
     }
     void Mesaj(string s, bool hata) { mesaj.Text = s; mesaj.Visibility = s == "" ? Visibility.Collapsed : Visibility.Visible; if (hata) mesaj.Foreground = Uygulama.Turuncu; else mesaj.SetResourceReference(TextBlock.ForegroundProperty, "Yazi"); }
-    void OkumaDurumu(bool v) { okut.Content = v ? "Okumayı durdur" : "Claude okusun"; okutNot.Text = v ? "Claude okuyor, birkaç saniye sürer…" : U.A.HemenOku || eski != null ? "Belge okunmak için Claude'a gönderilir." : "Bu belge ve bundan sonra bırakacakların Claude'a gönderilir, alanları o doldurur. Ayarlar'dan kapatabilirsin."; }
+    void OkumaDurumu(bool v) { okut.Content = v ? Soz.C("Okumayı durdur") : Soz.C("Claude okusun"); okutNot.Text = v ? Soz.C("Claude okuyor, birkaç saniye sürer…") : U.A.HemenOku || eski != null ? Soz.C("Belge okunmak için Claude'a gönderilir.") : Soz.C("Bu belge ve bundan sonra bırakacakların Claude'a gönderilir, alanları o doldurur. Ayarlar'dan kapatabilirsin."); }
 
     async void Okut()
     {
@@ -170,7 +171,7 @@ class EvrakPencere : SadePencere
         try
         {
             var s = await Task.Run(() => Okuyucu.Oku(f, o.Token)); if (okuma != o || o.IsCancellationRequested) return;
-            if (s.B.Ad == "") s.B.Ad = ad.Text; Yerlestir(s.B, s.Aciklama); claude.Visibility = Visibility.Collapsed; Mesaj(s.B.Bitis == "" ? "Claude okudu. Bitiş tarihi bulamadı, varsa sen yaz." : "Claude okudu. Kontrol edip kaydet.", false);
+            if (s.B.Ad == "") s.B.Ad = ad.Text; Yerlestir(s.B, s.Aciklama); claude.Visibility = Visibility.Collapsed; Mesaj(s.B.Bitis == "" ? Soz.C("Claude okudu. Bitiş tarihi bulamadı, varsa sen yaz.") : Soz.C("Claude okudu. Kontrol edip kaydet."), false);
         }
         catch (OperationCanceledException) { }
         catch (OkumaHatasi e) { if (okuma == o && !o.IsCancellationRequested) Mesaj(e.Message, true); }
@@ -179,19 +180,19 @@ class EvrakPencere : SadePencere
     void Kaydet()
     {
         string t = Evrak.Anla(tarih.Text), s = Evrak.Anla(bitis.Text);
-        if (ad.Text.Trim() == "") { Mesaj("Belgeye bir ad ver.", true); ad.Focus(); return; }
-        if (t == null || s == null) { Mesaj("Bu tarihi anlayamadım. Gün.ay.yıl olarak yaz, örneğin 05.03.2027.", true); (t == null ? tarih : bitis).Focus(); return; }
+        if (ad.Text.Trim() == "") { Mesaj(Soz.C("Belgeye bir ad ver."), true); ad.Focus(); return; }
+        if (t == null || s == null) { Mesaj(Soz.C("Bu tarihi anlayamadım. Gün.ay.yıl olarak yaz, örneğin 05.03.2027."), true); (t == null ? tarih : bitis).Focus(); return; }
         var b = new Belge { Ad = ad.Text.Trim(), Tur = Evrak.Turler[Math.Max(0, tur.SelectedIndex)], Kurum = kurum.Text.Trim(), Tarih = t, Bitis = s };
         try { if (eski != null) E.Degistir(eski, b); else E.Ekle(yeni.Dosya, b, yeni.Tasi); }
-        catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; Mesaj("Kaydedilemedi: " + e.Message, true); return; }
-        Siradaki(); U.Cubuk.Yenile();
+        catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; Mesaj(Soz.C("Kaydedilemedi: ") + e.Message, true); return; }
+        Siradaki(); U.Yenile();
     }
     void CopeAt()
     {
-        var b = eski; if (File.Exists(E.Yol(b))) { tut = true; bool t = Kabuk.CopeAt(E.Yol(b), H); tut = false; if (!t) { Mesaj("Çöpe atılamadı. Dosya başka bir programda açık olabilir.", true); return; } }
+        var b = eski; if (File.Exists(E.Yol(b))) { tut = true; bool t = Kabuk.CopeAt(E.Yol(b), H); tut = false; if (!t) { Mesaj(Soz.C("Çöpe atılamadı. Dosya başka bir programda açık olabilir."), true); return; } }
         try { E.Liste.Remove(b); yeniler.Remove(b); E.Yaz(); }
-        catch (Exception e) { Mesaj("Atılamadı: " + e.Message, true); return; }
-        Siradaki(); U.Cubuk.Yenile();
+        catch (Exception e) { Mesaj(Soz.C("Atılamadı: ") + e.Message, true); return; }
+        Siradaki(); U.Yenile();
     }
 
     // ---- haber ----
@@ -200,7 +201,7 @@ class EvrakPencere : SadePencere
     {
         if ((DateTime.Now - sonBakis).TotalMinutes < 60) return; sonBakis = DateTime.Now; List<Belge> l;
         try { l = E.HaberVerilecek(DateTime.Now); } catch (IOException) { return; } // disk yoksa bir saat sonra yine dener
-        if (l.Count > 0) Bildir(l.Count == 1 ? l[0].Ad : l.Count + " belgenin tarihi yaklaşıyor", string.Join("\n", l.Take(3).Select(b => (l.Count == 1 ? "" : b.Ad + ": ") + Evrak.KalanYazi(Evrak.Kalan(b, DateTime.Now).Value))));
+        if (l.Count > 0) Bildir(l.Count == 1 ? l[0].Ad : string.Format(Soz.C("{0} belgenin tarihi yaklaşıyor"), l.Count), string.Join("\n", l.Take(3).Select(b => (l.Count == 1 ? "" : b.Ad + ": ") + Evrak.KalanYazi(Evrak.Kalan(b, DateTime.Now).Value))));
     }
     static void Bildir(string baslik, string metin)
     {

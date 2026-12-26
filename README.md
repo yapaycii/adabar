@@ -2,7 +2,7 @@
 
 Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** yedinci deneme (0.7), yayınlanmadı. Yalnız Windows.
+**Durum:** 1.0.0, yayınlanmadı. Yalnız Windows. Türkçe ve İngilizce; dil Ayarlar > İçerik'ten değişir.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
@@ -13,11 +13,15 @@ Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir 
 - **Sürükle:** başka bir simgenin ortasına bırak, klasör olsun; iki simgenin arasına bırak, yeri değişsin; klasörün içinden çubuğa bırak, dışarı çıksın. Uzağa bırakmak vazgeçmektir.
 - **Sağ tık, simgede:** Windows'un kendi listesi (son kullanılanlar, görevler), yeni pencere, çubukta tut ya da kaldır, pencereyi kapat. Klasörde adını değiştir ve dağıt.
 - **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.
-- **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor.
+- **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor. Köşedeki sayı okunmamışları gösterir.
 - **Çizgi:** yerinde durur. Arkasına sürüklediğin uygulama orada kalır; açık programlar da onun arkasında belirir.
-- **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır; rengini Ayarlar > Yer'den seçersin.
-- **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir.
-- **Simgeler:** Ayarlar > Görünüm'den tema seç (özgün, çizgi, koyu, açık). Pakette olmayan uygulama kendi simgesiyle, renksiz görünür.
+- **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır; rengini Ayarlar > Yer'den seçersin. Bir uygulama dikkat isterse çentik turuncu olur.
+- **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir, en son kullandığın öne geçer.
+- **Görünüm:** sekiz hazır tema var. Çubuk rengini, iki renk arası geçişi, simge arkasındaki vurgunun rengini ve gücünü, saydamlığı ve köşeleri kendin de ayarlarsın.
+- **Simgeler:** özgün, çizgi, koyu, açık ya da kendi paketin. Paket için PNG, ICO, JPG ya da zip yükle; dosya adı uygulamanın adı olsun (`Spotify.png`, `Google Chrome.png`). Eşleşmeyen uygulama kendi simgesiyle görünür.
+- **Pano:** kopyaladığın son 30 metin, resim ve dosya. Tıklayınca yeniden panoya girer, Ctrl+V ile yapıştırırsın. Yalnız bellekte durur, program kapanınca ya da "Temizle" deyince silinir. Parola yöneticilerinin gizli işaretlediği kopyalar alınmaz.
+- **Klavye:** Win+1..9 çubuktaki sıraya göre açar, Shift ile yeni pencere. Win+T çubuğa geçer; oklarla gez, Enter ile aç, Esc ile dön. Windows'un görev çubuğu gizliyken çalışır.
+- **İkinci ekran:** orada da çubuk çıkar; istemezsen Ayarlar > Yer'den kapat.
 - **Sağ taraf:** gizli simgeler, klavye dili, ağ, ses ve pil, saat. Windows'un kendi panellerini çubuğun yanından açar.
 - **Tam ekranda** gizlenir; fareyi kenara dayayınca gelir.
 
@@ -34,11 +38,12 @@ Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen çekmeceye
 Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
-Ayarlar `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
+Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
 
 ## Sınırlar
-- Yalnız ana ekranda durur; ikinci ekrandaki Windows çubuğuna dokunmaz.
-- Simge üstündeki okunmamış sayısı, ve indirme ilerlemesi yok.
+- Gizli simgeler, ses, ağ ve pil yalnız ana ekrandaki çubukta.
+- Okunmamış sayısı, uygulama bunu Windows'a bildiriyorsa ya da pencere başlığına yazıyorsa görünür. İndirme ilerlemesi yok.
+- Simge paketinde SVG okunmaz.
 - Takvim ekran boyunca uzanır, yeri değişmez.
 - Program çökerse taşınan paneller oturum yeniden açılana kadar o yerde kalabilir.
 

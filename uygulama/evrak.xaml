@@ -8,7 +8,7 @@
     <ListBox x:Name="Sekme" Style="{DynamicResource Secenek}" Margin="0,0,0,8" BorderThickness="0" SelectedIndex="0" AutomationProperties.Name="Bölüm"><ListBoxItem x:Name="EvrakSekme" Content="Evraklar"/><ListBoxItem Content="İndirilenler"/></ListBox>
     <Grid x:Name="AraKutu" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
     <TextBlock x:Name="Bos" TextWrapping="Wrap" TextAlignment="Center" Margin="12,20" Opacity=".8"/>
-    <ScrollViewer MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
+    <ScrollViewer x:Name="Kaydir" MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
     <DockPanel Margin="0,8,0,0"><Button x:Name="Klasor" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel>
 

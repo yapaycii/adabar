@@ -9,17 +9,18 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.7.0.0")]
+[assembly: AssemblyVersion("1.0.0.0")]
 
 static class Program
 {
     public static string Klasor = AppDomain.CurrentDomain.BaseDirectory;
-    public static string VeriDosyasi, EvrakKlasoru, InenKlasoru;
+    public static string VeriDosyasi, BelgeKlasoru, InenKlasoru;
     static string boru;
 
     [STAThread]
     static int Main(string[] a)
     {
+        Soz.Sec("");
         // geliştirme: belgeyi Claude'a okutur, sonucu yanına .txt olarak yazar
         int oku = Array.IndexOf(a, "--oku"); if (oku >= 0) return Dene(a[oku + 1]);
         if (a.Contains("--test")) return Test.Calistir();
@@ -27,7 +28,7 @@ static class Program
         string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
         // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
         InenKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Downloads")) : Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", null) as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-        EvrakKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Evrak Çekmecesi")) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Evrak Çekmecesi");
+        BelgeKlasoru = ayri != null ? Path.GetFullPath(ayri) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "cubuk.json"));
         boru = "GorevAdasi-" + System.Diagnostics.Process.GetCurrentProcess().SessionId + "-" + VeriDosyasi.ToLowerInvariant().Aggregate(17u, (h, c) => h * 31 + c);
         bool ilk;
@@ -92,12 +93,10 @@ static class Test
         string d = Path.Combine(Path.GetTempPath(), "gorev-adasi-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json");
         try
         {
-            Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
+            Soz.Sec("tr"); Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
             Directory.CreateDirectory(d);
-            File.WriteAllText(Path.Combine(d, "ayarlar.json"), "{\"Ayar\":{\"Yer\":0,\"Kapali\":1},\"Klasorler\":[{\"Ad\":\"Sabitler\",\"Uyg\":[{\"Id\":\"a\",\"Ad\":\"A\"},{\"Id\":\"b\",\"Ad\":\"B\"}]},{\"Ad\":\"x\",\"Uyg\":[{\"Id\":\"a\",\"Ad\":\"A\"}]},{\"Ad\":\"İş\",\"Uyg\":[{\"Id\":\"c\",\"Ad\":\"C\"},{\"Id\":\"d\",\"Ad\":\"D\"}]}]}");
-            var g = Veri.Oku(f); Bak(g.Ayar.Yer == 0 && Sira(g.Ogeler) == "A B İş(C D)", "eski dosya taşınmalı: " + Sira(g.Ogeler));
-
-            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Renk = "bozuk"; v.OncekiCubuk = 2; v.Ogeler = g.Ogeler; v.Ogeler[0].Id = "dosya:C:\\a b.exe";
+            Func<string, Oge> oge = ad => new Oge { Id = ad.ToLowerInvariant(), Ad = ad };
+            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Renk = "bozuk"; v.OncekiCubuk = 2; v.Ogeler = new System.Collections.Generic.List<Oge> { oge("A"), oge("B"), new Oge { Id = "klasor:1", Ad = "İş", Ic = new System.Collections.Generic.List<Oge> { oge("C"), oge("D") } } }; v.Ogeler[0].Id = "dosya:C:\\a b.exe";
             v.Yaz(f); v.Yaz(f); var o = Veri.Oku(f);
             Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
             Bak(Sira(o.Ogeler) == "A B İş(C D)" && o.Ogeler[0].Id == "dosya:C:\\a b.exe", "öğeler geri okunmalı");
@@ -132,12 +131,27 @@ static class Test
             cs = Okuyucu.Coz(new[] { "{\"type\":\"result\",\"structured_output\":{\"ad\":\"A\",\"tur\":\"Garanti\",\"tarih\":\"2026-03-14\",\"bitis\":\"\",\"sureay\":24}}" });
             Bak(cs.B.Bitis == "2028-03-14" && cs.Aciklama.Contains("2 yıl"), "süre belge tarihine eklenmeli: " + cs.B.Bitis);
             Bak(Kabuk.AtlamaOzeti("Microsoft.Windows.Explorer") == "f01b4d95cf55d32a", "sağ tık listesinin adı");
+            Bak(Kabuk.RozetSayisi("<badge value=\"3\"/>") == 3 && Kabuk.RozetSayisi("<badge value=\"alert\"/>") == 0 && Kabuk.BasliktakiSayi("(12) Discord | #genel", "Discord") == 12 && Kabuk.BasliktakiSayi("(3) YouTube - Google Chrome", "Google Chrome") == 0, "okunmamış sayısı");
+            foreach (var h in HazirTema.Hepsi) foreach (var u in new[] { h.Renk, h.Renk2 ?? h.Renk }) Bak(Karsit(Ayar.Renge(u), h.Yazi) >= 4.5, "temada yazı okunmalı: " + h.Ad);
+            var ay = new Ayar(); Bak(ay.Hazir == 0, "ilk tema seçili gelmeli"); ay.Hazir = 4; Bak(ay.Gecis && ay.Hazir == 4, "tema uygulanmalı"); ay.VurguGuc = 50; Bak(ay.Hazir == -1, "elle değişince tema seçili kalmamalı");
+            Program.VeriDosyasi = f; string zip = Path.Combine(d, "p.zip"), res = Path.Combine(d, "Dosya Gezgini.png"); Resim(res);
+            using (var z = System.IO.Compression.ZipFile.Open(zip, System.IO.Compression.ZipArchiveMode.Create)) foreach (var e in new[] { "../../Hedef Adaları.png", "x/bozuk.png", "oku.txt" }) using (var y = z.CreateEntry(e).Open()) { var b = e.Contains("Hedef") ? File.ReadAllBytes(res) : new byte[] { 1, 2, 3 }; y.Write(b, 0, b.Length); }
+            Bak(Simgeler.Yukle(new[] { res, zip }) == 2 && Directory.GetFiles(Simgeler.PaketKlasoru).Length == 2 && Simgeler.Benim(oge("Dosya Gezgini")) != null && Simgeler.Benim(oge("Hedef Adaları")) != null && Simgeler.Benim(oge("Spotify")) == null, "simge paketi yalnız kendi klasörüne açılmalı, adla eşleşmeli");
+            var beyaz = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[] { 255, 255, 255, 255 }, 4);
+            Bak(Simgeler.TekRenk(beyaz, System.Windows.Media.Colors.White) == beyaz && Simgeler.TekRenk(beyaz, System.Windows.Media.Colors.Black) != beyaz, "beyaz simge yalnız açık zeminde boyanmalı");
+            var p = new Pano.Kayit { Metin = "a" }; var pano = new Pano(new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("test")).Handle); pano.Ekle(p); pano.Ekle(new Pano.Kayit { Metin = "b" }); pano.Ekle(new Pano.Kayit { Metin = "a" }); Bak(pano.Liste.Count == 2 && pano.Liste[0].Metin == "a", "aynı metin başa geçmeli");
+            var gz = new System.Windows.DataObject(); gz.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4])); Bak(Pano.Gizli(gz) && !Pano.Gizli(new System.Windows.DataObject("a")), "parola yöneticisinin kopyaladığı listeye girmemeli");
+            Soz.Sec("en"); foreach (var ad in new[] { "ayarlar.xaml", "evrak.xaml" }) { var kalan = Soz.Eksik(ad); Bak(kalan == "", "çevirisi eksik: " + kalan); Uygulama.Xaml<System.Windows.FrameworkElement>(ad); }
+            Bak(Evrak.Goster("2027-03-05") == "5 Mar 2027" && Evrak.Anla("5 Mar 2027") == "2027-03-05" && Evrak.Anla("March 5, 2027") == "2027-03-05" && Evrak.KalanYazi(-1) == "ended yesterday", "İngilizce tarih"); Soz.Sec("tr");
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
             return 0;
         }
         catch (Exception e) { File.WriteAllText(Path.Combine(Program.Klasor, "test-sonucu.txt"), e.ToString()); return 1; }
         finally { if (Directory.Exists(d)) Directory.Delete(d, true); }
     }
+    static double Isik(System.Windows.Media.Color c) { return 0.2126 * c.ScR + 0.7152 * c.ScG + 0.0722 * c.ScB + .05; }
+    static double Karsit(System.Windows.Media.Color a, System.Windows.Media.Color b) { double x = Isik(a), y = Isik(b); return Math.Max(x, y) / Math.Min(x, y); }
+    static void Resim(string f) { var e = new System.Windows.Media.Imaging.PngBitmapEncoder(); e.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(System.Windows.Media.Imaging.BitmapSource.Create(200, 200, 96, 96, System.Windows.Media.PixelFormats.Bgr32, null, new byte[160000], 800))); using (var s = File.Create(f)) e.Save(s); }
     static string Sira(System.Collections.Generic.List<Oge> l) { return string.Join(" ", l.Select(o => o.KlasorMu ? o.Ad + "(" + Sira(o.Ic) + ")" : o.Ad)); }
     static void Bak(bool dogru, string ne) { if (!dogru) throw new Exception(ne); }
 }
