@@ -18,6 +18,7 @@ static class Kabuk
     [StructLayout(LayoutKind.Sequential)] struct BmpBaslik { public int Boyut, En, Boy; public short Duzlem, Bit; public int Sikistirma, Veri, X, Y, Renk, Onemli, Bos; }
     [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Anahtar { public Guid Id; public int No; }
     [StructLayout(LayoutKind.Sequential)] struct Deger { public short Tip, a, b, c; public IntPtr Metin, d; }
+    [StructLayout(LayoutKind.Sequential)] struct CubukVeri { public int Boyut; public IntPtr H; public int Mesaj, Kenar; public Dort D; public IntPtr L; }
 
     [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
     [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr h, int i, int d);
@@ -34,7 +35,28 @@ static class Kabuk
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
     [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int n, out Bmp b);
     [DllImport("gdi32.dll")] static extern int GetDIBits(IntPtr dc, IntPtr b, int ilk, int satir, byte[] veri, ref BmpBaslik bas, int kullanim);
-    [DllImport("shell32.dll")] static extern void SHChangeNotify(int olay, int bayrak, IntPtr a, IntPtr b);
+    [DllImport("user32.dll")] static extern bool EnumWindows(PencereGez f, IntPtr l);
+    delegate bool PencereGez(IntPtr h, IntPtr l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+    [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string sinif, string ad);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int n);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h, int n);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] static extern void keybd_event(byte tus, byte tara, int bayrak, IntPtr ek);
+    [DllImport("user32.dll")] static extern IntPtr GetKeyboardLayout(int is_);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int RegisterWindowMessage(string s);
+    [DllImport("user32.dll")] public static extern bool RegisterShellHookWindow(IntPtr h);
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(IntPtr h, int a, out int v, int n);
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int hak, bool m, int pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr p, int b, StringBuilder s, ref int n);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetApplicationUserModelId(IntPtr p, ref int n, StringBuilder s);
+    [DllImport("shell32.dll", PreserveSig = false)] static extern void SHGetPropertyStoreForWindow(IntPtr h, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out IOzellik o);
+    [DllImport("ole32.dll")] static extern int PropVariantClear(ref Deger d);
+    [DllImport("shell32.dll")] static extern IntPtr SHAppBarMessage(int m, ref CubukVeri v);
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
     static extern void SHCreateItemFromParsingName(string yol, IntPtr bag, ref Guid iid, [MarshalAs(UnmanagedType.Interface)] out ISimge o);
 
@@ -58,23 +80,143 @@ static class Kabuk
     [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class KisayolNesnesi { }
 
     /// Başlat menüsündeki bütün uygulamalar (Mağaza dahil). STA iş parçacığında çağrılır.
-    public static List<Uyg> Uygulamalar()
+    public static List<Oge> Uygulamalar()
     {
         dynamic kabuk = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application"));
-        var l = new List<Uyg>();
+        var l = new List<Oge>();
         foreach (dynamic i in kabuk.NameSpace("shell:AppsFolder").Items())
         {
-            string id = i.Path, ad = i.Name;
+            string id = i.Path, ad = i.Name, exe = i.ExtendedProperty("System.Link.TargetParsingPath") as string;
             if (id.StartsWith("http", StringComparison.OrdinalIgnoreCase) || ad.StartsWith("Uninstall", StringComparison.OrdinalIgnoreCase)) continue;
-            l.Add(new Uyg { Id = id, Ad = ad });
+            l.Add(new Oge { Id = id, Ad = ad, Exe = exe });
         }
         return l.OrderBy(u => u.Ad, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    static readonly int ben = Process.GetCurrentProcess().Id;
+
+    // ---- açık pencereler ----
+    /// Görev çubuğunun göstereceği pencereler, Windows'un kendi kurallarıyla
+    public static List<IntPtr> Pencereler()
+    {
+        var l = new List<IntPtr>();
+        EnumWindows((h, x) =>
+        {
+            int ek = GetWindowLong(h, -20), gizli, pid;
+            if (!IsWindowVisible(h) || (ek & 0x80) != 0) return true;                       // araç penceresi
+            if ((ek & 0x40000) == 0 && (GetWindow(h, 4) != IntPtr.Zero || (ek & 0x08000000) != 0)) return true; // başka pencerenin alt penceresi
+            if (DwmGetWindowAttribute(h, 14, out gizli, 4) == 0 && gizli != 0) return true; // askıdaki Mağaza uygulaması, başka sanal masaüstü
+            GetWindowThreadProcessId(h, out pid); if (pid == ben || Baslik(h) == "" || Sinif(h) == "Progman") return true;
+            l.Add(h); return true;
+        }, IntPtr.Zero);
+        return l;
+    }
+    public static string Baslik(IntPtr h) { var s = new StringBuilder(256); GetWindowText(h, s, 256); return s.ToString(); }
+    static string Sinif(IntPtr h) { var s = new StringBuilder(128); GetClassName(h, s, 128); return s.ToString(); }
+
+    /// Pencerenin hangi uygulamaya ait olduğu
+    public static Oge Kimlik(IntPtr h, List<Oge> yuklu)
+    {
+        string kimlik = null, exe = null; int pid; GetWindowThreadProcessId(h, out pid);
+        try
+        {
+            var iid = typeof(IOzellik).GUID; IOzellik o; SHGetPropertyStoreForWindow(h, ref iid, out o);
+            var a = new Anahtar { Id = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), No = 5 }; Deger d; o.GetValue(ref a, out d);
+            if (d.Tip == 31) kimlik = Marshal.PtrToStringUni(d.Metin); PropVariantClear(ref d); Marshal.ReleaseComObject(o);
+        }
+        catch (Exception) { } // kimliği yoksa dosya yolundan bulunur
+        var p = OpenProcess(0x1000, false, pid);
+        if (p != IntPtr.Zero)
+        {
+            int n = 1024; var s = new StringBuilder(n); if (QueryFullProcessImageName(p, 0, s, ref n)) exe = s.ToString();
+            n = 256; s = new StringBuilder(n); if (string.IsNullOrEmpty(kimlik) && GetApplicationUserModelId(p, ref n, s) == 0) kimlik = s.ToString();
+            CloseHandle(p);
+        }
+        var esit = StringComparison.OrdinalIgnoreCase;
+        var u = string.IsNullOrEmpty(kimlik) ? null : yuklu.FirstOrDefault(x => string.Equals(x.Id, kimlik, esit));
+        if (u != null) return u;
+        if (exe == null) return new Oge { Id = "pencere:" + pid, Ad = Baslik(h) };
+        if (exe.EndsWith("\\explorer.exe", esit)) u = yuklu.FirstOrDefault(x => x.Id == "Microsoft.Windows.Explorer");
+        if (u != null) return u;
+        string ad = null, baslik = Baslik(h); try { ad = FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch (Exception) { }
+        // Tarayıcıyla açılan uygulamalar aynı dosyayı paylaşır: önce pencere başlığına, sonra programın kendi adına bak
+        u = yuklu.Where(x => string.Equals(x.Exe, exe, esit)).OrderBy(x => x.Ad == baslik ? 0 : x.Ad == ad ? 1 : 2).ThenBy(x => x.Ad.Length).FirstOrDefault();
+        if (u != null) return u;
+        return new Oge { Id = "dosya:" + exe, Ad = string.IsNullOrWhiteSpace(ad) ? Path.GetFileNameWithoutExtension(exe) : ad.Trim(), Exe = exe };
+    }
+
+    public static IntPtr Onde() { return GetForegroundWindow(); }
+    public static void Gec(IntPtr h) { if (IsIconic(h)) ShowWindowAsync(h, 9); SetForegroundWindow(h); }
+    public static void Kucult(IntPtr h) { PostMessage(h, 0x112, (IntPtr)0xF020, IntPtr.Zero); }
+    public static bool Kucuk(IntPtr h) { return IsIconic(h); }
+    public static void Kapat(IntPtr h) { PostMessage(h, 0x10, IntPtr.Zero, IntPtr.Zero); }
+
+    /// Windows tuşu ve yanındaki tuş (0: yalnız Windows tuşu)
+    public static void WinTusu(byte tus)
+    {
+        keybd_event(0x5B, 0, 1, IntPtr.Zero); if (tus != 0) { keybd_event(tus, 0, 0, IntPtr.Zero); keybd_event(tus, 0, 2, IntPtr.Zero); }
+        keybd_event(0x5B, 0, 3, IntPtr.Zero);
+    }
+    public static string Dil()
+    {
+        int pid, is_ = GetWindowThreadProcessId(GetForegroundWindow(), out pid);
+        try { return new System.Globalization.CultureInfo((int)((long)GetKeyboardLayout(is_) & 0xFFFF)).TwoLetterISOLanguageName.ToUpperInvariant(); } catch (ArgumentException) { return ""; }
+    }
+
+    // ---- Windows görev çubuğu ----
+    static IntPtr Cubuk { get { return FindWindow("Shell_TrayWnd", null); } }
+    static CubukVeri CV(IntPtr h) { return new CubukVeri { Boyut = Marshal.SizeOf(typeof(CubukVeri)), H = h }; }
+    public static bool CubukGorunur { get { return IsWindowVisible(Cubuk); } }
+    public static int CubukDurumu() { var v = CV(Cubuk); return (int)SHAppBarMessage(4, ref v); }
+    static void CubukDurumu(int d) { var v = CV(Cubuk); v.L = (IntPtr)d; SHAppBarMessage(10, ref v); }
+    /// Otomatik gizleme açılmazsa çubuğun yeri boş kalır, pencereler oraya büyümez.
+    public static void CubukGizle() { if ((CubukDurumu() & 1) == 0) CubukDurumu(1); ShowWindow(Cubuk, 0); }
+    public static void CubukGoster() { ShowWindow(Cubuk, 5); }
+    public static void CubukGeriAl(int onceki) { CubukDurumu(onceki); ShowWindow(Cubuk, 5); }
+    /// Fare çubuğun üstünde ya da önde çubuktan açılan bir pencere var
+    public static bool CubukKullanimda()
+    {
+        Nokta n; Dort d; GetCursorPos(out n); GetWindowRect(Cubuk, out d);
+        if (n.X >= d.Sol && n.X < d.Sag && n.Y >= d.Ust && n.Y < d.Alt) return true;
+        var s = Sinif(GetForegroundWindow()); return s == "Shell_TrayWnd" || s == "TopLevelWindowForOverflowXamlIsland" || s == "NotifyIconOverflowWindow";
+    }
+
+    // ---- ekranda yer ayırma (AppBar) ----
+    static bool kayitli;
+    public static Dort YerAyir(IntPtr h, int mesaj, bool ustte, int boy)
+    {
+        var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds; var v = CV(h);
+        if (!kayitli) { v.Mesaj = mesaj; SHAppBarMessage(0, ref v); kayitli = true; }
+        v.Kenar = ustte ? 1 : 3; v.D = new Dort { Sol = e.Left, Sag = e.Right, Ust = ustte ? e.Top : e.Bottom - boy, Alt = ustte ? e.Top + boy : e.Bottom };
+        SHAppBarMessage(2, ref v); if (ustte) v.D.Alt = v.D.Ust + boy; else v.D.Ust = v.D.Alt - boy;
+        SHAppBarMessage(3, ref v); return v.D;
+    }
+    public static void YerBirak(IntPtr h) { if (!kayitli) return; var v = CV(h); SHAppBarMessage(1, ref v); kayitli = false; }
+
+    // ---- ses ----
+    [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class SesNesnesi { }
+    [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISesler { void a(); [PreserveSig] int Varsayilan(int akis, int rol, out ISesAygiti a); }
+    [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)] interface ISesAygiti { [PreserveSig] int Ac(ref Guid iid, int b, IntPtr p, [MarshalAs(UnmanagedType.IUnknown)] out object o); }
+    [ComImport, Guid("5CDF2C82-841E-4546-9722-0CF74078229A"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ISes { void a(); void b(); void c(); void d(); void e(); void f(); [PreserveSig] int Duzey(out float d); void g(); void h(); void i(); void j(); void k(); [PreserveSig] int Sessiz([MarshalAs(UnmanagedType.Bool)] out bool s); }
+    /// 0-100; sessizse 0, ses aygıtı yoksa -1
+    public static int Ses()
+    {
+        object n = null, s = null; ISesAygiti a = null;
+        try
+        {
+            n = new SesNesnesi(); if (((ISesler)n).Varsayilan(0, 1, out a) != 0) return -1;
+            var iid = typeof(ISes).GUID; if (a.Ac(ref iid, 23, IntPtr.Zero, out s) != 0) return -1;
+            float d; bool k; ((ISes)s).Duzey(out d); ((ISes)s).Sessiz(out k); return k ? 0 : (int)Math.Round(d * 100);
+        }
+        catch (Exception) { return -1; }
+        finally { foreach (var o in new[] { s, a, n }) if (o != null) Marshal.ReleaseComObject(o); }
     }
 
     /// "dosya:" ile başlayanlar elle eklenen dosyadır, gerisi Başlat menüsündeki kimlik.
     static string Yol(string id) { return id.StartsWith("dosya:") ? id.Substring(6) : "shell:AppsFolder\\" + id; }
 
-    public static void Baslat(Uyg u)
+    public static void Baslat(Oge u)
     {
         try { Process.Start(new ProcessStartInfo(Yol(u.Id)) { UseShellExecute = true }); }
         catch (Exception e) { MessageBox.Show(u.Ad + " açılamadı. Kaldırılmış ya da taşınmış olabilir.\n\n" + e.Message, "Görev Adası"); }
@@ -112,12 +254,12 @@ static class Kabuk
     {
         var h = GetForegroundWindow(); int pid; Dort d;
         GetWindowThreadProcessId(h, out pid);
-        if (h == IntPtr.Zero || pid == Process.GetCurrentProcess().Id) return -1;
+        if (h == IntPtr.Zero || pid == ben) return -1;
         var s = new StringBuilder(128); GetClassName(h, s, 128);
         switch (s.ToString())
         {
             case "Progman": case "WorkerW": return 0;
-            case "Shell_TrayWnd": case "XamlExplorerHostIslandWindow": case "Windows.UI.Core.CoreWindow": return -1;
+            case "Shell_TrayWnd": case "TopLevelWindowForOverflowXamlIsland": case "XamlExplorerHostIslandWindow": case "Windows.UI.Core.CoreWindow": return -1;
         }
         GetWindowRect(h, out d);
         var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds;
@@ -132,26 +274,9 @@ static class Kabuk
         var k = (IKisayol)new KisayolNesnesi();
         k.SetPath(hedef); k.SetArguments(arg); k.SetWorkingDirectory(Path.GetDirectoryName(hedef));
         if (simge != null) k.SetIconLocation(simge, 0);
-        // Ayrı kimlik olmazsa Windows bütün klasörleri tek düğmede birleştirir.
         var a = new Anahtar { Id = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), No = 5 };
         var d = new Deger { Tip = 31, Metin = Marshal.StringToCoTaskMemUni(kimlik) };
         try { var o = (IOzellik)k; o.SetValue(ref a, ref d); o.Commit(); } finally { Marshal.FreeCoTaskMem(d.Metin); }
         ((System.Runtime.InteropServices.ComTypes.IPersistFile)k).Save(lnk, true);
-    }
-    public static void SimgeleriTazele() { SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero); }
-
-    public static byte[] Ico(IList<byte[]> pngler, IList<int> boylar)
-    {
-        var m = new MemoryStream(); var y = new BinaryWriter(m);
-        y.Write((short)0); y.Write((short)1); y.Write((short)pngler.Count);
-        int yer = 6 + 16 * pngler.Count;
-        for (int i = 0; i < pngler.Count; i++)
-        {
-            var b = (byte)(boylar[i] == 256 ? 0 : boylar[i]);
-            y.Write(b); y.Write(b); y.Write((short)0); y.Write((short)1); y.Write((short)32); y.Write(pngler[i].Length); y.Write(yer);
-            yer += pngler[i].Length;
-        }
-        foreach (var p in pngler) y.Write(p);
-        return m.ToArray();
     }
 }

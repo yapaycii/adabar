@@ -5,12 +5,11 @@ using System.IO.Pipes;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 static class Program
 {
@@ -22,34 +21,41 @@ static class Program
     static int Main(string[] a)
     {
         if (a.Contains("--test")) return Test.Calistir();
+        int i = Array.IndexOf(a, "--bekci"); if (i >= 0) return Bekci(int.Parse(a[i + 1]), int.Parse(a[i + 2]));
         string veri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault() ?? Path.Combine(Klasor, "veri");
-        VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "ayarlar.json"));
-        string istek = a.Where(x => x.StartsWith("--klasor=")).Select(x => x.Substring(9)).FirstOrDefault() ?? "";
+        VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "cubuk.json"));
         boru = "GorevAdasi-" + System.Diagnostics.Process.GetCurrentProcess().SessionId + "-" + VeriDosyasi.ToLowerInvariant().Aggregate(17u, (h, c) => h * 31 + c);
         bool ilk;
         using (var tek = new Mutex(true, boru, out ilk))
         {
-            if (!ilk) { Ilet(istek); return 0; }
-            return Ac(istek);
+            if (!ilk) { Ilet(); return 0; }
+            return Ac();
         }
     }
 
-    static void Ilet(string istek)
+    /// Program çökse ya da zorla kapatılsa bile Windows görev çubuğu geri gelsin
+    static int Bekci(int pid, int onceki)
+    {
+        try { System.Diagnostics.Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
+        Kabuk.CubukGeriAl(onceki); return 0;
+    }
+
+    static void Ilet()
     {
         Kabuk.AllowSetForegroundWindow(-1); // çalışan kopya pencereyi öne getirebilsin
         try
         {
             using (var p = new NamedPipeClientStream(".", boru, PipeDirection.Out))
-            { p.Connect(3000); var b = Encoding.UTF8.GetBytes(istek); p.Write(b, 0, b.Length); }
+            { p.Connect(3000); }
         }
         catch (TimeoutException) { } catch (IOException) { }
     }
 
-    // Ayrı yöntem: ikinci kopya WPF'i hiç yüklemesin, klasör anında açılsın.
+    // Ayrı yöntem: ikinci kopya ve bekçi WPF'i hiç yüklemesin.
     [MethodImpl(MethodImplOptions.NoInlining)]
-    static int Ac(string istek) { return new Uygulama().Calistir(istek); }
+    static int Ac() { return new Uygulama().Calistir(); }
 
-    public static void Dinle(Action<string> gelen)
+    public static void Dinle(Action gelen)
     {
         var t = new Thread(() =>
         {
@@ -58,7 +64,7 @@ static class Program
                 try
                 {
                     using (var p = new NamedPipeServerStream(boru, PipeDirection.In))
-                    { p.WaitForConnection(); gelen(new StreamReader(p, Encoding.UTF8).ReadToEnd()); }
+                    { p.WaitForConnection(); gelen(); }
                 }
                 catch (IOException) { Thread.Sleep(200); }
             }
@@ -72,24 +78,33 @@ static class Test
     // Hata varsa çıkış kodu 1 olur ve nedeni test-sonucu.txt dosyasına yazılır.
     public static int Calistir()
     {
-        string d = Path.Combine(Path.GetTempPath(), "gorev-adasi-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "ayarlar.json");
+        string d = Path.Combine(Path.GetTempPath(), "gorev-adasi-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json");
         try
         {
             Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
-            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Renk = "bozuk"; v.Ayar.Yer = 1;
-            v.Klasorler.Add(new Klasor { Ad = "Işık \"ğüş\"" }); v.Klasorler[0].Uyg.Add(new Uyg { Id = "dosya:C:\\a b.exe", Ad = "A" });
-            v.Yaz(f); v.Yaz(f);
-            var o = Veri.Oku(f);
-            Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Yer == 1 && o.Ayar.Hiza == 1, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
-            Bak(o.Klasorler[0].Ad == "Işık \"ğüş\"" && o.Klasorler[0].Uyg[0].Id == "dosya:C:\\a b.exe" && o.Klasorler[0].Id == v.Klasorler[0].Id, "klasör geri okunmalı");
+            Directory.CreateDirectory(d);
+            File.WriteAllText(Path.Combine(d, "ayarlar.json"), "{\"Ayar\":{\"Yer\":0,\"Kapali\":1},\"Klasorler\":[{\"Ad\":\"Sabitler\",\"Uyg\":[{\"Id\":\"a\",\"Ad\":\"A\"},{\"Id\":\"b\",\"Ad\":\"B\"}]},{\"Ad\":\"x\",\"Uyg\":[{\"Id\":\"a\",\"Ad\":\"A\"}]},{\"Ad\":\"İş\",\"Uyg\":[{\"Id\":\"c\",\"Ad\":\"C\"},{\"Id\":\"d\",\"Ad\":\"D\"}]}]}");
+            var g = Veri.Oku(f); Bak(g.Ayar.Yer == 0 && Sira(g.Ogeler) == "A B İş(C D)", "eski dosya taşınmalı: " + Sira(g.Ogeler));
+
+            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Renk = "bozuk"; v.OncekiCubuk = 2; v.Ogeler = g.Ogeler; v.Ogeler[0].Id = "dosya:C:\\a b.exe";
+            v.Yaz(f); v.Yaz(f); var o = Veri.Oku(f);
+            Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
+            Bak(Sira(o.Ogeler) == "A B İş(C D)" && o.Ogeler[0].Id == "dosya:C:\\a b.exe", "öğeler geri okunmalı");
             File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) == null && Directory.GetFiles(d, "*.bozuk-*").Length == 1, "bozuk dosya saklanmalı");
+
+            var l = o.Ogeler; Oge A = l[0], B = l[1], K = l[2], C = K.Ic[0], D = K.Ic[1];
+            var yeni = Dizi.Birlestir(l, A, B); yeni.Ad = "Y"; Bak(Sira(l) == "Y(A B) İş(C D)", "iki uygulama klasör olmalı: " + Sira(l));
+            Bak(Dizi.Birlestir(l, K, yeni) == null && Dizi.Birlestir(l, K, C) == null && Sira(l) == "Y(A B) İş(C D)", "klasör klasöre girmemeli, kendi klasörüne bırakmak bir şey yapmamalı");
+            Dizi.Birlestir(l, K, B); Bak(Sira(l) == "A İş(C D B)", "tek kalan klasör dağılmalı: " + Sira(l));
+            Dizi.Tasi(l, D, A); Bak(Sira(l) == "D A İş(C B)", "klasörden çıkıp öne geçmeli: " + Sira(l));
+            Dizi.Tasi(l, D, null); Bak(Sira(l) == "A İş(C B) D", "sona taşınmalı: " + Sira(l));
+            Dizi.Tasi(l, B, C); Bak(l.Contains(B) && Sira(l) == "A B C D", "klasör dağılsa da öğe kaybolmamalı: " + Sira(l));
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
-            var ico = Kabuk.Ico(new[] { new byte[5], new byte[7] }, new[] { 256, 16 });
-            Bak(ico.Length == 6 + 32 + 12 && ico[6] == 0 && ico[22] == 16 && BitConverter.ToInt32(ico, 34) == 43, "ico başlığı doğru olmalı");
             return 0;
         }
         catch (Exception e) { File.WriteAllText(Path.Combine(Program.Klasor, "test-sonucu.txt"), e.ToString()); return 1; }
         finally { if (Directory.Exists(d)) Directory.Delete(d, true); }
     }
+    static string Sira(System.Collections.Generic.List<Oge> l) { return string.Join(" ", l.Select(o => o.KlasorMu ? o.Ad + "(" + Sira(o.Ic) + ")" : o.Ad)); }
     static void Bak(bool dogru, string ne) { if (!dogru) throw new Exception(ne); }
 }

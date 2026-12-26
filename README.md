@@ -1,25 +1,31 @@
 # Görev Adası (geçici ad)
 
-Uygulamalarını klasörlere toplar. Klasörler ekranın kenarında duran küçük bir adada ya da görev çubuğunda açılır.
+Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** ilk deneme, yayınlanmadı. Yalnız Windows.
+**Durum:** ikinci deneme (0.2), yayınlanmadı. Yalnız Windows.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
 
 ## Kullanım
-- **Ada:** üstüne gel, açılır. Tam ekran oyun ve videoda gizlenir.
-- **Kalem:** klasör ekle, adını değiştir, uygulama ekle ya da çıkar, sürükleyip sırala ya da başka klasöre taşı.
-- **Çark:** renk, saydamlık, boyut, köşe, yer, açılma şekli, Windows ile başlama.
-- **Dosya ekleme:** bir dosyayı ya da programı adanın üstüne sürükle.
-- **Görev çubuğu:** Çark > Davranış > Görev çubuğuna klasör ekle. Açılan kısayolu çubuğa kendin sabitlersin; Windows bunu uygulamaya yaptırmaz. Sabitledikten sonra program klasörünü taşıma.
+- **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa liste çıkar.
+- **Sürükle:** başka bir simgenin ortasına bırak, klasör olsun; iki simgenin arasına bırak, yeri değişsin; klasörün içinden çubuğa bırak, dışarı çıksın. Uzağa bırakmak vazgeçmektir.
+- **Sağ tık, simgede:** pencereler, yeni pencere, çubukta tut ya da kaldır, klasörün adı.
+- **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.
+- **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor.
+- **Sağ köşe:** gizli simgeler, klavye dili, ağ, ses ve pil, saat. Windows'un kendi panellerini açar.
+- **Tam ekranda** gizlenir; fareyi kenara dayayınca gelir.
+
+## Windows görev çubuğu
+Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
 Her şey `veri` klasöründe, bu bilgisayarda durur. İnternete bağlanmaz.
 
 ## Sınırlar
-- Açık uygulamanın simgesi görev çubuğunda görünmeye devam eder.
-- Ada yalnız ana ekranda durur.
+- Yalnız ana ekranda durur; ikinci ekrandaki Windows çubuğuna dokunmaz.
+- Simge üstündeki okunmamış sayısı, indirme ilerlemesi ve pencere önizlemesi yok.
+- Gizli simgeler için Windows çubuğu kısa süre görünür.
 
 ## Geliştirme
 Test: `GorevAdasi.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `GorevAdasi.exe --veri=<klasör>`.
