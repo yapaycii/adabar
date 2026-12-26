@@ -75,7 +75,7 @@ class EvrakPencere : SadePencere
         var i = isler.FirstOrDefault(x => x.Dosya == f.FullName); string yol = f.FullName;
         var r = new DockPanel(); var c = Kucuk("\uE74D", Soz.C("Çöpe at: ") + f.Name, () => { tut = true; bool t = Kabuk.CopeAt(yol, H); tut = false; if (!t) Uyar(Soz.C("Çöpe atılamadı. Dosya başka bir programda açık olabilir.")); Doldur(); }); r.Children.Add(c);
         if (Tanidik(yol)) r.Children.Add(Kucuk("\uE8DE", Soz.C("Çekmeceye taşı: ") + f.Name, () => Al(new[] { yol }, true)));
-        r.Children.Add(Yazi(f.Name, i == null ? Evrak.DosyaBilgi(f, DateTime.Now) : i.Hata ?? Soz.C("Claude okuyor…"), Soz.C("Aç: ") + f.Name, () => { if (kurulum.Contains(f.Extension.ToLowerInvariant())) Goster(yol); else Baslat(yol); Hide(); })); satirlar.Children.Add(r);
+        r.Children.Add(Yazi(f.Name, i == null ? Evrak.DosyaBilgi(f, DateTime.Now) : i.Hata ?? Soz.C("Claude okuyor…"), Soz.C("Aç: ") + f.Name, () => { if (kurulum.Contains(f.Extension.ToLowerInvariant())) Goster(yol); else Baslat(yol); Hide(); }, DosyaSimge.Dosya(yol))); satirlar.Children.Add(r);
     }
     /// Bunlar tek tıkla çalışmasın, klasörde gösterilsin
     static readonly string[] kurulum = { ".exe", ".msi", ".msix", ".appx", ".bat", ".cmd", ".ps1", ".vbs", ".js", ".jar", ".scr", ".reg", ".lnk", ".hta", ".com" };
@@ -84,14 +84,18 @@ class EvrakPencere : SadePencere
     void IsSatir(Is i)
     {
         var r = new DockPanel(); r.Children.Add(Kucuk("\uE711", Soz.C("Vazgeç: ") + Path.GetFileName(i.Dosya), () => { i.Iptal.Cancel(); isler.Remove(i); Doldur(); }));
-        r.Children.Add(Yazi(Path.GetFileName(i.Dosya), i.Hata == null ? Soz.C("Claude okuyor…") : i.Hata + Soz.C(" Doldurmak için tıkla."), Path.GetFileName(i.Dosya), i.Hata == null ? (Action)null : () => { isler.Remove(i); eski = null; yeni = i; YeniKart(); }, i.Hata != null)); satirlar.Children.Add(r);
+        r.Children.Add(Yazi(Path.GetFileName(i.Dosya), i.Hata == null ? Soz.C("Claude okuyor…") : i.Hata + Soz.C(" Doldurmak için tıkla."), Path.GetFileName(i.Dosya), i.Hata == null ? (Action)null : () => { isler.Remove(i); eski = null; yeni = i; YeniKart(); }, DosyaSimge.Dosya(i.Dosya), i.Hata != null)); satirlar.Children.Add(r);
+    }
+    static string TurGlif(string t)
+    {
+        switch (t) { case "Garanti": return "\uEA18"; case "Fatura": return "\uE8C7"; case "Sözleşme": return "\uE9D5"; case "Kimlik": return "\uE779"; case "Araç": return "\uE804"; case "Sağlık": return "\uE95E"; default: return "\uE7C3"; }
     }
     static Button Kucuk(string g, string ad, Action a) { var b = Uygulama.Glif(g, ad, a); b.FontSize = 12; DockPanel.SetDock(b, Dock.Right); return b; }
-    static Button Yazi(string ust, string alt, string ad, Action a, bool uzun = false)
+    static Button Yazi(string ust, string alt, string ad, Action a, FrameworkElement simge, bool uzun = false)
     {
         var i = new StackPanel(); i.Children.Add(new TextBlock { Text = ust, TextTrimming = TextTrimming.CharacterEllipsis }); uzun = uzun || alt.Contains("\n");
         i.Children.Add(new TextBlock { Text = alt, FontSize = 12, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis, TextWrapping = uzun ? TextWrapping.Wrap : TextWrapping.NoWrap });
-        var d = Uygulama.Dugme(i, ad, a); d.ToolTip = null; d.Padding = new Thickness(10, 6, 6, 6); d.HorizontalContentAlignment = HorizontalAlignment.Stretch; return d;
+        var d = Uygulama.Dugme(DosyaSimge.Satir(simge, i), ad, a); d.ToolTip = null; d.Padding = new Thickness(10, 6, 6, 6); d.HorizontalContentAlignment = HorizontalAlignment.Stretch; return d;
     }
     void Ayrac(string s) { satirlar.Children.Add(new TextBlock { Text = s, FontSize = 12, Opacity = .8, Margin = new Thickness(10, 6, 0, 2) }); }
     void Satir(Belge b, bool yakin)
@@ -100,7 +104,7 @@ class EvrakPencere : SadePencere
         if (!yakin && yeniler.TryGetValue(b, out not_) && ara.Text.Trim() == "") alt = string.Join("\n", new[] { Soz.C(b.Tur ?? "") + (string.IsNullOrEmpty(b.Kurum) ? "" : " · " + b.Kurum), string.IsNullOrEmpty(b.Tarih) ? "" : Soz.C("Belge tarihi ") + Evrak.Goster(b.Tarih), k == null ? Soz.C("Bitiş tarihi bulunamadı") : Soz.C("Bitiş ") + Evrak.Goster(b.Bitis), not_ }.Where(s => !string.IsNullOrEmpty(s)));
         var r = new DockPanel(); r.Children.Add(Kucuk("\uE70F", Soz.C("Düzenle: ") + b.Ad, () => Duzenle(b)));
         if (yakin) { var n = new Border { Width = 4, CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 10, 0, 10), Background = Uygulama.Turuncu }; DockPanel.SetDock(n, Dock.Left); r.Children.Add(n); }
-        r.Children.Add(Yazi(b.Ad, alt, Soz.C("Aç: ") + b.Ad, () => { if (File.Exists(E.Yol(b))) { Baslat(E.Yol(b)); Hide(); } else Uyar(Soz.C("Dosya çekmece klasöründe yok. Taşınmış ya da silinmiş olabilir:") + "\n" + E.Yol(b)); })); satirlar.Children.Add(r);
+        r.Children.Add(Yazi(b.Ad, alt, Soz.C("Aç: ") + b.Ad, () => { if (File.Exists(E.Yol(b))) { Baslat(E.Yol(b)); Hide(); } else Uyar(Soz.C("Dosya çekmece klasöründe yok. Taşınmış ya da silinmiş olabilir:") + "\n" + E.Yol(b)); }, DosyaSimge.Glif(TurGlif(b.Tur)))); satirlar.Children.Add(r);
     }
 
     // ---- ekleme ----

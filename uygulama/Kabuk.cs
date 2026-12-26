@@ -190,6 +190,8 @@ static partial class Kabuk
         keybd_event(0x5B, 0, 1, IntPtr.Zero); if (tus != 0) Tus(tus);
         keybd_event(0x5B, 0, 3, IntPtr.Zero);
     }
+    /// 0xAF ses aç, 0xAE kıs, 0xAD sustur; klavyedeki ses tuşlarının aynısı, Windows kendi göstergesini de açar
+    public static void SesTusu(byte t) { Tus(t); }
     static void Tus(byte t) { keybd_event(t, 0, 0, IntPtr.Zero); keybd_event(t, 0, 2, IntPtr.Zero); }
     public static string Dil()
     {
@@ -320,11 +322,14 @@ static partial class Kabuk
     /// "dosya:" ile başlayanlar elle eklenen dosyadır, gerisi Başlat menüsündeki kimlik.
     static string Yol(string id) { return id.StartsWith("dosya:") ? id.Substring(6) : "shell:AppsFolder\\" + id; }
 
-    public static void Baslat(Oge u)
+    public static void Baslat(Oge u, bool yonetici = false)
     {
-        try { Process.Start(new ProcessStartInfo(Yol(u.Id)) { UseShellExecute = true }); }
-        catch (Exception e) { MessageBox.Show(u.Ad + Soz.C(" açılamadı. Kaldırılmış ya da taşınmış olabilir.") + "\n\n" + e.Message, Soz.C("Görev Adası")); }
+        try { Process.Start(new ProcessStartInfo(Yol(u.Id)) { UseShellExecute = true, Verb = yonetici ? "runas" : "" }); }
+        catch (System.ComponentModel.Win32Exception e) { if (e.NativeErrorCode != 1223) Acilmadi(u, e); } // 1223: kullanıcı izin penceresinde vazgeçti
+        catch (Exception e) { Acilmadi(u, e); }
     }
+    static void Acilmadi(Oge u, Exception e) { MessageBox.Show(u.Ad + Soz.C(" açılamadı. Kaldırılmış ya da taşınmış olabilir.") + "\n\n" + e.Message, Soz.C("Görev Adası")); }
+    public static void WindowsAyari(string ad) { try { Process.Start(new ProcessStartInfo("ms-settings:" + ad) { UseShellExecute = true }); } catch (System.ComponentModel.Win32Exception) { } }
 
     static readonly Dictionary<string, ImageSource> simgeler = new Dictionary<string, ImageSource>();
     public static ImageSource Simge(string id)
@@ -333,19 +338,22 @@ static partial class Kabuk
         if (!simgeler.TryGetValue(id, out s)) simgeler[id] = s = SimgeOku(Yol(id), 96);
         return s;
     }
-    static ImageSource SimgeOku(string yol, int b)
+    /// Resmi olan dosyada küçük resmi, yoksa simgesi
+    public static ImageSource DosyaResmi(string yol, int b) { return SimgeOku(yol, b, 0) ?? SimgeOku(yol, b); }
+    static ImageSource SimgeOku(string yol, int b, int bayrak = 4 /* yalnız simge */)
     {
         IntPtr h = IntPtr.Zero;
         try
         {
             var iid = typeof(ISimge).GUID; ISimge f;
             SHCreateItemFromParsingName(yol, IntPtr.Zero, ref iid, out f);
-            if (f.GetImage(new Nokta { X = b, Y = b }, 4 /* yalnız simge */, out h) != 0) return null;
+            if (f.GetImage(new Nokta { X = b, Y = b }, bayrak, out h) != 0) return null;
             Bmp o; GetObject(h, Marshal.SizeOf(typeof(Bmp)), out o);
             // Eksi boy: satırlar üstten alta gelsin. WPF'in kendi çeviricisi saydamlığı kaybediyor.
             var bas = new BmpBaslik { Boyut = 40, En = o.En, Boy = -o.Boy, Duzlem = 1, Bit = 32 };
             var veri = new byte[o.En * o.Boy * 4];
             var dc = GetDC(IntPtr.Zero); GetDIBits(dc, h, 0, o.Boy, veri, ref bas, 0); ReleaseDC(IntPtr.Zero, dc);
+            bool bos = true; for (int i = 3; i < veri.Length && bos; i += 4) bos = veri[i] == 0; if (bos) for (int i = 3; i < veri.Length; i += 4) veri[i] = 255; // fotoğrafın küçüğünde saydamlık boş gelir
             var r = BitmapSource.Create(o.En, o.Boy, 96, 96, PixelFormats.Pbgra32, null, veri, o.En * 4); r.Freeze();
             return r;
         }

@@ -1,0 +1,51 @@
+﻿GÖREV ADASI
+===========
+
+Windows görev çubuğunun yerine geçen tek sıralık, sade bir çubuk.
+Bir uygulamayı diğerinin üstüne bırakınca klasör olur.
+
+
+KURULUM
+-------
+1) Bu klasörü zip'ten çıkar ve kalacağı yere koy (örneğin Belgeler).
+2) "GorevAdasi" dosyasına çift tıkla. Başka bir şey kurmak gerekmez.
+3) Her açılışta gelsin istersen: çubuğun boş yerine sağ tıkla,
+   Ayarlar > İçerik > "Windows ile başlat".
+
+Windows "bilgisayarınızı korudu" derse: "Ek bilgi" > "Yine de çalıştır".
+Dosya imzasız olduğu için bu uyarı çıkabilir.
+Yalnız 64 bit Windows 11'de denendi.
+
+
+KAPATMA VE KALDIRMA
+-------------------
+Çubuğun boş yerine sağ tıkla, "Görev Adası'nı kapat" de. Windows'un kendi
+görev çubuğu geri gelir. Kaldırmak için önce "Windows ile başlat"ı kapat,
+programdan çık, sonra bu klasörü sil.
+
+
+YENİ SÜRÜM
+----------
+Programı kapat, yeni GorevAdasi dosyasını eskisinin üzerine kopyala.
+Ayarların "veri" klasöründe durur, olduğu gibi kalır.
+
+
+GİZLİLİK
+--------
+Program internete bağlanmaz. Pano geçmişi yalnız bellekte durur, program
+kapanınca silinir. Evrak Çekmecesi'nde "Claude okusun" dersen o belge kendi
+Claude hesabına gider; bunun için Claude Code gerekir.
+
+
+Çizgi simgeler: Arcticons (CC BY-SA 4.0), Lobe Icons (MIT).
+Logolar sahiplerinin markasıdır.
+
+
+ENGLISH
+=======
+A slim replacement for the Windows taskbar, with phone-style folders.
+Extract this folder from the zip, then double-click "GorevAdasi".
+Language: right-click an empty spot on the bar > Settings > Content.
+If Windows says it protected your PC: "More info" > "Run anyway".
+To quit, right-click an empty spot > "Quit Task Island"; the Windows
+taskbar comes back.

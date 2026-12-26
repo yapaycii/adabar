@@ -67,6 +67,14 @@ class Pano
     }
     public void Temizle() { Liste.Clear(); try { Clipboard.Clear(); } catch (COMException) { } }
 
+    static bool Baglanti(string s) { Uri u; s = s.Trim(); return !s.Any(char.IsWhiteSpace) && Uri.TryCreate(s, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https"); }
+    static bool KlasorMu(string y) { return Directory.Exists(y); }
+    public static string TurYazi(Kayit k)
+    {
+        if (k.Metin != null) return Soz.C(Baglanti(k.Metin) ? "Bağlantı" : "Metin"); if (k.Dosyalar == null) return Soz.C("Resim");
+        if (k.Dosyalar.Length > 1) return string.Format(Soz.C(k.Dosyalar.All(KlasorMu) ? "{0} klasör" : k.Dosyalar.Any(KlasorMu) ? "{0} öğe" : "{0} dosya"), k.Dosyalar.Length);
+        if (KlasorMu(k.Dosyalar[0])) return Soz.C("Klasör"); string u = Path.GetExtension(k.Dosyalar[0]).TrimStart('.').ToUpperInvariant(); return u == "" ? Soz.C("Dosya") : u;
+    }
     /// Çubuktan açılan liste
     public FrameworkElement Govde(Action<Kayit> sec, Action yenile)
     {
@@ -78,13 +86,15 @@ class Pano
         foreach (var x in Liste)
         {
             var k = x; string ad = k.Metin != null ? Kisa(k.Metin) : k.Dosyalar != null ? Adlar(k.Dosyalar) : Soz.C("Resim"); FrameworkElement ic;
-            if (k.Kucuk != null) ic = new Border { CornerRadius = new CornerRadius(6), Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Child = new Image { Source = k.Kucuk, Stretch = Stretch.Uniform, MaxWidth = 236 } };
+            if (k.Kucuk != null) ic = new Border { CornerRadius = new CornerRadius(6), Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Child = new Image { Source = k.Kucuk, Stretch = Stretch.Uniform, MaxWidth = 200 } };
             else ic = new TextBlock { Text = ad, TextWrapping = TextWrapping.Wrap };
+            var yazi = new StackPanel(); yazi.Children.Add(ic); yazi.Children.Add(new TextBlock { Text = TurYazi(k), FontSize = 12, Opacity = .8 });
+            var solda = k.Dosyalar != null ? DosyaSimge.Dosya(k.Dosyalar[0]) : DosyaSimge.Glif(k.Metin == null ? "\uE91B" : Baglanti(k.Metin) ? "\uE71B" : "\uE8D2"); // Windows simgesi klasörü ve dosyayı ayırır
             var r = new DockPanel(); var c = Uygulama.Glif("\uE711", Soz.C("Listeden çıkar"), () => { Liste.Remove(k); yenile(); }); c.FontSize = 10; DockPanel.SetDock(c, Dock.Right); r.Children.Add(c);
-            var b = Uygulama.Dugme(ic, Soz.C("Kopyala: ") + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r);
+            var b = Uygulama.Dugme(DosyaSimge.Satir(solda, yazi), Soz.C("Kopyala: ") + TurYazi(k) + ", " + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r);
         }
         s.Children.Add(new ScrollViewer { Content = l, MaxHeight = Math.Min(400, SystemParameters.PrimaryScreenHeight * .5), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }); return s;
     }
-    static string Kisa(string s) { s = System.Text.RegularExpressions.Regex.Replace(s.Length > 400 ? s.Substring(0, 400) : s, @"\s+", " ").Trim(); return s.Length > 76 ? s.Substring(0, 75) + "…" : s; } // iki satıra sığar
-    static string Adlar(string[] f) { string a = string.Join(", ", f.Take(3).Select(x => Path.GetFileName(x.TrimEnd('\\')))); return f.Length == 1 ? a : string.Format(Soz.C("{0} dosya: "), f.Length) + a + (f.Length > 3 ? "…" : ""); }
+    static string Kisa(string s) { s = System.Text.RegularExpressions.Regex.Replace(s.Length > 400 ? s.Substring(0, 400) : s, @"\s+", " ").Trim(); return s.Length > 62 ? s.Substring(0, 61) + "…" : s; } // iki satıra sığar
+    static string Adlar(string[] f) { string a = string.Join(", ", f.Take(3).Select(x => Path.GetFileName(x.TrimEnd('\\')))); return a + (f.Length > 3 ? "…" : ""); }
 }

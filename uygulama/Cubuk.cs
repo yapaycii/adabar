@@ -15,7 +15,7 @@ using System.Windows.Threading;
 class Cubuk : SadePencere
 {
     class Pencere { public IntPtr H; public Oge O; public int Bakis; public bool Yanip; }
-    class Hucre { public Oge O; public bool Sabit; public Border Kutu; }
+    class Hucre { public Oge O; public bool Sabit; public Border Kutu, Dolgu; }
 
     readonly Border panel = new Border(); readonly Canvas ust = new Canvas { IsHitTestVisible = false }; readonly TranslateTransform kay = new TranslateTransform();
     readonly Border centik = new Border { Width = 60, Height = 6, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Margin = new Thickness(28, 1, 28, 1), IsHitTestVisible = false, Visibility = Visibility.Hidden };
@@ -23,7 +23,7 @@ class Cubuk : SadePencere
     readonly DispatcherTimer tarama = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }, fare = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) }, hizli = new DispatcherTimer(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(12) };
     readonly List<Pencere> acik = new List<Pencere>(); readonly List<Hucre> hucreler = new List<Hucre>();
     IntPtr onde; bool tamEkran, gizli; string cizilen = ""; DateTime icerde = DateTime.UtcNow, kenarda = DateTime.MaxValue; int appbar, kabukMesaji; double kenar, simge, tiklanan; readonly Kose kose; readonly Onizleme oniz;
-    TextBlock saat, gun, ses, pil, dil, ag; bool bagli = true, kablosuz = true; int sesSayac;
+    TextBlock saat, gun, ses, pil, dil, ag; Button saatTus; FrameworkElement haber; bool bagli = true, kablosuz = true; int sesSayac;
 
     /// Hangi ekranda durduğu (piksel). Ana ekrandaki çubuk sistem köşesini ve ortak işleri de taşır
     public System.Drawing.Rectangle Ekran; readonly bool ana; IntPtr tam, panelH; Cubuk panelC;
@@ -56,6 +56,11 @@ class Cubuk : SadePencere
 
     IntPtr Mesaj(IntPtr h, int m, IntPtr w, IntPtr l, ref bool isli)
     {
+        if (ana && m > 0x400 && m < 0x500)
+        {
+            IntPtr s; int b = Kabuk.Bildirim(m, w, l, out s); if (b < 0) return IntPtr.Zero; isli = true;
+            if (b > 0) Dispatcher.BeginInvoke(new Action(() => { foreach (var c in U.Cubuklar) if (b == 1) c.IlerlemeYaz(); else if (b == 2) c.Ciz(false); else c.oniz.DugmeCiz(w); }), DispatcherPriority.Background); return s;
+        }
         if (m == appbar && (int)w == 1) Dispatcher.BeginInvoke(new Action(Yerles));
         if (m == kabukMesaji)
         {
@@ -69,7 +74,7 @@ class Cubuk : SadePencere
     void Tara()
     {
         if (suruk != null) return;
-        var l = Kabuk.Pencereler(); acik.RemoveAll(p => !l.Contains(p.H));
+        var l = Kabuk.Pencereler(); acik.RemoveAll(p => !l.Contains(p.H)); if (ana) foreach (var h in Kabuk.Gelen.Keys.Except(l).ToList()) if (!Kabuk.Pencere(h)) Kabuk.Gelen.Remove(h);
         foreach (var h in l)
         {
             var p = acik.FirstOrDefault(x => x.H == h); if (p == null) acik.Add(p = new Pencere { H = h });
@@ -85,6 +90,9 @@ class Cubuk : SadePencere
     public void ListeDegisti() { foreach (var p in acik) p.Bakis = 0; Tara(); Ciz(true); }
     /// Okunmamış sayısı: Windows'un rozeti, yoksa pencere başlığındaki "(3)"
     int Okunmamis(Oge o) { if (o.KlasorMu) return o.Ic.Sum(x => Okunmamis(x)); int n; return U.Rozet.TryGetValue(o.Id, out n) ? n : Penceresi(o).Select(p => Kabuk.BasliktakiSayi(Kabuk.Baslik(p.H), o.Ad)).DefaultIfEmpty(0).Max(); }
+    /// Penceresinin bildirdiği (ilerleme, işaret); birden fazlaysa ilki
+    static Bildirilen Bildirdigi(List<Pencere> w, Func<Bildirilen, bool> ne) { Bildirilen b; foreach (var p in w) if (Kabuk.Gelen.TryGetValue(p.H, out b) && ne(b)) return b; return null; }
+    void IlerlemeYaz() { foreach (var h in hucreler) if (h.Dolgu != null) { var b = Bildirdigi(Penceresi(h.O), x => x.Durum > 1); if (b != null) h.Dolgu.Width = simge * b.Deger / 65535; } }
     static UIElement RozetYap(int n)
     {
         return new Border { MinWidth = 16, Height = 16, CornerRadius = new CornerRadius(8), Background = Uygulama.Turuncu, Padding = new Thickness(4, 0, 4, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
@@ -100,12 +108,13 @@ class Cubuk : SadePencere
     public Rect Yeri { get { double w = panel.ActualWidth, x = U.A.Hiza == 0 ? 8 : U.A.Hiza == 1 ? (Width - w) / 2 : Width - w - 8; return new Rect(E.Left + x, U.A.Yer == 0 ? kenar + U.A.Bosluk : kenar - U.A.Bosluk - panel.ActualHeight, w, panel.ActualHeight); } }
     public void Yenile() { Ciz(true); }
 
+    static string Imza(List<Pencere> w) { var i = Bildirdigi(w, x => x.Durum > 0); var s = Bildirdigi(w, x => x.Isaret != null); return (i == null ? "" : "%" + i.Durum) + (s == null ? "" : "#" + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(s.Isaret)); }
     void Ciz(bool zorla)
     {
         if (suruk != null) return;
         var fazla = new List<Oge>(); if (U.ListeHazir) foreach (var p in acik) if (p.O != null && Bul(p.O) == null && !fazla.Any(x => Eslesir(x, p.O))) fazla.Add(p.O);
         var hepsi = U.V.Ogeler.Concat(fazla).ToList();
-        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o); }));
+        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o) + Imza(w); }));
         if (!zorla && im == cizilen) return; cizilen = im;
 
         var a = U.A; Width = E.Width;
@@ -125,7 +134,9 @@ class Cubuk : SadePencere
         {
             saat = new TextBlock { FontSize = 12, TextAlignment = TextAlignment.Right }; gun = new TextBlock { FontSize = 11, Opacity = .75, TextAlignment = TextAlignment.Right };
             var k = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Orientation = simge < 24 ? Orientation.Horizontal : Orientation.Vertical }; k.Children.Add(saat); k.Children.Add(gun); if (simge < 24) saat.Margin = new Thickness(0, 0, 6, 0);
-            var b = Uygulama.Dugme(k, Soz.C("Bildirimler ve takvim"), () => Kabuk.WinTusu(0x4E)); b.Padding = new Thickness(8, 0, 8, 0); s.Children.Add(b);
+            var ks = new StackPanel { Orientation = Orientation.Horizontal }; ks.Children.Add(k); haber = new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Turuncu, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed }; ks.Children.Add(haber);
+            var b = saatTus = Uygulama.Dugme(ks, Soz.C("Bildirimler ve takvim"), () => { U.GorulenBildirim = Kabuk.YeniBildirim; Kabuk.WinTusu(0x4E); SistemBak(); }); b.Padding = new Thickness(8, 0, 8, 0); s.Children.Add(b);
+            AyarMenusu(b, "saat", "Tarih ve saat ayarları", "dateandtime", "Bildirim ayarları", "notifications");
         }
         panel.Child = s; panel.Background = U.SaydamZemin(); panel.HorizontalAlignment = (HorizontalAlignment)a.Hiza;
         SistemBak(); Yerles();
@@ -174,13 +185,23 @@ class Cubuk : SadePencere
         p.SetResourceReference(Shape.FillProperty, "Yazi"); return p;
     }
 
+    static readonly Brush Hata = new SolidColorBrush(Color.FromRgb(232, 65, 65)), Suruyor = new SolidColorBrush(Color.FromRgb(46, 184, 92));
     UIElement HucreYap(Oge o, bool sabit)
     {
         var w = Penceresi(o); var h = new Hucre { O = o, Sabit = sabit };
         var g = new Grid { Width = simge + 12, Height = simge + 14 };
         var r = Uygulama.Resim(o, simge); r.VerticalAlignment = VerticalAlignment.Center; r.HorizontalAlignment = HorizontalAlignment.Center; r.Margin = new Thickness(0, 0, 0, 3); g.Children.Add(r);
         bool onda = w.Any(p => p.H == onde), yanip = w.Any(p => p.Yanip); int okunmamis = Okunmamis(o); if (okunmamis > 0) g.Children.Add(RozetYap(okunmamis));
-        if (w.Count > 0)
+        var isaret = Bildirdigi(w, x => x.Isaret != null); if (isaret != null) g.Children.Add(new Image { Source = isaret.Isaret, Width = 14, Height = 14, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 1, 4) });
+        var iler = Bildirdigi(w, x => x.Durum > 0);
+        if (iler != null)
+        {
+            // İndirme, kopyalama gibi işler: simgenin altındaki işaret dolan çizgi olur
+            var yol = new Border { Width = simge, Height = 4, CornerRadius = new CornerRadius(2), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center }; yol.SetResourceReference(Border.BackgroundProperty, "Secili");
+            h.Dolgu = new Border { Height = 4, CornerRadius = new CornerRadius(2), HorizontalAlignment = HorizontalAlignment.Left, Width = iler.Durum == 1 ? simge : simge * iler.Deger / 65535, Background = iler.Durum == 4 ? Hata : iler.Durum == 8 ? Uygulama.Turuncu : Suruyor }; yol.Child = h.Dolgu; g.Children.Add(yol);
+            if (iler.Durum == 1 && SystemParameters.ClientAreaAnimation) h.Dolgu.BeginAnimation(OpacityProperty, new DoubleAnimation(1, .25, TimeSpan.FromMilliseconds(800)) { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever });
+        }
+        else if (w.Count > 0)
         {
             var n = new Border { Height = 3, Width = onda ? 14 : 4, CornerRadius = new CornerRadius(1.5), VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 1), Opacity = onda || yanip ? 1 : .6 };
             if (yanip) { n.Width = 14; n.Background = Uygulama.Turuncu; } else n.SetResourceReference(Border.BackgroundProperty, "Yazi");
@@ -193,6 +214,9 @@ class Cubuk : SadePencere
         b.KeyDown += (x, e) => { if (e.Key == Key.Apps || (e.SystemKey == Key.F10 && Keyboard.Modifiers == ModifierKeys.Shift)) { e.Handled = true; OgeMenusu(o, sabit, w, OrtaX(h.Kutu)); } };
         b.MouseRightButtonUp += (x, e) => { e.Handled = true; OgeMenusu(o, sabit, w, OrtaX(h.Kutu)); };
         b.PreviewMouseDown += (x, e) => { if (e.ChangedButton == MouseButton.Middle && !o.KlasorMu) Kabuk.Baslat(o); };
+        // Taşınan dosya simgede beklerse uygulama öne gelir; birden fazla penceresi varsa önizleme açılır
+        b.AllowDrop = true; var surme = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; b.DragEnter += delegate { surme.Start(); }; b.DragLeave += delegate { surme.Stop(); }; b.Drop += delegate { surme.Stop(); };
+        surme.Tick += delegate { surme.Stop(); var l = Penceresi(o); if (o.KlasorMu || l.Count == 0) return; if (l.Count == 1 || !oniz.Sigar(l.Count)) Kabuk.Gec(l[0].H); else { OnizAc(o, l, OrtaX(h.Kutu)); sonIc = DateTime.UtcNow.AddSeconds(3); } };
         SurukleBagla(b, o); hucreler.Add(h); return b;
     }
     double OrtaX(FrameworkElement e) { return Left + e.TranslatePoint(new Point(e.ActualWidth / 2, 0), this).X; }
@@ -289,7 +313,16 @@ class Cubuk : SadePencere
         var k = new StackPanel { Orientation = Orientation.Horizontal };
         foreach (var t in new[] { ag = new TextBlock(), ses = new TextBlock(), pil = new TextBlock() }) { t.FontFamily = Uygulama.GlifYazi; t.FontSize = 14; t.Margin = new Thickness(4, 0, 4, 0); k.Children.Add(t); }
         var d = Uygulama.Dugme(k, Soz.C("Hızlı ayarlar"), () => Kabuk.WinTusu(0x41)); d.Padding = new Thickness(4, 0, 4, 0); s.Children.Add(d); sesSayac = 0;
+        d.MouseWheel += (o, e) => { e.Handled = true; Kabuk.SesTusu((byte)(e.Delta > 0 ? 0xAF : 0xAE)); SesBak(); }; d.PreviewMouseDown += (o, e) => { if (e.ChangedButton == MouseButton.Middle) { Kabuk.SesTusu(0xAD); SesBak(); } };
+        AyarMenusu(d, "sistem", "Ses karıştırıcısı", "apps-volume", "Ses ayarları", "sound", "Ağ ayarları", "network-status", "Güç ve pil ayarları", "powersleep");
     }
+    /// Sağ tıkta Windows ayarlarının ilgili sayfaları: ad, sayfa, ad, sayfa...
+    void AyarMenusu(Button b, string anahtar, params string[] l)
+    {
+        b.MouseRightButtonUp += (o, e) => { e.Handled = true; var m = new Balon.Menu(U.Balon); for (int i = 0; i < l.Length; i += 2) { var sayfa = l[i + 1]; m.Ekle(Soz.C(l[i]), () => Kabuk.WindowsAyari(sayfa)); } U.Balon.Goster("menu:" + anahtar, OrtaX(b), m); };
+    }
+    /// Ses tuşu etkisini göstersin diye biraz sonra
+    void SesBak() { var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) }; t.Tick += delegate { t.Stop(); sesSayac = 0; SistemBak(); }; t.Start(); }
     void AgBak()
     {
         var l = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback && n.GetIPProperties().GatewayAddresses.Count > 0).ToList();
@@ -299,6 +332,7 @@ class Cubuk : SadePencere
     void SistemBak()
     {
         var n = DateTime.Now; Yaz(saat, n.ToString("t")); Yaz(gun, n.ToString("d MMM", Soz.Kultur));
+        if (saat != null) { haber.Visibility = U.GorulenBildirim >= 0 && Kabuk.YeniBildirim > U.GorulenBildirim ? Visibility.Visible : Visibility.Collapsed; string ad = n.ToString("D", Soz.Kultur) + (haber.Visibility == Visibility.Visible ? "\n" + Soz.C("Yeni bildirim var") : ""); if (!ad.Equals(saatTus.ToolTip)) saatTus.ToolTip = ad; }
         if (dil != null) { var d = Kabuk.Dil(); if (d != "") Yaz(dil, d); }
         if (ag == null) return;
         Yaz(ag, kablosuz ? "\uE701" : "\uE839"); ag.Opacity = bagli ? 1 : .35;
@@ -315,6 +349,8 @@ class Cubuk : SadePencere
     {
         if (U.Balon.Demin(o.Id)) return;
         if (o.KlasorMu) { KlasorAc(o, x, false); return; }
+        var tus = Keyboard.Modifiers; if ((tus & ModifierKeys.Shift) != 0) { oniz.Kapan(); sustur = o.Id; Kabuk.Baslat(o, (tus & ModifierKeys.Control) != 0); return; } // Windows'taki gibi: Shift yeni pencere, Ctrl+Shift yönetici olarak
+        if (w.Count > 1 && (tus & ModifierKeys.Control) != 0) { oniz.Kapan(); sustur = o.Id; Sonraki(w); return; }
         if (w.Count == 0) { Kabuk.Baslat(o); return; }
         if (w.Count > 1) { if (!oniz.Sigar(w.Count)) PencereListesi(o, w, x); else if (!oniz.IsVisible || oniz.O.Id != o.Id) { OnizAc(o, w, x); sonIc = DateTime.UtcNow.AddSeconds(1); } return; }
         oniz.Kapan(); sustur = o.Id;
@@ -381,11 +417,12 @@ class Cubuk : SadePencere
         var b = ((StackPanel)panel.Child).Children.OfType<Button>().FirstOrDefault(); if (b != null) Keyboard.Focus(b);
     }
     /// Win+1..9: çubuktaki sıraya göre. Birden fazla penceresi olanda her basış sonrakine geçer
-    public void Sirala(int n, bool yeni)
+    void Sonraki(List<Pencere> w) { Kabuk.Gec(w[(w.FindIndex(p => p.H == onde) + 1) % w.Count].H); }
+    public void Sirala(int n, int ek)
     {
         var h = hucreler.Where(x => !x.O.CizgiMi).Skip(n - 1).FirstOrDefault(); if (h == null) return; var w = Penceresi(h.O); U.Cubuk = this;
-        if (h.O.KlasorMu) { Goster(true); KlasorAc(h.O, OrtaX(h.Kutu), false); } else if (yeni) Kabuk.Baslat(h.O);
-        else if (w.Count > 1) Kabuk.Gec(w[(w.FindIndex(p => p.H == onde) + 1) % w.Count].H); else Tikla(h.O, w, OrtaX(h.Kutu));
+        if (h.O.KlasorMu) { Goster(true); KlasorAc(h.O, OrtaX(h.Kutu), false); } else if (ek == 2) { Goster(true); OgeMenusu(h.O, h.Sabit, w, OrtaX(h.Kutu)); } else if (ek == 1) Kabuk.Baslat(h.O);
+        else if (w.Count > 1) Sonraki(w); else Tikla(h.O, w, OrtaX(h.Kutu));
     }
 
     // ---- sürükleme: simgenin ortasına bırakınca klasör, arasına bırakınca sıralama ----

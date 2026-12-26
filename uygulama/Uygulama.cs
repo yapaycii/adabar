@@ -45,7 +45,7 @@ class Uygulama
         Cubuk.Show(); CubukDenetle(); EkranBak();
         var d = app.Dispatcher; Pano = new Pano(Cubuk.H); Pano.Dinle(A.Pano);
         Microsoft.Win32.SystemEvents.DisplaySettingsChanged += delegate { d.BeginInvoke(new Action(EkranBak)); };
-        Kabuk.TusDinle((t, shift) => d.BeginInvoke(new Action(() => { if (t == 'T') Cubuk.Klavye(); else Cubuk.Sirala(t - '0', shift); })));
+        Kabuk.TusDinle((t, ek) => d.BeginInvoke(new Action(() => { if (t == 'T') Cubuk.Klavye(); else Cubuk.Sirala(t - '0', ek); })));
         Program.Dinle(() => d.BeginInvoke(new Action(() => Kucuk.Ayarlar())));
         Listele(() => { if (yeni && V.Ogeler.Count == 1) IlkOgeler(); });
         app.Run();
@@ -100,8 +100,11 @@ class Uygulama
     public void HerSaniye()
     {
         CubukDenetle(true); if (evrakEski && Evrak.Bosta) { evrakEski = false; Evrak.Bitti = true; Evrak.Close(); Evrak = new EvrakPencere(this, Evrak.E); } // okuma sürüyorsa yeni dile sonra geçer
-        if (A.Cekmece && ListeHazir) Evrak.HaberBak(); Rozet = Kabuk.Rozetler() ?? Rozet;
+        if (A.Cekmece && ListeHazir) Evrak.HaberBak(); Rozet = Kabuk.Rozetler() ?? Rozet; if (GorulenBildirim < 0) GorulenBildirim = Kabuk.YeniBildirim;
     }
+
+    /// Bildirimler en son açıldığında gelmiş olan son bildirim; sonradan gelen varsa saatin yanında nokta çıkar
+    public long GorulenBildirim = -1;
 
     // ---- masaüstü ----
     IntPtr masadanOnce;
@@ -120,20 +123,21 @@ class Uygulama
         try { V.Yaz(Program.VeriDosyasi); }
         catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show(Soz.C("Kaydedilemedi:") + "\n" + e.Message, Soz.C("Görev Adası")); }
     }
-    void Birak() { Kabuk.PanelGeri(); Kabuk.TusAcik = false; foreach (var c in Cubuklar) c.YerBirak(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
+    void Birak() { Kabuk.PanelGeri(); Kabuk.BantGeri(); Kabuk.TusAcik = false; foreach (var c in Cubuklar) c.YerBirak(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
     public void Kapat() { Birak(); app.Shutdown(); }
 
     // ---- Windows görev çubuğu ----
     /// Sık çağrılır: Windows çubuğu kendiliğinden geri getirirse yeniden gizler
     public void CubukDenetle(bool derin = false)
     {
-        Kabuk.TusAcik = A.CubukGizle; if (!A.CubukGizle) { if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; Kaydet(); } return; }
+        Kabuk.TusAcik = A.CubukGizle; if (!A.CubukGizle) { if (V.OncekiCubuk >= 0) { Kabuk.BantGeri(); Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; Kaydet(); } return; }
         if (V.OncekiCubuk < 0) { V.OncekiCubuk = Kabuk.CubukDurumu(); Yaz(); } // önce diske: elektrik gitse de eski hali bilinsin
         if (!bekciVar)
         {
             bekciVar = true;
             Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--bekci " + Process.GetCurrentProcess().Id + " " + V.OncekiCubuk) { UseShellExecute = false });
         }
+        if (derin) Kabuk.BantAl(Cubuklar[0].H); // bekçi çalıştıktan sonra: çökmede geri koyan o
         if (DateTime.UtcNow > gecici && (Kabuk.CubukGorunur(A.Ekranlar) || (derin && Kabuk.CubukYerTutar))) Kabuk.CubukGizle(A.Ekranlar);
     }
     /// Gizli simgeler Windows'un kendi çubuğuna bağlı; o saydamken açtırılır, ekranda yalnız simgeler görünür
@@ -199,7 +203,7 @@ class SadePencere : Window
         U = u; WindowStyle = WindowStyle.None; AllowsTransparency = true; Background = Brushes.Transparent; ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false; Topmost = true; FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI"); FontSize = 13; Title = Soz.C("Görev Adası"); UseLayoutRounding = true;
         SetResourceReference(ForegroundProperty, "Yazi"); Language = XmlLanguage.GetLanguage(Soz.Kultur.Name); PreviewMouseDown += delegate { Kabuk.BizeTiklandi = true; };
-        SourceInitialized += delegate { H = new WindowInteropHelper(this).Handle; Kabuk.SetWindowLong(H, -20, Kabuk.GetWindowLong(H, -20) | 0x80 | EkStil); };
+        SourceInitialized += delegate { H = new WindowInteropHelper(this).Handle; Kabuk.SetWindowLong(H, -20, Kabuk.GetWindowLong(H, -20) | 0x80 | EkStil); Kabuk.DwmAyar(H, 12, 1); }; // 12: pencere ekrana getirilirken çubuk kaybolmasın
     }
     protected virtual int EkStil { get { return 0; } }
     public void OneGetir() { Activate(); Kabuk.SetForegroundWindow(H); }

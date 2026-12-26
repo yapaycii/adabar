@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Program
 {
@@ -25,6 +25,8 @@ static class Program
         int oku = Array.IndexOf(a, "--oku"); if (oku >= 0) return Dene(a[oku + 1]);
         if (a.Contains("--test")) return Test.Calistir();
         int i = Array.IndexOf(a, "--bekci"); if (i >= 0) return Bekci(int.Parse(a[i + 1]), int.Parse(a[i + 2]));
+        // Zip'ten çıkarılmadan açılırsa geçici klasörde çalışır, ayarlar kaybolurdu
+        string gecici = Path.GetTempPath(); if (Klasor.StartsWith(gecici, StringComparison.OrdinalIgnoreCase) && System.Text.RegularExpressions.Regex.IsMatch(Klasor.Substring(gecici.Length), @"^(Rar\$|7z|Temp\d+_[^\\]*\.zip)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { ZipUyar(); return 1; }
         string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
         // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
         InenKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Downloads")) : Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", null) as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
@@ -43,8 +45,10 @@ static class Program
     static int Bekci(int pid, int onceki)
     {
         try { System.Diagnostics.Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
-        Kabuk.CubukGeriAl(onceki); return 0;
+        Kabuk.BantGeri(); Kabuk.CubukGeriAl(onceki); return 0;
     }
+
+    [MethodImpl(MethodImplOptions.NoInlining)] static void ZipUyar() { System.Windows.MessageBox.Show(Soz.C("Önce klasörü zip'ten çıkar, sonra içindeki programa çift tıkla."), Soz.C("Görev Adası")); }
 
     static int Dene(string f)
     {
@@ -139,6 +143,10 @@ static class Test
             Bak(Simgeler.Yukle(new[] { res, zip }) == 2 && Directory.GetFiles(Simgeler.PaketKlasoru).Length == 2 && Simgeler.Benim(oge("Dosya Gezgini")) != null && Simgeler.Benim(oge("Hedef Adaları")) != null && Simgeler.Benim(oge("Spotify")) == null, "simge paketi yalnız kendi klasörüne açılmalı, adla eşleşmeli");
             var beyaz = System.Windows.Media.Imaging.BitmapSource.Create(1, 1, 96, 96, System.Windows.Media.PixelFormats.Bgra32, null, new byte[] { 255, 255, 255, 255 }, 4);
             Bak(Simgeler.TekRenk(beyaz, System.Windows.Media.Colors.White) == beyaz && Simgeler.TekRenk(beyaz, System.Windows.Media.Colors.Black) != beyaz, "beyaz simge yalnız açık zeminde boyanmalı");
+            var dz = new byte[4 + 7 * 540]; dz[0] = 2; Action<int, int, int, string, int> yaz = (i, maske, no, ad, bayrak) => { BitConverter.GetBytes(maske).CopyTo(dz, 4 + i * 540); BitConverter.GetBytes(no).CopyTo(dz, i * 540 + 8); Array.Clear(dz, i * 540 + 20, 520); System.Text.Encoding.Unicode.GetBytes(ad).CopyTo(dz, i * 540 + 20); BitConverter.GetBytes(bayrak).CopyTo(dz, i * 540 + 540); };
+            var bl = new Bildirilen(); yaz(0, 12, 5, "Oynat", 0); yaz(1, 12, 6, "Sonraki", 1); bl.DugmeOku(dz, null); yaz(0, 8, 6, "yok", 0); yaz(1, 0, 0, "", 0); bl.DugmeOku(dz, null);
+            Bak(bl.Dugmeler.Count == 2 && bl.Dugmeler[0].Ad == "Oynat" && bl.Dugmeler[1].Ad == "Sonraki" && bl.Dugmeler[1].Acik, "önizleme düğmeleri: yalnız maskedeki alan değişmeli");
+            Bak(Pano.TurYazi(new Pano.Kayit { Metin = " https://a.b/c " }) == "Bağlantı" && Pano.TurYazi(new Pano.Kayit { Metin = "https://a.b ve yazı" }) == "Metin" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d } }) == "Klasör" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d + "\\a.pdf" } }) == "PDF", "panodaki tür");
             var p = new Pano.Kayit { Metin = "a" }; var pano = new Pano(new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("test")).Handle); pano.Ekle(p); pano.Ekle(new Pano.Kayit { Metin = "b" }); pano.Ekle(new Pano.Kayit { Metin = "a" }); Bak(pano.Liste.Count == 2 && pano.Liste[0].Metin == "a", "aynı metin başa geçmeli");
             var gz = new System.Windows.DataObject(); gz.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4])); Bak(Pano.Gizli(gz) && !Pano.Gizli(new System.Windows.DataObject("a")), "parola yöneticisinin kopyaladığı listeye girmemeli");
             Soz.Sec("en"); foreach (var ad in new[] { "ayarlar.xaml", "evrak.xaml" }) { var kalan = Soz.Eksik(ad); Bak(kalan == "", "çevirisi eksik: " + kalan); Uygulama.Xaml<System.Windows.FrameworkElement>(ad); }
