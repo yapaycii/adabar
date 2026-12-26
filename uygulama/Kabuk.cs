@@ -179,6 +179,8 @@ static class Kabuk
     // ---- Windows görev çubuğu ----
     static IntPtr Cubuk { get { return FindWindow("Shell_TrayWnd", null); } }
     static CubukVeri CV(IntPtr h) { return new CubukVeri { Boyut = Marshal.SizeOf(typeof(CubukVeri)), H = h }; }
+    /// Otomatik gizleme kapanırsa çubuk görünmese de yeri boş kalır
+    public static bool CubukYerTutar { get { return (CubukDurumu() & 1) == 0; } }
     public static bool CubukGorunur { get { return IsWindowVisible(Cubuk); } }
     public static int CubukDurumu() { var v = CV(Cubuk); return (int)SHAppBarMessage(4, ref v); }
     static void CubukDurumu(int d) { var v = CV(Cubuk); v.L = (IntPtr)d; SHAppBarMessage(10, ref v); }
@@ -229,6 +231,18 @@ static class Kabuk
     }
     // shortcut: çökmede paneller taşındığı yerde kalır (bekçi eski yeri bilmez), oturum açılınca düzelir
     public static void PanelGeri() { foreach (var k in eskiYer) SetWindowPos(k.Key, IntPtr.Zero, k.Value.Sol, k.Value.Ust, 0, 0, 0x15); eskiYer.Clear(); }
+
+    // ---- ekranda yer ayırma (AppBar) ----
+    static bool kayitli;
+    public static Dort YerAyir(IntPtr h, int mesaj, bool ustte, int boy)
+    {
+        var e = System.Windows.Forms.Screen.PrimaryScreen.Bounds; var v = CV(h);
+        if (!kayitli) { v.Mesaj = mesaj; SHAppBarMessage(0, ref v); kayitli = true; }
+        v.Kenar = ustte ? 1 : 3; v.D = new Dort { Sol = e.Left, Sag = e.Right, Ust = ustte ? e.Top : e.Bottom - boy, Alt = ustte ? e.Top + boy : e.Bottom };
+        SHAppBarMessage(2, ref v); if (ustte) v.D.Alt = v.D.Ust + boy; else v.D.Ust = v.D.Alt - boy;
+        SHAppBarMessage(3, ref v); return v.D;
+    }
+    public static void YerBirak(IntPtr h) { if (!kayitli) return; var v = CV(h); SHAppBarMessage(1, ref v); kayitli = false; }
 
     // ---- ses ----
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class SesNesnesi { }

@@ -18,34 +18,36 @@ class Cubuk : SadePencere
     class Hucre { public Oge O; public bool Sabit; public Border Kutu; }
 
     readonly Border panel = new Border(); readonly Canvas ust = new Canvas { IsHitTestVisible = false }; readonly TranslateTransform kay = new TranslateTransform();
+    readonly Border centik = new Border { Width = 60, Height = 6, CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1), Margin = new Thickness(28, 1, 28, 1), IsHitTestVisible = false, Visibility = Visibility.Hidden };
     readonly Rectangle araCizgi = new Rectangle { Width = 3, RadiusX = 1.5, RadiusY = 1.5, Visibility = Visibility.Hidden };
     readonly DispatcherTimer tarama = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) }, fare = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
     readonly List<Pencere> acik = new List<Pencere>(); readonly List<Hucre> hucreler = new List<Hucre>();
-    IntPtr onde; bool tamEkran, gizli; string cizilen = ""; DateTime icerde = DateTime.UtcNow, kenarda = DateTime.MaxValue; int kabukMesaji; double kenar, simge, tiklanan; readonly Kose kose;
+    IntPtr onde; bool tamEkran, gizli; string cizilen = ""; DateTime icerde = DateTime.UtcNow, kenarda = DateTime.MaxValue; int appbar, kabukMesaji; double kenar, simge, tiklanan; readonly Kose kose;
     TextBlock saat, gun, ses, pil, dil, ag; bool bagli = true, kablosuz = true; int sesSayac;
 
     public Cubuk(Uygulama u) : base(u)
     {
         ShowActivated = false; panel.RenderTransform = kay; ust.RenderTransform = kay; araCizgi.SetResourceReference(Shape.FillProperty, "Yazi"); ust.Children.Add(araCizgi);
-        Content = new Grid { Children = { panel, ust } }; panel.AllowDrop = true; panel.Drop += (s, e) => DosyaBirak(e);
+        Content = new Grid { Children = { panel, ust, centik } }; centik.SetResourceReference(Border.BackgroundProperty, "Yazi"); centik.SetResourceReference(Border.BorderBrushProperty, "Zemin"); panel.AllowDrop = true; panel.Drop += (s, e) => DosyaBirak(e);
         PreviewMouseDown += delegate { U.Balon.Kapan(); U.Kucuk.Hide(); }; kose = new Kose(u);
         panel.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2) Kabuk.WinTusu(0x44); }; // boş yere çift tıklama: masaüstü
         panel.MouseRightButtonUp += (s, e) => { if (!e.Handled) GenelMenu(FareYeri().X); };
         MouseMove += delegate { if (suruk != null) Surukle(); }; MouseLeftButtonUp += delegate { if (suruk != null) Birak(true); }; LostMouseCapture += delegate { if (suruk != null) Birak(false); };
         SourceInitialized += delegate
         {
-            kabukMesaji = Kabuk.RegisterWindowMessage("SHELLHOOK"); Kabuk.RegisterShellHookWindow(H);
+            appbar = Kabuk.RegisterWindowMessage("GorevAdasiYer"); kabukMesaji = Kabuk.RegisterWindowMessage("SHELLHOOK"); Kabuk.RegisterShellHookWindow(H);
             HwndSource.FromHwnd(H).AddHook(Mesaj);
         };
         Loaded += delegate { AgBak(); Tara(); tarama.Start(); fare.Start(); };
         NetworkChange.NetworkAddressChanged += delegate { Dispatcher.BeginInvoke(new Action(AgBak)); };
         SystemParameters.StaticPropertyChanged += (s, e) => { if (e.PropertyName == "PrimaryScreenWidth" || e.PropertyName == "PrimaryScreenHeight" || e.PropertyName == "WorkArea") Dispatcher.BeginInvoke(new Action(Yenile)); };
-        tarama.Tick += delegate { Tara(); SistemBak(); }; fare.Tick += delegate { U.CubukDenetle(); if (Kabuk.DisariTiklandi()) { U.Balon.Kapan(); U.Kucuk.Hide(); } FareBak(); PanelBak(); };
+        tarama.Tick += delegate { U.CubukDenetle(true); Tara(); SistemBak(); }; fare.Tick += delegate { U.CubukDenetle(); if (Kabuk.DisariTiklandi()) { U.Balon.Kapan(); U.Kucuk.Hide(); } FareBak(); PanelBak(); };
     }
     protected override int EkStil { get { return 0x08000000; } } // tıklayınca öndeki pencerenin odağını çalmaz
 
     IntPtr Mesaj(IntPtr h, int m, IntPtr w, IntPtr l, ref bool isli)
     {
+        if (m == appbar && (int)w == 1) Dispatcher.BeginInvoke(new Action(Yerles));
         if (m == kabukMesaji)
         {
             int k = (int)w; if (k == 0x8006) { var p = acik.FirstOrDefault(x => x.H == l); if (p != null) p.Yanip = true; }
@@ -93,8 +95,7 @@ class Cubuk : SadePencere
         simge = Math.Min(a.Simge, Math.Max(14, (Width - 330) / Math.Max(1, hepsi.Count) - 14));
         hucreler.Clear(); var s = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(5, 4, 5, 4), Effect = U.Golge() };
         if (a.Baslat) { var b = Uygulama.Dugme(WinSimgesi(simge * .62), "Başlat", () => Kabuk.WinTusu(0)); b.Width = simge + 12; b.Padding = new Thickness(0); b.MouseRightButtonUp += (o, e) => { e.Handled = true; Kabuk.WinTusu(0x58); }; s.Children.Add(b); }
-        int ci = U.V.Ogeler.FindIndex(o => o.CizgiMi);
-        for (int i = 0; i < U.V.Ogeler.Count; i++) if (i == ci) s.Children.Add(CizgiYap(U.V.Ogeler.Skip(ci + 1).ToList())); else if (i < ci || !a.Katli) s.Children.Add(HucreYap(U.V.Ogeler[i], true));
+        foreach (var o in U.V.Ogeler) s.Children.Add(o.CizgiMi ? CizgiYap(o) : HucreYap(o, true));
         foreach (var o in fazla) s.Children.Add(HucreYap(o, false));
         if (hepsi.Count == 1) s.Children.Add(new TextBlock { Text = "Sağ tıkla, uygulama ekle", Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         saat = gun = ses = pil = dil = ag = null;
@@ -110,15 +111,12 @@ class Cubuk : SadePencere
         SistemBak(); Yerles();
     }
     static UIElement Ayrac() { var c = new Border { Width = 1, Margin = new Thickness(5, 8, 5, 8) }; c.SetResourceReference(Border.BackgroundProperty, "Secili"); return c; }
-    /// Sürüklenir; tıklayınca arkasındaki sabit uygulamalar katlanır. Katlıyken kalın durur, açık ya da dikkat isteyen varsa belli eder.
-    UIElement CizgiYap(List<Oge> arka)
+    /// Sabit uygulamalarla açık programların arasındaki çizgi; yalnız sürüklenir
+    UIElement CizgiYap(Oge o)
     {
-        var o = U.V.Ogeler.First(x => x.CizgiMi); bool k = U.A.Katli && arka.Count > 0; var w = k ? arka.SelectMany(Penceresi).ToList() : new List<Pencere>();
-        var c = new Border { Width = k ? 4 : 1, Height = simge * (k ? .6 : .9), CornerRadius = new CornerRadius(k ? 2 : 0), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        if (w.Any(p => p.Yanip)) c.Background = new SolidColorBrush(Color.FromRgb(255, 133, 46)); else c.SetResourceReference(Border.BackgroundProperty, w.Count > 0 ? "Yazi" : "Secili");
+        var c = new Border { Width = 1, Height = simge * .9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; c.SetResourceReference(Border.BackgroundProperty, "Secili");
         var h = new Hucre { O = o, Sabit = true, Kutu = new Border { Width = 15, Height = simge + 14, Background = Brushes.Transparent, Child = c } };
-        string ad = arka.Count == 0 ? "Çizgi: arkasına uygulama bırak, sürükleyip taşı" : k ? "Göster (" + arka.Count + ")" : "Katla";
-        var b = Uygulama.Dugme(h.Kutu, ad, () => { if (arka.Count > 0) U.A.Katli = !U.A.Katli; }); b.Padding = new Thickness(0); b.MouseRightButtonUp += (x, e) => e.Handled = true;
+        var b = Uygulama.Dugme(h.Kutu, "Çizgi: sürükleyip taşı", null); b.Padding = new Thickness(0); b.Cursor = Cursors.SizeWE;
         SurukleBagla(b, o); hucreler.Add(h); return b;
     }
     static UIElement WinSimgesi(double b)
@@ -157,16 +155,19 @@ class Cubuk : SadePencere
         panel.Margin = new Thickness(a.Hiza == 1 ? 0 : 8, a.Yer == 0 ? a.Bosluk : 0, a.Hiza == 1 ? 0 : 8, a.Yer == 1 ? a.Bosluk : 0);
         panel.Measure(new Size(Width, 200)); double boy = panel.DesiredSize.Height; Height = boy + 4; // DesiredSize kenar boşluğunu içerir
         panel.CornerRadius = new CornerRadius(Math.Min(a.Kose, (boy - a.Bosluk) / 2));
-        // Yer ayırmaz: pencereler çubuğun arkasına kadar uzanır
-        kenar = a.Yer == 0 ? SystemParameters.WorkArea.Top : a.CubukGizle ? SystemParameters.PrimaryScreenHeight : SystemParameters.WorkArea.Bottom;
+        centik.HorizontalAlignment = panel.HorizontalAlignment; centik.VerticalAlignment = panel.VerticalAlignment;
+        if (a.Gorunme == 0) { var y = Kabuk.YerAyir(H, appbar, a.Yer == 0, (int)Math.Ceiling((boy + Math.Min(a.Bosluk, 6)) * Olcek)); kenar = (a.Yer == 0 ? y.Ust : y.Alt) / Olcek; } // hep: pencereler çubuğun altında kalmaz
+        else { Kabuk.YerBirak(H); kenar = a.Yer == 0 ? SystemParameters.WorkArea.Top : a.CubukGizle ? SystemParameters.PrimaryScreenHeight : SystemParameters.WorkArea.Bottom; }
         Left = 0; Top = a.Yer == 0 ? kenar : kenar - Height; UpdateLayout(); if (gizli) kay.Y = Gizlilik;
     }
     double Gizlilik { get { return (U.A.Yer == 0 ? -1 : 1) * (Height + 4); } }
+    public void YerBirak() { Kabuk.YerBirak(H); }
     static Point FareYeri() { Kabuk.Nokta n; Kabuk.GetCursorPos(out n); return new Point(n.X / Olcek, n.Y / Olcek); }
     static double Olcek { get { return System.Windows.Forms.Screen.PrimaryScreen.Bounds.Height / SystemParameters.PrimaryScreenHeight; } }
     void PanelBak()
     {
         var y = Yeri; double o = Olcek; Kabuk.PanelYerles(U.A.Yer == 0, (int)(y.Top * o), (int)(y.Bottom * o), (int)(tiklanan * o));
+        centik.Visibility = gizli && !tamEkran && U.A.Centik ? Visibility.Visible : Visibility.Hidden;
         kose.Ayarla(U.A.Masaustu && !tamEkran, U.A.Yer == 0);
     }
 
@@ -178,7 +179,9 @@ class Cubuk : SadePencere
         var f = FareYeri(); var y = Yeri; double en = SystemParameters.PrimaryScreenHeight;
         if (gizli)
         {
-            bool dayali = f.X >= y.Left - 40 && f.X <= y.Right + 40 && (U.A.Yer == 0 ? f.Y <= kenar + 1 : f.Y >= kenar - 2 && f.Y <= en);
+            // Çentiğin kendisi de yakalasın: onun hizasında birkaç piksel daha geniş
+            double cx = Left + centik.TranslatePoint(new Point(30, 0), this).X, pay = centik.IsVisible && Math.Abs(f.X - cx) < 40 ? 7 : 1;
+            bool dayali = f.X >= y.Left - 40 && f.X <= y.Right + 40 && (U.A.Yer == 0 ? f.Y <= kenar + pay : f.Y >= kenar - pay - 1 && f.Y <= en);
             if (!dayali) kenarda = DateTime.MaxValue; else if (kenarda == DateTime.MaxValue) kenarda = t; else if ((t - kenarda).TotalMilliseconds > 120) { icerde = t; Goster(true); }
             return;
         }

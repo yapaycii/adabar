@@ -1,15 +1,19 @@
-// Simge temaları ve elle seçilen simgeler.
+// Simge temaları (Arcticons çizimleri) ve elle seçilen simgeler.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
+using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 static class Simgeler
 {
-    public static int Tema; public static Color Yazi = Colors.White; // Tema: özgün, koyu, açık, tek renk
+    public static int Tema, Boy = 28; public static Color Yazi = Colors.White; // Tema: özgün, çizgi, koyu, açık
     static readonly Dictionary<string, ImageSource> bellek = new Dictionary<string, ImageSource>();
     static string Klasor { get { return Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), "simgeler"); } }
 
@@ -22,10 +26,74 @@ static class Simgeler
             if (r != null) return r; // dosyası kaybolduysa uygulamanın kendi simgesi
         }
         if (o.KlasorMu) return null;
-        var s = Kabuk.Simge(o.Id) as BitmapSource; if (s == null || Tema == 0) return s;
-        string k = Tema + ":" + (Tema == 3 ? Yazi.ToString() : "") + ":" + o.Id;
-        if (!bellek.TryGetValue(k, out r)) bellek[k] = r = Boya(s, Tema, Yazi);
+        if (Tema == 0) return Kabuk.Simge(o.Id);
+        string k = Tema + ":" + Boy + ":" + (Tema == 1 ? Yazi.ToString() : "") + ":" + o.Id;
+        if (!bellek.TryGetValue(k, out r)) bellek[k] = r = Ciz(Bul(o.Ad), Kabuk.Simge(o.Id) as BitmapSource);
         return r;
+    }
+
+    // ---- paket: tek satırda "ad<TAB>çizim"; yalnız tema seçilince açılır ----
+    static byte[] paket; static Dictionary<string, int> sira;
+    static void Ac()
+    {
+        if (sira != null) return;
+        using (var g = new GZipStream(Assembly.GetExecutingAssembly().GetManifestResourceStream("simgeler.gz"), CompressionMode.Decompress)) using (var m = new MemoryStream()) { g.CopyTo(m); paket = m.ToArray(); }
+        sira = new Dictionary<string, int>();
+        for (int i = 0; i < paket.Length; i++) { int t = Array.IndexOf(paket, (byte)9, i); sira[Encoding.ASCII.GetString(paket, i, t - i)] = t + 1; i = Array.IndexOf(paket, (byte)10, t); if (i < 0) break; }
+    }
+    static string Cizim(string ad) { int i; if (!sira.TryGetValue(ad, out i)) return null; int s = Array.IndexOf(paket, (byte)10, i); return Encoding.ASCII.GetString(paket, i, (s < 0 ? paket.Length : s) - i); }
+    public static IEnumerable<string> Hepsi() { Ac(); return sira.Keys.Select(Cizim); }
+
+    // Windows'un kendi uygulamaları, Türkçe ve İngilizce adlarıyla
+    static readonly Dictionary<string, string> karsilik = ("dosyagezgini fileexplorer windowsgezgini=files|ayarlar denetimmasasi controlpanel=settings|hesapmakinesi=calculator|notdefteri=notepad|fotograflar photos=gallery|takvim calendar=calendar1|saat=clock|kamera=camera|"
+        + "haritalar=maps|havadurumu=weather|ekranalintisiaraci snippingtool=screenshots|komutistemi commandprompt windowspowershell powershell windowsterminal=terminal|posta=mail|seskaydedicisi soundrecorder=recorder|yapiskannotlar stickynotes=notes|winrar=rar|chatgpt codex=openaichatgpt|grok=grokio|adobepremierepro=adobepremiererush")
+        .Split('|').SelectMany(s => s.Split('=')[0].Split(' ').Select(a => new[] { a, s.Split('=')[1] })).ToDictionary(x => x[0], x => x[1]);
+    static readonly string[] firma = { "google", "microsoft", "adobe" };
+    static string Sade(string s)
+    {
+        s = s.Replace('ı', 'i').Replace('İ', 'I').Normalize(NormalizationForm.FormD);
+        return new string(s.ToLowerInvariant().Where(c => c < 128 && char.IsLetterOrDigit(c)).ToArray());
+    }
+    /// Addan çizimi bulur: tam ad, bilinen karşılık, firma adı eklenmiş ya da çıkarılmış hali; olmadı sondan kelime atarak ("DeepSeek Harness" → deepseek)
+    public static string Bul(string ad)
+    {
+        Ac(); var k = ad.Split(new[] { ' ', '-', '_', '.' }, StringSplitOptions.RemoveEmptyEntries).Select(Sade).Where(x => x != "").ToList();
+        for (int n = k.Count; n > 0; n--)
+        {
+            string s = string.Concat(k.Take(n)), e; if (n < k.Count && (s.Length < 4 || firma.Contains(s) || s == "windows")) break;
+            if (karsilik.TryGetValue(s, out e) && sira.ContainsKey(e)) return Cizim(e);
+            var aday = new[] { s }.Concat(firma.Select(f => f + s)).Concat(firma.Where(f => s.StartsWith(f)).Select(f => s.Substring(f.Length)));
+            var b = aday.FirstOrDefault(sira.ContainsKey); if (b != null) return Cizim(b);
+        }
+        return null;
+    }
+
+    static ImageSource Ciz(string cizim, BitmapSource asil)
+    {
+        if (cizim == null && asil == null) return null;
+        bool karo = Tema > 1; var renk = new SolidColorBrush(Tema == 1 ? Yazi : Tema == 2 ? Colors.White : Color.FromRgb(20, 22, 21)); double oran = karo ? .64 : .92;
+        var v = new DrawingGroup();
+        using (var c = v.Open())
+        {
+            c.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, 48, 48)); // boyu sabit tutar
+            if (karo) c.DrawRoundedRectangle(new SolidColorBrush(Tema == 2 ? Color.FromRgb(38, 40, 42) : Color.FromRgb(246, 247, 246)), null, new Rect(1.5, 1.5, 45, 45), 11, 11);
+            c.PushTransform(new ScaleTransform(oran, oran, 24, 24));
+            if (cizim == null) c.DrawImage(Gri(asil), new Rect(0, 0, 48, 48)); // pakette yoksa kendi simgesi, renksiz
+            else
+            {
+                // Küçük simgede çizgi bir pikselin altına inip silikleşmesin
+                var kalem = new Pen(renk, Math.Max(1, Math.Min(2.8, 1.15 * 48 / Boy / oran))) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+                foreach (var p in cizim.Split('|')) { var g = Geometry.Parse(p.Substring(1)); if (p[0] == 'F') c.DrawGeometry(renk, null, g); else c.DrawGeometry(null, kalem, g); }
+            }
+            c.Pop();
+        }
+        var r = new DrawingImage(v); r.Freeze(); return r;
+    }
+    static BitmapSource Gri(BitmapSource s)
+    {
+        int n = s.PixelWidth * 4; var p = new byte[n * s.PixelHeight]; new FormatConvertedBitmap(s, PixelFormats.Bgra32, null, 0).CopyPixels(p, n, 0);
+        for (int i = 0; i < p.Length; i += 4) p[i] = p[i + 1] = p[i + 2] = (byte)(.0722 * p[i] + .7152 * p[i + 1] + .2126 * p[i + 2]);
+        return BitmapSource.Create(s.PixelWidth, s.PixelHeight, 96, 96, PixelFormats.Bgra32, null, p, n);
     }
 
     /// Seçilen resmin küçük bir kopyasını veri klasörüne koyar, dosya adını döndürür
@@ -41,57 +109,5 @@ static class Simgeler
     {
         using (var f = File.OpenRead(dosya)) // .ico içinde birçok boy olur, en büyüğü
             return BitmapDecoder.Create(f, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames.OrderByDescending(x => x.PixelWidth).First();
-    }
-
-    static byte[] Pikseller(BitmapSource s, int n, double oran)
-    {
-        var v = new DrawingVisual(); RenderOptions.SetBitmapScalingMode(v, BitmapScalingMode.HighQuality);
-        double b = n * oran, k = b / Math.Max(s.PixelWidth, s.PixelHeight), en = s.PixelWidth * k, boy = s.PixelHeight * k;
-        using (var c = v.RenderOpen()) c.DrawImage(s, new Rect((n - en) / 2, (n - boy) / 2, en, boy));
-        var r = new RenderTargetBitmap(n, n, 96, 96, PixelFormats.Pbgra32); r.Render(v);
-        var p = new byte[n * n * 4]; new FormatConvertedBitmap(r, PixelFormats.Bgra32, null, 0).CopyPixels(p, n * 4, 0); return p;
-    }
-    static double Isik(double r, double g, double b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
-    static double Uzak(byte[] p, int i, double[] c) { return Math.Sqrt(Math.Pow(p[i] - c[0], 2) + Math.Pow(p[i + 1] - c[1], 2) + Math.Pow(p[i + 2] - c[2], 2)); }
-
-    /// Zemini düz renkli simgede (WhatsApp, Claude) şekli zeminden ayırır, ötekilerde simgeyi küçültüp karonun üstüne koyar
-    public static BitmapSource Boya(BitmapSource s, int tema, Color yazi)
-    {
-        const int n = 96; var p = Pikseller(s, n, 1); int x0 = n, y0 = n, x1 = -1, y1 = -1, dolu = 0;
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) if (p[(y * n + x) * 4 + 3] > 40) { dolu++; x0 = Math.Min(x0, x); x1 = Math.Max(x1, x); y0 = Math.Min(y0, y); y1 = Math.Max(y1, y); }
-        if (x1 < 0) return s;
-        int en = x1 - x0 + 1, boy = y1 - y0 + 1, pay = Math.Max(2, en / 14);
-        var kenar = new[] { (y0 + pay) * n + (x0 + x1) / 2, (y1 - pay) * n + (x0 + x1) / 2, (y0 + y1) / 2 * n + x0 + pay, (y0 + y1) / 2 * n + x1 - pay }.Select(i => i * 4).ToArray();
-        var zemin = new double[3]; for (int k = 0; k < 3; k++) zemin[k] = kenar.Average(i => (double)p[i + k]);
-        bool karo = Math.Abs(en - boy) < en * .07 && dolu > en * boy * .74 && kenar.All(i => p[i + 3] > 200 && Uzak(p, i, zemin) < 45);
-        var ort = new double[n * n]; // şeklin her pikseldeki örtüsü
-        if (karo)
-        {
-            for (int i = 0; i < ort.Length; i++) ort[i] = p[i * 4 + 3] < 200 ? 0 : Math.Max(0, Math.Min(1, (Uzak(p, i * 4, zemin) - 45) / 70));
-            double pay_ = ort.Sum() / dolu; if (pay_ < .03 || pay_ > .7) karo = false; // şekil bulunamadı
-        }
-        if (!karo) { p = Pikseller(s, n, .72); for (int i = 0; i < ort.Length; i++) ort[i] = p[i * 4 + 3] / 255.0; }
-
-        bool renkli = karo && zemin.Max() - zemin.Min() > 50; double top = ort.Sum(), isik = 0, enAz = 1, enCok = 0;
-        if (renkli) for (int i = 0; i < ort.Length; i++) for (int k = 0; k < 3; k++) p[i * 4 + k] = (byte)zemin[k]; // zeminin rengi şekle geçer
-        for (int i = 0; i < ort.Length; i++) { double l = Isik(p[i * 4 + 2], p[i * 4 + 1], p[i * 4]); isik += l * ort[i] / top; if (ort[i] > .9) { enAz = Math.Min(enAz, l); enCok = Math.Max(enCok, l); } }
-        // Koyu karoda koyu, açık karoda açık şekil kaybolmasın
-        double ac = tema == 1 && isik < .3 ? (renkli ? .4 : .85) : 0, koyu = tema == 2 && isik > .75 ? (renkli ? .3 : .8) : 0;
-
-        var o = new byte[n * n * 4]; double yari = n * .46, kose = n * .22;
-        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
-        {
-            int i = y * n + x, j = i * 4; double dx = Math.Max(0, Math.Abs(x + .5 - n / 2.0) - (yari - kose)), dy = Math.Max(0, Math.Abs(y + .5 - n / 2.0) - (yari - kose));
-            double ic = Math.Max(0, Math.Min(1, kose - Math.Sqrt(dx * dx + dy * dy) + .5)), m = ort[i] * ic;
-            if (tema == 3)
-            {
-                double l = karo || enCok - enAz < .15 ? 1 : .3 + .7 * Math.Max(0, Math.Min(1, (Isik(p[j + 2], p[j + 1], p[j]) - enAz) / (enCok - enAz)));
-                double a = Math.Max(.14 * ic, m * l); o[j] = yazi.B; o[j + 1] = yazi.G; o[j + 2] = yazi.R; o[j + 3] = (byte)(255 * a); continue;
-            }
-            double z = tema == 1 ? 44 - 18.0 * y / n : 252 - 14.0 * y / n;
-            for (int k = 0; k < 3; k++) { double c = p[j + k]; c += (255 - c) * ac; c *= 1 - koyu; o[j + k] = (byte)(z + (c - z) * m); }
-            o[j + 3] = (byte)(255 * ic);
-        }
-        var r = BitmapSource.Create(n, n, 96, 96, PixelFormats.Bgra32, null, o, n * 4); r.Freeze(); return r;
     }
 }

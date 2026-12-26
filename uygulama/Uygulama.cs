@@ -86,12 +86,12 @@ class Uygulama
         try { V.Yaz(Program.VeriDosyasi); }
         catch (Exception e) { if (!(e is IOException || e is UnauthorizedAccessException)) throw; MessageBox.Show("Kaydedilemedi:\n" + e.Message, "Görev Adası"); }
     }
-    void Birak() { Kabuk.PanelGeri(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
+    void Birak() { Kabuk.PanelGeri(); Cubuk.YerBirak(); if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; } Yaz(); }
     public void Kapat() { Birak(); app.Shutdown(); }
 
     // ---- Windows görev çubuğu ----
     /// Sık çağrılır: Windows çubuğu kendiliğinden geri getirirse yeniden gizler
-    public void CubukDenetle()
+    public void CubukDenetle(bool derin = false)
     {
         if (!A.CubukGizle) { if (V.OncekiCubuk >= 0) { Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; Kaydet(); } return; }
         if (V.OncekiCubuk < 0) { V.OncekiCubuk = Kabuk.CubukDurumu(); Yaz(); } // önce diske: elektrik gitse de eski hali bilinsin
@@ -100,7 +100,7 @@ class Uygulama
             bekciVar = true;
             Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--bekci " + Process.GetCurrentProcess().Id + " " + V.OncekiCubuk) { UseShellExecute = false });
         }
-        if (DateTime.UtcNow > gecici && Kabuk.CubukGorunur) Kabuk.CubukGizle();
+        if (DateTime.UtcNow > gecici && (Kabuk.CubukGorunur || (derin && Kabuk.CubukYerTutar))) Kabuk.CubukGizle();
     }
     /// Gizli simgeler Windows'un kendi çubuğuna bağlı; o saydamken açtırılır, ekranda yalnız simgeler görünür
     public void GizliSimgeler()
@@ -114,7 +114,7 @@ class Uygulama
     public Color Zemin { get { return (Color)ColorConverter.ConvertFromString(A.Renk); } }
     void Boya()
     {
-        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y;
+        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y; Simgeler.Boy = A.Simge;
         renkler["Zemin"] = new SolidColorBrush(Color.FromRgb(z.R, z.G, z.B)); renkler["Yazi"] = new SolidColorBrush(y);
         renkler["Ust"] = new SolidColorBrush(Color.FromArgb(34, y.R, y.G, y.B)); renkler["Secili"] = new SolidColorBrush(Color.FromArgb(64, y.R, y.G, y.B));
     }

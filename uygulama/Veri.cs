@@ -21,7 +21,7 @@ public class Oge
 /// Telefondaki gibi: bırakınca klasör olur, tek uygulama kalınca klasör dağılır
 public static class Dizi
 {
-    /// Sırada her zaman tek çizgi olur; arkasındakiler katlanabilen bölümdür
+    /// Sırada her zaman tek çizgi olur; açık programlar onun arkasında belirir
     public static void CizgiKoy(List<Oge> l) { var c = l.FirstOrDefault(o => o.CizgiMi) ?? new Oge { Id = "cizgi", Ad = "Çizgi" }; l.RemoveAll(o => o.CizgiMi && o != c); if (!l.Contains(c)) l.Add(c); }
     /// Yeni uygulama çizginin önüne gelir
     public static void Ekle(List<Oge> l, Oge o) { int i = l.FindIndex(x => x.CizgiMi); l.Insert(i < 0 ? l.Count : i, o); }
@@ -66,8 +66,8 @@ public class Ayar : INotifyPropertyChanged
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
     public int Gorunme { get { return Al(0); } set { Koy(value, 0, 1); } }  // hep, kenara gelince
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
-    public int Tema { get { return Al(0); } set { Koy(value, 0, 3); } }     // özgün, koyu, açık, tek renk
-    public bool Katli { get { return Al(false); } set { Koy(value); } }     // çizginin arkası
+    public int Tema { get { return Al(0); } set { Koy(value, 0, 3); } }     // özgün, çizgi, koyu, açık
+    public bool Centik { get { return Al(true); } set { Koy(value); } }     // çubuk gizliyken kenarda iz
     public bool Masaustu { get { return Al(true); } set { Koy(value); } }   // köşeden masaüstü
     public bool Baslat { get { return Al(true); } set { Koy(value); } }
     public bool Sistem { get { return Al(true); } set { Koy(value); } }

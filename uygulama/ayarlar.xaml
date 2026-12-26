@@ -8,7 +8,7 @@
           <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="h" Property="BorderBrush" Value="{DynamicResource Yazi}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
         <s:String>#0B0D0C</s:String><s:String>#F4F6F4</s:String><s:String>#1F4E79</s:String><s:String>#1E5B4F</s:String><s:String>#7A2E3A</s:String><s:String>#FF852E</s:String>
       </ListBox></DockPanel>
-    <TextBlock Text="Simgeler"/><ListBox x:Name="Tema" Style="{DynamicResource Secenek}" SelectedIndex="{Binding Tema}"><ListBoxItem>Özgün</ListBoxItem><ListBoxItem>Koyu</ListBoxItem><ListBoxItem>Açık</ListBoxItem><ListBoxItem>Tek renk</ListBoxItem></ListBox>
+    <TextBlock Text="Simgeler"/><ListBox x:Name="Tema" Style="{DynamicResource Secenek}" SelectedIndex="{Binding Tema}"><ListBoxItem>Özgün</ListBoxItem><ListBoxItem>Çizgi</ListBoxItem><ListBoxItem>Koyu</ListBoxItem><ListBoxItem>Açık</ListBoxItem></ListBox>
     <TextBlock><Run Text="Saydamlık"/> <Run Text="{Binding Saydam, Mode=OneWay, StringFormat=%{0}}"/></TextBlock><Slider Maximum="85" LargeChange="10" SmallChange="5" Value="{Binding Saydam}" AutomationProperties.Name="Saydamlık"/>
     <TextBlock><Run Text="Simge boyu"/> <Run Text="{Binding Simge, Mode=OneWay}"/></TextBlock><Slider Minimum="18" Maximum="56" LargeChange="4" SmallChange="2" Value="{Binding Simge}" AutomationProperties.Name="Simge boyu"/>
     <TextBlock><Run Text="Köşe yuvarlaklığı"/> <Run Text="{Binding Kose, Mode=OneWay}"/></TextBlock><Slider Maximum="36" LargeChange="6" SmallChange="2" Value="{Binding Kose}" AutomationProperties.Name="Köşe yuvarlaklığı"/>
@@ -18,6 +18,8 @@
     <TextBlock Text="Hiza"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Hiza}"><ListBoxItem>Sol</ListBoxItem><ListBoxItem>Orta</ListBoxItem><ListBoxItem>Sağ</ListBoxItem></ListBox>
     <TextBlock Text="Görünme"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Gorunme}"><ListBoxItem>Hep</ListBoxItem><ListBoxItem>Kenara gelince</ListBoxItem></ListBox>
     <TextBlock><Run Text="Kenar boşluğu"/> <Run Text="{Binding Bosluk, Mode=OneWay}"/></TextBlock><Slider Maximum="40" LargeChange="4" SmallChange="2" Value="{Binding Bosluk}" AutomationProperties.Name="Kenar boşluğu"/>
+    <!-- Yalnız "Kenara gelince" seçiliyken anlamlı -->
+    <CheckBox Content="Gizliyken çentik göster" IsChecked="{Binding Centik}" IsEnabled="{Binding Gorunme}" Opacity="{Binding Gorunme}"/>
   </StackPanel></TabItem>
   <TabItem Header="İçerik"><StackPanel>
     <CheckBox Content="Windows görev çubuğunu gizle" IsChecked="{Binding CubukGizle}"/>
