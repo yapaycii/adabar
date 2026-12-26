@@ -2,7 +2,7 @@
 
 Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir uygulamayı diğerinin üstüne bırakınca telefondaki gibi klasör olur.
 
-**Durum:** dördüncü deneme (0.4), yayınlanmadı. Yalnız Windows.
+**Durum:** beşinci deneme (0.5), yayınlanmadı. Yalnız Windows.
 
 ## Çalıştır
 `GorevAdasi.exe` dosyasına çift tıkla. Yoksa önce `derle.cmd` çalıştır; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Açıkken yeniden çift tıklarsan ayarlar açılır.
@@ -13,18 +13,26 @@ Windows görev çubuğunun yerine geçen tek sıralık, minimal bir çubuk. Bir 
 - **Sağ tık, simgede:** pencereler, yeni pencere, çubukta tut ya da kaldır, klasörün adı.
 - **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.
 - **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor.
-- **Çizgi:** sürüklenir. Arkasına bıraktığın uygulama orada kalır; açık programlar da onun arkasında belirir.
-- **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır.
+- **Çizgi:** yerinde durur. Arkasına sürüklediğin uygulama orada kalır; açık programlar da onun arkasında belirir.
+- **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır; rengini Ayarlar > Yer'den seçersin.
 - **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir.
 - **Simgeler:** Ayarlar > Görünüm'den tema seç (özgün, çizgi, koyu, açık). Pakette olmayan uygulama kendi simgesiyle, renksiz görünür. Tek uygulama için sağ tık > Simgeyi değiştir.
 - **Sağ taraf:** gizli simgeler, klavye dili, ağ, ses ve pil, saat. Windows'un kendi panellerini çubuğun yanından açar.
 - **Tam ekranda** gizlenir; fareyi kenara dayayınca gelir.
 
+## Evrak Çekmecesi
+Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen Ayarlar > İçerik'ten kapat.
+- PDF ya da fotoğrafı çubuktaki çekmeceye bırak. Açılan kartta "Claude okusun" dersen ad, tür, kurum ve tarihleri Claude doldurur; sen kontrol edip onaylarsın. İstersen elle doldurursun.
+- Çekmeceye tıklayınca liste ve arama açılır; tarihi yaklaşanlar üstte durur.
+- Bitişe 30 ve 7 gün kala ve son gün Windows bildirimi gelir, çekmecede turuncu nokta çıkar. Program açık olmalı.
+- Belgeler `Belgeler\Evrak Çekmecesi` içinde, türüne göre normal klasörlerde durur. Verdiğin dosya kopyalanır, aslına dokunulmaz.
+- Okutma için Claude Code kurulu ve girişi açık olmalı. Yalnız o belge gönderilir; Claude bilgisayardaki başka dosyayı göremez.
+
 ## Windows görev çubuğu
 Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
-Her şey `veri` klasöründe, bu bilgisayarda durur. İnternete bağlanmaz.
+Ayarlar `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program internete bağlanmaz; yalnız "Claude okusun" dediğin belge Claude'a gider.
 
 ## Sınırlar
 - Yalnız ana ekranda durur; ikinci ekrandaki Windows çubuğuna dokunmaz.
@@ -36,4 +44,4 @@ Her şey `veri` klasöründe, bu bilgisayarda durur. İnternete bağlanmaz.
 Çizgi simgeler [Arcticons](https://github.com/Arcticons-Team/Arcticons) paketinden, lisansı [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Çizimler uygulamanın okuduğu biçime çevrildi, çizgi kalınlığı simge boyuna göre değişir. Antigravity simgesi [Lobe Icons](https://github.com/lobehub/lobe-icons) paketinden (MIT). `uygulama/simgeler.gz` aynı lisansla paylaşılır; `paketleme/simge-paketi.py` ile yeniden üretilir. Logolar sahiplerinin markasıdır.
 
 ## Geliştirme
-Test: `GorevAdasi.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `GorevAdasi.exe --veri=<klasör>`.
+Test: `GorevAdasi.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `GorevAdasi.exe --veri=<klasör>` (çekmece de o klasörde olur). Bir belgeyi yalnız okutmak: `GorevAdasi.exe --oku <dosya>`, sonuç yanına `.txt` olarak yazılır.

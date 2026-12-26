@@ -9,20 +9,24 @@ using System.Threading;
 
 [assembly: AssemblyTitle("Görev Adası")]
 [assembly: AssemblyProduct("Görev Adası")]
-[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyVersion("0.5.0.0")]
 
 static class Program
 {
     public static string Klasor = AppDomain.CurrentDomain.BaseDirectory;
-    public static string VeriDosyasi;
+    public static string VeriDosyasi, EvrakKlasoru;
     static string boru;
 
     [STAThread]
     static int Main(string[] a)
     {
+        // geliştirme: belgeyi Claude'a okutur, sonucu yanına .txt olarak yazar
+        int oku = Array.IndexOf(a, "--oku"); if (oku >= 0) return Dene(a[oku + 1]);
         if (a.Contains("--test")) return Test.Calistir();
         int i = Array.IndexOf(a, "--bekci"); if (i >= 0) return Bekci(int.Parse(a[i + 1]), int.Parse(a[i + 2]));
-        string veri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault() ?? Path.Combine(Klasor, "veri");
+        string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
+        // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
+        EvrakKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Evrak Çekmecesi")) : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Evrak Çekmecesi");
         VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "cubuk.json"));
         boru = "GorevAdasi-" + System.Diagnostics.Process.GetCurrentProcess().SessionId + "-" + VeriDosyasi.ToLowerInvariant().Aggregate(17u, (h, c) => h * 31 + c);
         bool ilk;
@@ -38,6 +42,12 @@ static class Program
     {
         try { System.Diagnostics.Process.GetProcessById(pid).WaitForExit(); } catch (ArgumentException) { }
         Kabuk.CubukGeriAl(onceki); return 0;
+    }
+
+    static int Dene(string f)
+    {
+        try { var s = Okuyucu.Oku(f, CancellationToken.None); File.WriteAllText(f + ".txt", string.Join(" | ", s.B.Ad, s.B.Tur, s.B.Kurum, s.B.Tarih, s.B.Bitis, s.Aciklama)); return 0; }
+        catch (OkumaHatasi e) { File.WriteAllText(f + ".txt", "HATA " + e.Message); return 1; }
     }
 
     static void Ilet()
@@ -105,6 +115,18 @@ static class Test
             foreach (var ad in new[] { "Google Chrome", "DeepSeek Harness", "ChatGPT", "Dosya Gezgini", "WhatsApp", "WinRAR", "Microsoft Edge", "Fotoğraflar", "Antigravity" }) Bak(Simgeler.Bul(ad) != null, "pakette bulunmalı: " + ad);
             Bak(Simgeler.Bul("Microsoft Olmayan Uygulama") == null && Simgeler.Bul("Hedef Adaları") == null, "olmayan uygulamaya başka simge verilmemeli");
             foreach (var c in Simgeler.Hepsi()) foreach (var y in c.Split('|')) System.Windows.Media.Geometry.Parse(y.Substring(1)); // bozuk çizim varsa burada patlar
+            var ev = new Evrak(Path.Combine(d, "evrak")); var bug = new DateTime(2027, 1, 1); string pdf = Path.Combine(d, "x.pdf"); File.WriteAllText(pdf, "%PDF-");
+            Belge b1 = new Belge { Ad = "..\\..\\kaçak: ad", Tur = "../Diğer", Bitis = "2027-01-20" }, b2 = new Belge { Ad = "Şarjlı matkap", Tur = "Garanti", Kurum = "Bosch", Bitis = "2027-01-20" }, b3 = new Belge { Ad = "Şarjlı matkap", Tur = "Garanti", Bitis = "" };
+            foreach (var x in new[] { b1, b2, b3 }) { ev.Ekle(pdf, x); Bak(Path.GetFullPath(ev.Yol(x)).StartsWith(ev.Klasor + "\\") && File.Exists(ev.Yol(x)), "belge çekmece klasöründe kalmalı: " + x.Dosya); }
+            Bak(b3.Dosya == "Garanti\\Şarjlı matkap (2).pdf" && File.Exists(pdf), "aynı ad üstüne yazmamalı, asıl dosya kalmalı: " + b3.Dosya);
+            ev = new Evrak(ev.Klasor); Bak(ev.Liste.Count == 3 && ev.Ara("SARJLI bosch").Count == 1 && ev.Ara("20.01.2027").Count == 2, "arama Türkçe harfe takılmamalı");
+            Bak(ev.Nokta(bug) && ev.HaberVerilecek(bug).Count == 2 && ev.HaberVerilecek(bug).Count == 0 && ev.HaberVerilecek(new DateTime(2027, 1, 14)).Count == 2, "her eşikte bir kez haber verilmeli"); ev.Gor(bug); Bak(!ev.Nokta(bug), "görülünce nokta sönmeli");
+            var bd = ev.Liste[1]; ev.Degistir(bd, new Belge { Ad = "Matkap", Tur = "Fatura", Bitis = "2028-01-20" }); Bak(bd.Dosya == "Fatura\\Matkap.pdf" && File.Exists(ev.Yol(bd)) && bd.Haber == 999, "düzenlenince dosya da taşınmalı");
+            Bak(Evrak.Anla("5.3.2027") == "2027-03-05" && Evrak.Anla("") == "" && Evrak.Anla("31.02.2027") == null && Evrak.DosyaAdi("CON") == "_CON" && Evrak.DosyaAdi("...") == "Belge", "tarih ve dosya adı");
+            var cs = Okuyucu.Coz(new[] { "bozuk", "{\"type\":\"result\",\"is_error\":false,\"structured_output\":{\"ad\":\"A\",\"tur\":\"Uydurma\",\"tarih\":\"2027-02-31\",\"bitis\":\"2028-01-02\",\"aciklama\":\"n\"}}" });
+            Bak(cs.B.Tur == "Diğer" && cs.B.Tarih == "" && cs.B.Bitis == "2028-01-02" && cs.B.Kurum == "", "Claude'un cevabı denetlenmeli");
+            cs = Okuyucu.Coz(new[] { "{\"type\":\"result\",\"structured_output\":{\"ad\":\"A\",\"tur\":\"Garanti\",\"tarih\":\"2026-03-14\",\"bitis\":\"\",\"sureay\":24}}" });
+            Bak(cs.B.Bitis == "2028-03-14" && cs.Aciklama.Contains("2 yıl"), "süre belge tarihine eklenmeli: " + cs.B.Bitis);
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
             return 0;
         }

@@ -21,7 +21,7 @@ class Uygulama
 {
     public Veri V; public Ayar A { get { return V.Ayar; } }
     public List<Oge> Yuklu = new List<Oge>(); public bool ListeHazir;
-    public Cubuk Cubuk; public KucukPencere Kucuk; public Balon Balon;
+    public Cubuk Cubuk; public KucukPencere Kucuk; public Balon Balon; public EvrakPencere Evrak;
     Application app; DispatcherTimer kayit; readonly ResourceDictionary renkler = new ResourceDictionary(); DateTime gecici; bool bekciVar;
 
     public static T Xaml<T>(string ad) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(ad)) return (T)XamlReader.Load(s); }
@@ -35,8 +35,9 @@ class Uygulama
         app.Resources.MergedDictionaries.Add(Xaml<ResourceDictionary>("gorunum.xaml")); app.Resources.MergedDictionaries.Add(renkler);
         kayit = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; kayit.Tick += delegate { Yaz(); };
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // saydam pencerede ekran kartı fayda etmiyor, belleği üçe katlıyor
-        Boya();
-        Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this);
+        Boya(); Evrak liste;
+        try { liste = new Evrak(Program.EvrakKlasoru); } catch (Exception x) { MessageBox.Show("Evrak listesi okunamadı:\n" + x.Message, "Görev Adası"); return 1; }
+        Evrak = new EvrakPencere(this, liste); Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this);
         A.PropertyChanged += delegate { Boya(); CubukDenetle(); Cubuk.Yenile(); Kaydet(); };
         app.SessionEnding += delegate { Birak(); };
         app.DispatcherUnhandledException += delegate { Birak(); }; // görev çubuğu geri gelsin, sonra Windows hatayı göstersin
@@ -123,11 +124,11 @@ class Uygulama
     public Effect Golge() { return A.Saydam < 30 ? null : new DropShadowEffect { BlurRadius = 5, ShadowDepth = 0, Opacity = .9, Color = Color.FromRgb(Zemin.R, Zemin.G, Zemin.B) }; }
 
     // ---- ortak parçalar ----
+    public static readonly Brush Turuncu = new SolidColorBrush(Color.FromRgb(255, 133, 46));
     public static readonly FontFamily GlifYazi = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
     static Image Goruntu(ImageSource s, double b) { var i = new Image { Source = s, Width = b, Height = b }; RenderOptions.SetBitmapScalingMode(i, BitmapScalingMode.HighQuality); return i; }
     public static FrameworkElement Resim(Oge u, double b)
     {
-        if (u.CizgiMi) { var z = new Border { Width = 3, Height = b * .7, CornerRadius = new CornerRadius(1.5) }; z.SetResourceReference(Border.BackgroundProperty, "Yazi"); return z; }
         var s = Simgeler.Al(u); if (s != null) return Goruntu(s, b);
         if (u.KlasorMu)
         {
@@ -233,12 +234,14 @@ class KucukPencere : SadePencere
     {
         secim = false; Baslik("Ayarlar"); var t = Uygulama.Xaml<TabControl>("ayarlar.xaml"); t.DataContext = U.A; ic.Children.Add(t);
         Func<string, FrameworkElement> bul = ad => (FrameworkElement)t.FindName(ad);
-        ((Button)bul("OzelRenk")).Click += delegate
+        Action<string, Func<Color>, Action<string>> renkSec = (dugme, simdi, koy) => ((Button)bul(dugme)).Click += delegate
         {
-            var z = U.Zemin; tut = true; using (var r = new System.Windows.Forms.ColorDialog { FullOpen = true, Color = System.Drawing.Color.FromArgb(z.R, z.G, z.B) })
-                if (r.ShowDialog(new Sahip { Handle = H }) == System.Windows.Forms.DialogResult.OK) U.A.Renk = string.Format("#{0:X2}{1:X2}{2:X2}", r.Color.R, r.Color.G, r.Color.B);
+            var z = simdi(); tut = true; using (var r = new System.Windows.Forms.ColorDialog { FullOpen = true, Color = System.Drawing.Color.FromArgb(z.R, z.G, z.B) })
+                if (r.ShowDialog(new Sahip { Handle = H }) == System.Windows.Forms.DialogResult.OK) koy(string.Format("#{0:X2}{1:X2}{2:X2}", r.Color.R, r.Color.G, r.Color.B));
             tut = false; Activate();
         };
+        renkSec("OzelRenk", () => U.Zemin, s => U.A.Renk = s);
+        renkSec("CentikRenk", () => U.A.CentikRenk == "" ? Ayar.YaziRengi(U.Zemin) : (Color)ColorConverter.ConvertFromString(U.A.CentikRenk), s => U.A.CentikRenk = s);
         var ac = (CheckBox)bul("Acilis"); ac.IsChecked = U.Acilis;
         ac.Click += delegate { try { U.Acilis = ac.IsChecked == true; } catch (Exception e) { MessageBox.Show("Olmadı:\n" + e.Message, "Görev Adası"); } ac.IsChecked = U.Acilis; };
         ((Button)bul("Sifirla")).Click += delegate { U.A.Sifirla(); };

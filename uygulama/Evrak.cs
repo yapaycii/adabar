@@ -1,0 +1,97 @@
+// Evrak Çekmecesi'nin kayıtları. Belgeler normal klasörde durur, liste de yanlarında: evrak.json
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Web.Script.Serialization;
+
+public class Belge
+{
+    public string Dosya { get; set; } // çekmece klasörüne göre
+    public string Ad { get; set; } public string Tur { get; set; } public string Kurum { get; set; }
+    public string Tarih { get; set; } public string Bitis { get; set; } // yyyy-MM-dd ya da boş
+    /// En son kaç günlük eşikte haber verildi (30, 7, 0); 999: hiç
+    public int Haber { get; set; }
+    /// Turuncu nokta bu bitiş tarihi için görüldü
+    public string Goruldu { get; set; }
+    public Belge() { Haber = 999; }
+}
+
+public class Evrak
+{
+    public static readonly string[] Turler = { "Garanti", "Fatura", "Sözleşme", "Kimlik", "Araç", "Sağlık", "Diğer" };
+    public static readonly string[] Uzantilar = { ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".bmp", ".tif", ".tiff" };
+    public readonly string Klasor; public List<Belge> Liste = new List<Belge>();
+    string Kayit { get { return Path.Combine(Klasor, "evrak.json"); } }
+
+    public Evrak(string klasor)
+    {
+        Klasor = klasor; if (!File.Exists(Kayit)) return;
+        string metin = File.ReadAllText(Kayit); // kilitliyse hata yükselsin, boş listeyle üstüne yazılmasın
+        try { Liste = new JavaScriptSerializer().Deserialize<List<Belge>>(metin) ?? new List<Belge>(); Liste.RemoveAll(b => b == null || b.Ad == null || b.Dosya == null); }
+        catch (Exception) { File.Copy(Kayit, Kayit + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")); }
+    }
+    public void Yaz()
+    {
+        Directory.CreateDirectory(Klasor); File.WriteAllText(Kayit + ".yeni", new JavaScriptSerializer().Serialize(Liste));
+        if (File.Exists(Kayit)) File.Replace(Kayit + ".yeni", Kayit, null); else File.Move(Kayit + ".yeni", Kayit);
+    }
+    public string Yol(Belge b) { return Path.Combine(Klasor, b.Dosya); }
+
+    /// Belgeyi kopyalar; kullanıcının verdiği dosyaya dokunmaz
+    public void Ekle(string kaynak, Belge b) { b.Dosya = Yer(b, Path.GetExtension(kaynak)); Directory.CreateDirectory(Path.GetDirectoryName(Yol(b))); File.Copy(kaynak, Yol(b)); Liste.Add(b); Yaz(); }
+    /// Ad ya da tür değiştiyse dosyanın adı ve klasörü de değişir
+    public void Degistir(Belge b, Belge yeni)
+    {
+        if ((yeni.Ad != b.Ad || yeni.Tur != b.Tur) && File.Exists(Yol(b))) { string d = Yer(yeni, Path.GetExtension(b.Dosya)); Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(Klasor, d))); File.Move(Yol(b), Path.Combine(Klasor, d)); b.Dosya = d; }
+        if (yeni.Bitis != b.Bitis) b.Haber = 999;
+        b.Ad = yeni.Ad; b.Tur = yeni.Tur; b.Kurum = yeni.Kurum; b.Tarih = yeni.Tarih; b.Bitis = yeni.Bitis; Yaz();
+    }
+    string Yer(Belge b, string uzanti)
+    {
+        string t = Turler.Contains(b.Tur) ? b.Tur : "Diğer", a = DosyaAdi(b.Ad), d = Path.Combine(t, a + uzanti);
+        for (int i = 2; File.Exists(Path.Combine(Klasor, d)); i++) d = Path.Combine(t, a + " (" + i + ")" + uzanti);
+        return d;
+    }
+    public static string DosyaAdi(string s)
+    {
+        foreach (var c in Path.GetInvalidFileNameChars()) s = s.Replace(c, ' ');
+        s = Regex.Replace(s, @"\s+", " ").Trim(' ', '.'); if (s.Length > 80) s = s.Substring(0, 80).Trim(' ', '.');
+        return s == "" ? "Belge" : Regex.IsMatch(s, @"^(con|prn|aux|nul|com\d|lpt\d)(\.|$)", RegexOptions.IgnoreCase) ? "_" + s : s;
+    }
+
+    // ---- tarihler ----
+    static readonly CultureInfo tr = new CultureInfo("tr-TR");
+    public static DateTime? Gun(string s) { DateTime t; return DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out t) ? t : (DateTime?)null; }
+    public static string Goster(string s) { var t = Gun(s); return t == null ? "" : t.Value.ToString("dd.MM.yyyy"); }
+    /// Elle yazılan tarih: 5.3.2027, 05/03/2027, 2027-03-05. Boşsa "", anlaşılmazsa null
+    public static string Anla(string s)
+    {
+        s = s.Trim(); if (s == "") return ""; DateTime t;
+        return DateTime.TryParseExact(s, new[] { "d.M.yyyy", "d/M/yyyy", "d-M-yyyy", "yyyy-MM-dd", "d MMMM yyyy" }, tr, DateTimeStyles.None, out t) ? t.ToString("yyyy-MM-dd") : null;
+    }
+    public static int? Kalan(Belge b, DateTime bugun) { var t = Gun(b.Bitis); return t == null ? (int?)null : (int)(t.Value - bugun.Date).TotalDays; }
+    public static string KalanYazi(int g) { return g > 1 ? g + " gün kaldı" : g == 1 ? "yarın bitiyor" : g == 0 ? "bugün bitiyor" : "bitti, " + -g + " gün önce"; }
+    static bool Yakin(Belge b, DateTime bugun) { var k = Kalan(b, bugun); return k != null && k <= 30 && k >= -30; }
+    public List<Belge> Yaklasan(DateTime bugun) { return Liste.Where(b => Yakin(b, bugun)).OrderBy(b => b.Bitis).ToList(); }
+    public bool Nokta(DateTime bugun) { return Yaklasan(bugun).Any(b => b.Goruldu != b.Bitis); }
+    public void Gor(DateTime bugun) { var l = Yaklasan(bugun).Where(b => b.Goruldu != b.Bitis).ToList(); if (l.Count == 0) return; foreach (var b in l) b.Goruldu = b.Bitis; Yaz(); }
+    /// Bitişe 30 ve 7 gün kala ve son gün birer kez
+    public List<Belge> HaberVerilecek(DateTime bugun)
+    {
+        var l = new List<Belge>();
+        foreach (var b in Liste) { var k = Kalan(b, bugun); if (k == null || k < 0 || k > 30) continue; int esik = k == 0 ? 0 : k <= 7 ? 7 : 30; if (esik < b.Haber) { b.Haber = esik; l.Add(b); } }
+        if (l.Count > 0) Yaz(); return l;
+    }
+
+    static string Sade(string s) { return new string((s ?? "").Replace('ı', 'i').Replace('İ', 'I').Normalize(NormalizationForm.FormD).ToLowerInvariant().Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()); }
+    /// Bütün kelimeler ad, tür, kurum ya da tarihte geçmeli
+    public List<Belge> Ara(string q)
+    {
+        var k = Sade(q).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        return Liste.Where(b => { string m = Sade(b.Ad + " " + b.Tur + " " + b.Kurum + " " + Goster(b.Tarih) + " " + Goster(b.Bitis)); return k.All(m.Contains); }).OrderBy(b => b.Ad, StringComparer.Create(tr, true)).ToList();
+    }
+}

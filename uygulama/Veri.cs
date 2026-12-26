@@ -68,6 +68,9 @@ public class Ayar : INotifyPropertyChanged
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
     public int Tema { get { return Al(0); } set { Koy(value, 0, 3); } }     // özgün, çizgi, koyu, açık
     public bool Centik { get { return Al(true); } set { Koy(value); } }     // çubuk gizliyken kenarda iz
+    public string CentikRenk { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // boş: yazı rengi
+    public bool Cekmece { get { return Al(true); } set { Koy(value); } }    // Evrak Çekmecesi
+    public bool HemenOku { get { return Al(false); } set { Koy(value); } }  // bırakılan belge sormadan Claude'a gitsin
     public bool Masaustu { get { return Al(true); } set { Koy(value); } }   // köşeden masaüstü
     public bool Baslat { get { return Al(true); } set { Koy(value); } }
     public bool Sistem { get { return Al(true); } set { Koy(value); } }
