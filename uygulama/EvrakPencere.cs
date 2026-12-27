@@ -23,7 +23,7 @@ class EvrakPencere : SadePencere
 
     public EvrakPencere(Uygulama u, Evrak e, Notlar n) : base(u)
     {
-        E = e; N = n; Width = 340; SizeToContent = SizeToContent.Height; Title = Soz.C("Notlar, Pano, Çekmece"); notlar = new NotSayfa(n, Uyar); dis.SetResourceReference(Border.BackgroundProperty, "Panel");
+        E = e; N = n; Width = 340; SizeToContent = SizeToContent.Height; Title = Soz.C("Notlar, Pano, Çekmece"); notlar = new NotSayfa(u, n, Uyar); dis.SetResourceReference(Border.BackgroundProperty, "Panel");
         var g = evrak = Uygulama.Xaml<Grid>("evrak.xaml"); Func<string, object> b = g.FindName;
         cekmece = (DockPanel)b("Cekmece"); kart = (StackPanel)b("Kart"); satirlar = (StackPanel)b("Satirlar"); claude = (StackPanel)b("ClaudeBolumu"); ara = (TextBox)b("Ara"); araKutu = (Grid)b("AraKutu"); araYazi = (TextBlock)b("AraYazi"); ad = (TextBox)b("Ad"); kurum = (TextBox)b("Kurum"); tarih = (TextBox)b("Tarih"); bitis = (TextBox)b("Bitis");
         tur = (ListBox)b("Tur"); bos = (TextBlock)b("Bos"); dosyaAdi = (TextBlock)b("DosyaAdi"); mesaj = (TextBlock)b("Mesaj"); bitisNot = (TextBlock)b("BitisNot"); okutNot = (TextBlock)b("OkutNot"); okut = (Button)b("Okut"); kaydet = (Button)b("Kaydet"); cop = (Button)b("Cop"); sekme = (ListBox)b("Sekme"); evrakSekme = (ListBoxItem)b("EvrakSekme");

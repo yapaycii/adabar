@@ -152,7 +152,8 @@ class Cubuk : SadePencere
         var c = new Border { Width = 1, Height = simge * .9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; c.SetResourceReference(Border.BackgroundProperty, "Secili");
         var h = new Hucre { O = o, Sabit = true, Kutu = new Border { Width = 15, Height = simge + 14, Child = c } }; hucreler.Add(h); return h.Kutu;
     }
-    static Path Cizim(string d)
+    public const string AdaCizimi = "M2,16.5 q2,-2 4,0 t4,0 4,0 4,0 M4.5,13 q5.5,-6 11,0 M10,10 V4 M10,4 q-3.5,-1.500 -5,1.500 M10,4 q3.500,-1.500 5,1.500";
+    public static Path Cizim(string d)
     {
         var y = new Path { Data = Geometry.Parse(d), StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Width = 20, Height = 20 };
         y.SetResourceReference(Shape.StrokeProperty, "Yazi"); return y;
@@ -186,7 +187,7 @@ class Cubuk : SadePencere
     /// Hedef Adaları ile Nereye Gitti'nin bugünkü özeti
     UIElement BugunYap()
     {
-        var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = Cizim("M2,16.5 q2,-2 4,0 t4,0 4,0 4,0 M4.5,13 q5.5,-6 11,0 M10,10 V4 M10,4 q-3.5,-1.500 -5,1.500 M10,4 q3.500,-1.500 5,1.500"), Width = 18, Height = 18 });
+        var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = Cizim(AdaCizimi), Width = 18, Height = 18 });
         Button b = null; b = Uygulama.Dugme(g, Soz.C("Bugün"), () => { if (!U.Balon.Demin("bugun")) U.Balon.Goster("bugun", OrtaX(b), Bugun.Govde(U, o => { U.Balon.Kapan(); var w = Penceresi(o); if (w.Count > 0) Kabuk.Gec(w[0].H); else Kabuk.Baslat(o); })); }); b.Padding = new Thickness(0); return b;
     }
     static UIElement WinSimgesi(double b)

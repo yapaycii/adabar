@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 static class Program
 {
@@ -167,6 +167,12 @@ static class Test
             File.WriteAllText(nd, "[bozuk"); Bak(new Notlar(nd).Liste.Count == 1 && Directory.GetFiles(d, "notlar.json.bozuk-*").Length == 1, "bozuk not dosyası saklanmalı, önceki kayıt açılmalı");
             var ha = Bugun.Coz("{\"goals\":[{\"id\":\"g\",\"name\":\"Kod\"}],\"days\":{\"2027-01-01\":{\"tasks\":[{\"t\":\"A\",\"done\":true},{\"t\":\"B\",\"g\":null,\"min\":20},{\"t\":\"C\",\"g\":\"g\",\"min\":5,\"onc\":1,\"saat\":\"09:00\"}]}}}"); var bo = Bugun.Ada(ha, bug);
             Bak(bo.Satirlar.Count == 2 && bo.Satirlar[0].Ust == "C" && bo.Satirlar[0].Alt == "09:00 · Kod · 5 dk" && bo.Satirlar[1].Alt == "20 dk" && bo.Not == "Biten: 1/3", "bugünün görevleri"); Bak(Bugun.Ada(ha, bug.AddDays(1)).Not != "" && Bugun.Ada(null, bug).Satirlar.Count == 0, "hazırlanmamış gün");
+            var nv = Bugun.Coz("{\"notlar\":[{\"id\":\"z\",\"d\":\"2027-01-01\",\"x\":\"onun\"}],\"goals\":[]}"); var n1 = new Not { Metin = "eski", Zaman = "2027-01-01T09:05", Ada = "a1" }; var n2 = new Not { Metin = "yeni", Zaman = "2027-01-02T09:05", Ada = "a2" }; var nb = new System.Collections.Generic.List<Not> { n2, n1 };
+            Func<string> nx = () => string.Join(",", ((object[])nv["notlar"]).Cast<System.Collections.Generic.Dictionary<string, object>>().Select(z => z["d"] + " " + z["x"])); Bak(Bugun.NotEkle(nv, nb) && nx() == "2027-01-01 onun,2027-01-01 eski,2027-01-02 yeni", "notlar Hedef Adaları'na eklenmeli"); Bak(!Bugun.NotEkle(nv, nb), "not iki kez eklenmemeli");
+            n1.Giden = "eski"; n1.Metin = "düzeltildi"; Bak(Bugun.NotEkle(nv, nb) && nx().Contains("2027-01-01 düzeltildi") && !nx().Contains("eski"), "değişen not orada da değişmeli"); nv["notlar"] = new object[0]; n1.Metin = "yine"; Bak(!Bugun.NotEkle(nv, new System.Collections.Generic.List<Not> { n1 }), "orada silinen not geri gelmemeli");
+            nv = Bugun.Coz("{\"goals\":[{\"id\":\"g\"}]}"); var nt = new Not { Metin = "m", Ada = "a3" }; var nl3 = new System.Collections.Generic.List<Not> { nt }; Func<int> gs = () => { object q; return ((System.Collections.Generic.Dictionary<string, object>)((object[])nv["goals"])[0]).TryGetValue("notlar", out q) ? ((object[])q).Length : 0; };
+            Bugun.NotEkle(nv, nl3); nt.Giden = "m"; nt.Hedef = "g"; Bak(Bugun.NotEkle(nv, nl3) && gs() == 1 && nx() == "" && !Bugun.NotEkle(nv, nl3), "seçilen adaya taşınmalı"); nt.GidenHedef = "g"; nt.Hedef = "yok"; Bak(Bugun.NotEkle(nv, nl3) && gs() == 0 && nx() != "", "silinmiş ada");
+            nv.Remove("notlar"); Bak(Bugun.NotEkle(nv, new System.Collections.Generic.List<Not> { n2 }) && nx() == "2027-01-02 yeni", "hiç notu yokken");
             bo = Bugun.Para(Bugun.Coz("{\"ayar\":{\"para\":\"TRY\"},\"gruplar\":[{\"id\":\"m\",\"ad\":\"Market\",\"sinir\":1000},{\"id\":\"e\",\"ad\":\"Ev\",\"sinir\":0}],\"islemler\":[{\"g\":\"m\",\"tarih\":\"2027-01-01\",\"tutar\":2500.4},{\"g\":\"m\",\"tarih\":\"2026-12-31\",\"tutar\":900},{\"g\":\"e\",\"tarih\":\"2027-01-01\",\"tutar\":9}],\"abonelikler\":[{\"ad\":\"Uzak\",\"son\":\"2026-12-20\",\"donem\":\"ay\",\"tutar\":5},{\"ad\":\"Müzik\",\"son\":\"2026-10-02\",\"donem\":\"ay\",\"tutar\":99},{\"ad\":\"Yıllık\",\"son\":\"2026-01-01\",\"donem\":\"yil\",\"tutar\":10}]}"), bug);
             Bak(string.Join("|", bo.Satirlar.Select(x => x.Ust + ":" + x.Alt)) == "Market:bu ayki sınırını 1.500 TL aştı|Yıllık:bugün yenilenir · 10 TL|Müzik:yarın yenilenir · 99 TL" && bo.Satirlar[0].Uyar && bo.Not == "", "ödeme özeti");
             Soz.Sec("en"); foreach (var ad in new[] { "ayarlar.xaml", "evrak.xaml" }) { var kalan = Soz.Eksik(ad); Bak(kalan == "", "çevirisi eksik: " + kalan); Uygulama.Xaml<System.Windows.FrameworkElement>(ad); }

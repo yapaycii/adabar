@@ -32,7 +32,7 @@ ile tek tıkla kurulur. Ayarların ve notların "veri" klasöründe durur, oldu�
 
 GİZLİLİK
 --------
-Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır. Notların bu bilgisayarda kalır. Pano geçmişi yalnız bellekte durur, program
+Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır. Notların bu bilgisayarda kalır; Hedef Adaları kuruluysa oraya da kopyalanır. Pano geçmişi yalnız bellekte durur, program
 kapanınca silinir. Evrak Çekmecesi'nde "Claude okusun" dersen o belge kendi
 Claude hesabına gider; bunun için Claude Code gerekir.
 

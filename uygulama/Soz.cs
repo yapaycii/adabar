@@ -70,6 +70,7 @@ static class Soz
         { "Yeni not", "New note" },
         { "Notu düzenle", "Edit note" },
         { "Notu düzenle: ", "Edit note: " },
+        { "Ada seç", "Choose island" }, { "Ada seç: ", "Choose island: " }, { "Notun adasını seç: ", "Choose island for note: " }, { "Ada yok", "No island" }, { "Hedef Adaları kapalı. Açınca ada seçebilirsin.", "Hedef Adaları is closed. Open it to choose an island." }, { "Hedef Adaları'nda henüz ada yok.", "No islands in Hedef Adaları yet." }, { "seçili", "selected" },
         { "Notu sil: ", "Delete note: " },
         { "Not silindi.", "Note deleted." },
         { "Geri al", "Undo" },

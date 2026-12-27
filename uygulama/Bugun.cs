@@ -1,4 +1,4 @@
-// "Bugün" düğmesi: Hedef Adaları ile Nereye Gitti'nin bugünkü özeti. Yalnız okur; ikisi de bu bilgisayarda kendi adresinde çalışır.
+// "Bugün" düğmesi: Hedef Adaları ile Nereye Gitti'nin bugünkü özeti. Özet yalnız okur; NotGonder ise AdaBar'daki notları Hedef Adaları'na yazar. İkisi de bu bilgisayarda kendi adresinde çalışır.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -58,9 +58,74 @@ static class Bugun
         catch (WebException e) { return new Ozet { Not = e.Response == null ? Soz.C("Şu an kapalı. Açınca özeti burada görünür.") : Soz.C("Özeti okuyamadım.") }; }
         catch (Exception) { return new Ozet { Not = Soz.C("Özeti okuyamadım.") }; } // verinin biçimi değişmiş olabilir
     }
-    static Dictionary<string, object> Oku(string adres)
+    static bool gidiyor;
+    /// Gitmemiş notları Hedef Adaları'nın genel notlarına yazar. Kurulu ya da açık değilse notlar bekler, sonraki çağrıda yeniden denenir
+    public static async void NotGonder(Uygulama u, Notlar n)
+    {
+        var k = kaynaklar[0]; if (gidiyor || Kurulu(u, k) == null || !n.Liste.Any(Bekliyor)) return;
+        bool oldu = false; gidiyor = true;
+        try
+        {
+            // Kimlik önce diske yazılır: gönderim yarıda kalsa bile not iki kez eklenmez
+            if (n.Liste.Any(x => x.Ada == null)) { foreach (var x in n.Liste) if (x.Ada == null) x.Ada = "ab" + Guid.NewGuid().ToString("N"); n.Yaz(n.Liste); }
+            var l = n.Liste.Where(Bekliyor).Select(x => x.Kopya()).ToList();
+            if (!await Task.Run(() => NotYolla(k, l))) return;
+            foreach (var x in l) { var y = n.Liste.FirstOrDefault(z => z.Ada == x.Ada); if (y != null) { y.Giden = x.Metin; y.GidenHedef = x.Hedef; } } n.Yaz(n.Liste); oldu = true;
+        }
+        catch (IOException) { } catch (UnauthorizedAccessException) { } // dosya yazılamadı; sonra yeniden denenir
+        finally { gidiyor = false; }
+        if (oldu) NotGonder(u, n); // bu sırada yazılan ya da adası seçilen
+    }
+    static bool Bekliyor(Not x) { return x.Giden != x.Metin || x.GidenHedef != x.Hedef; }
+    public static bool AdaVar(Uygulama u) { return Kurulu(u, kaynaklar[0]) != null; }
+    /// Hedef Adaları'ndaki adalar (kimlik, ad); uygulama kapalıysa null
+    public static Task<List<KeyValuePair<string, string>>> Adalar()
+    {
+        return Task.Run(() =>
+        {
+            try
+            {
+                var k = kaynaklar[0]; if (Metin(Oku(k.Adres + "api/ben"), "uygulama") != k.Kimlik) return null;
+                var v = Oku(k.Adres + "api/veri")["veri"] as Dictionary<string, object>; return v == null ? new List<KeyValuePair<string, string>>() : Dizi(v, "goals").Select(g => new KeyValuePair<string, string>(Metin(g, "id"), Metin(g, "name"))).ToList();
+            }
+            catch (Exception) { return null; }
+        });
+    }
+    static bool NotYolla(Kaynak k, List<Not> l)
+    {
+        for (int i = 0; i < 3; i++)
+            try
+            {
+                if (Metin(Oku(k.Adres + "api/ben"), "uygulama") != k.Kimlik) return false;
+                var d = Oku(k.Adres + "api/veri"); var v = d["veri"] as Dictionary<string, object>; if (v == null) return false; // uygulama henüz hiç açılmamış
+                if (NotEkle(v, l)) Oku(k.Adres + "api/veri", new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(new Dictionary<string, object> { { "rev", d["rev"] }, { "veri", v } }));
+                return true;
+            }
+            catch (WebException e) { var c = e.Response as HttpWebResponse; if (c == null) return false; var kod = c.StatusCode; c.Close(); if (kod != HttpStatusCode.Conflict) return false; } // 409: arada başka kayıt oldu, yeni haliyle dene
+            catch (Exception) { return false; } // verinin biçimi değişmiş olabilir
+        return false;
+    }
+    /// Yeni notu ekler, değişeni günceller, adası seçileni taşır; Hedef Adaları'nda silineni geri getirmez. Veri değiştiyse true
+    public static bool NotEkle(Dictionary<string, object> v, List<Not> l)
+    {
+        var adalar = Dizi(v, "goals"); var kaplar = new[] { v }.Concat(adalar).ToList(); bool degisti = false;
+        foreach (var x in Enumerable.Reverse(l)) // AdaBar'da yeni üstte, orada sonda durur
+        {
+            bool tasi = x.Hedef != x.GidenHedef; var yeri = adalar.FirstOrDefault(g => x.Hedef != null && Metin(g, "id") == x.Hedef) ?? v; // ada silinmişse not adasız durur
+            var eski = kaplar.FirstOrDefault(k => NotBul(k, x.Ada) != null); var y = eski == null ? null : NotBul(eski, x.Ada);
+            if (y == null) { if (x.Giden != null && !tasi) continue; y = new Dictionary<string, object> { { "id", x.Ada }, { "d", (x.Zaman ?? "").Length >= 10 ? x.Zaman.Substring(0, 10) : DateTime.Today.ToString("yyyy-MM-dd") }, { "x", x.Metin } }; }
+            else if (Metin(y, "x") != x.Metin) { y["x"] = x.Metin; degisti = true; }
+            if (eski == yeri || eski != null && !tasi) continue;
+            if (eski != null) eski["notlar"] = NotDizi(eski).Where(z => z != y).ToArray(); yeri["notlar"] = NotDizi(yeri).Concat(new object[] { y }).ToArray(); degisti = true;
+        }
+        return degisti;
+    }
+    static object[] NotDizi(Dictionary<string, object> k) { object o; k.TryGetValue("notlar", out o); if (o != null && !(o is object[])) throw new InvalidDataException(); return (object[])o ?? new object[0]; }
+    static Dictionary<string, object> NotBul(Dictionary<string, object> k, string id) { return NotDizi(k).OfType<Dictionary<string, object>>().FirstOrDefault(z => Metin(z, "id") == id); }
+    static Dictionary<string, object> Oku(string adres, string yaz = null)
     {
         var q = (HttpWebRequest)WebRequest.Create(adres); q.Proxy = null; q.Timeout = q.ReadWriteTimeout = 3000;
+        if (yaz != null) { q.Method = "PUT"; q.ContentType = "application/json"; q.Headers["Origin"] = adres.Substring(0, adres.IndexOf('/', 7)); var b = System.Text.Encoding.UTF8.GetBytes(yaz); q.ContentLength = b.Length; using (var s = q.GetRequestStream()) s.Write(b, 0, b.Length); }
         using (var c = q.GetResponse()) using (var r = new StreamReader(c.GetResponseStream())) return Coz(r.ReadToEnd());
     }
     public static Dictionary<string, object> Coz(string s) { return (Dictionary<string, object>)new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.DeserializeObject(s); }

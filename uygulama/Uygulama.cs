@@ -49,6 +49,7 @@ class Uygulama
         Kabuk.TusDinle((t, ek) => d.BeginInvoke(new Action(() => { if (t == 'T') Cubuk.Klavye(); else Cubuk.Sirala(t - '0', ek); })));
         Program.Dinle(() => d.BeginInvoke(new Action(() => Kucuk.Ayarlar())));
         Kabuk.Taninmadi = YeniUygulama; Listele(() => { if (yeni && V.Ogeler.Count == 1) IlkOgeler(); });
+        Action not = () => Bugun.NotGonder(this, notlar); notlar.Yazildi = not; var notSaat = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) }; notSaat.Tick += delegate { not(); }; notSaat.Start(); // Hedef Adaları sonradan açılırsa bekleyen notlar gider
         app.Run();
         return 0;
     }

@@ -1,4 +1,4 @@
-// Kısa notlar. Ayarların yanında, notlar.json dosyasında durur; öteki uygulamaların notlarına karışmaz.
+// Kısa notlar. Ayarların yanında, notlar.json dosyasında durur; Hedef Adaları kuruluysa oraya da kopyalanır (Bugun.NotGonder).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -9,11 +9,11 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 
-public class Not { public string Metin { get; set; } public string Zaman { get; set; } } // Zaman: 2027-03-05T14:05
+public class Not { public string Metin { get; set; } public string Zaman { get; set; } public string Ada { get; set; } public string Giden { get; set; } public string Hedef { get; set; } public string HedefAd { get; set; } public string GidenHedef { get; set; } public Not Kopya() { return (Not)MemberwiseClone(); } } // Zaman: 2027-03-05T14:05. Ada: Hedef Adaları'ndaki kimliği. Giden: oraya en son yazılan metin. Hedef: seçilen ada, GidenHedef: orada bulunduğu ada
 
 public class Notlar
 {
-    readonly string dosya; public List<Not> Liste = new List<Not>();
+    readonly string dosya; public List<Not> Liste = new List<Not>(); public Action Yazildi = delegate { };
     public Notlar(string dosya)
     {
         this.dosya = dosya; if (!File.Exists(dosya)) return;
@@ -30,7 +30,7 @@ public class Notlar
     public void Yaz(List<Not> l)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(dosya)); File.WriteAllText(dosya + ".yeni", new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l));
-        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + ".onceki"); else File.Move(dosya + ".yeni", dosya); Liste = l;
+        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + ".onceki"); else File.Move(dosya + ".yeni", dosya); Liste = l; Yazildi();
     }
     public static string ZamanYazi(string z, DateTime simdi)
     {
@@ -42,11 +42,11 @@ public class Notlar
 /// Paneldeki Notlar sekmesi: üstte yazma yeri, altında liste. Nota tıklayınca yerinde düzenlenir
 class NotSayfa : DockPanel
 {
-    readonly Notlar n; readonly Action<string> uyar; readonly TextBox yeni = Kutu(); readonly TextBlock ipucu = new TextBlock { Opacity = .7, Margin = new Thickness(19, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
-    readonly StackPanel satirlar = new StackPanel(); readonly DockPanel geri = new DockPanel { Margin = new Thickness(10, 6, 0, 0) }; Not silinen, acik; int yer; TextBox acikKutu;
-    public NotSayfa(Notlar n, Action<string> uyar)
+    readonly Uygulama u; readonly Notlar n; readonly Action<string> uyar; readonly TextBox yeni = Kutu(); readonly TextBlock ipucu = new TextBlock { Opacity = .7, Margin = new Thickness(19, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+    readonly StackPanel satirlar = new StackPanel(); readonly DockPanel geri = new DockPanel { Margin = new Thickness(10, 6, 0, 0) }; Not silinen, acik, adali; List<KeyValuePair<string, string>> adalar; bool adaBakiyor; int yer; TextBox acikKutu;
+    public NotSayfa(Uygulama u, Notlar n, Action<string> uyar)
     {
-        this.n = n; this.uyar = uyar; ipucu.Text = Soz.C("Not yaz, Enter ile ekle"); AutomationProperties.SetName(yeni, Soz.C("Yeni not"));
+        this.u = u; this.n = n; this.uyar = uyar; ipucu.Text = Soz.C("Not yaz, Enter ile ekle"); AutomationProperties.SetName(yeni, Soz.C("Yeni not"));
         var ust = new Grid { Margin = new Thickness(0, 0, 0, 8) }; ust.Children.Add(yeni); ust.Children.Add(ipucu); SetDock(ust, Dock.Top); Children.Add(ust);
         var b = Uygulama.Dugme(Soz.C("Geri al"), Soz.C("Silinen notu geri al"), GeriAl); SetDock(b, Dock.Right); geri.Children.Add(b); geri.Children.Add(new TextBlock { Text = Soz.C("Not silindi."), VerticalAlignment = VerticalAlignment.Center }); SetDock(geri, Dock.Bottom); Children.Add(geri);
         Children.Add(new ScrollViewer { Content = satirlar, MaxHeight = 330, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top, Focusable = false });
@@ -66,7 +66,7 @@ class NotSayfa : DockPanel
     void Ekle()
     {
         string m = yeni.Text.Trim(); if (m == "" || !Bitir()) return; var l = n.Liste.ToList(); l.Insert(0, new Not { Metin = m, Zaman = DateTime.Now.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture) });
-        if (Kaydet(l)) { yeni.Text = ""; Doldur(); }
+        if (Kaydet(l)) { yeni.Text = ""; Doldur(); if (Bugun.AdaVar(u)) AdaAc(l[0], true); }
     }
     void Sil(Not x)
     {
@@ -78,12 +78,35 @@ class NotSayfa : DockPanel
     public bool Bitir()
     {
         if (acik == null) return true; string m = acikKutu.Text.Trim();
-        if (m != "" && m != acik.Metin) { var a = acik; if (!Kaydet(n.Liste.Select(x => x == a ? new Not { Metin = m, Zaman = a.Zaman } : x).ToList())) return false; }
+        if (m != "" && m != acik.Metin) { var a = acik; if (!Kaydet(n.Liste.Select(x => x == a ? Degis(x, y => y.Metin = m) : x).ToList())) return false; }
         acik = null; Doldur(); return true;
     }
     /// Esc: önce düzenlemeden çıkar
     public bool Vazgec() { if (acik == null) return false; acik = null; Doldur(); yeni.Focus(); return true; }
-    public void Kapandi() { Bitir(); silinen = null; Doldur(); }
+    public void Kapandi() { Bitir(); silinen = adali = null; Doldur(); }
+    static Not Degis(Not x, Action<Not> is_) { var y = x.Kopya(); is_(y); return y; }
+    /// Notun altında ada seçme düğmelerini açar. kendi: not eklenince kendiliğinden açıldı; uygulama kapalıysa sessizce kapanır
+    async void AdaAc(Not x, bool kendi)
+    {
+        if (!Bitir()) return; adali = x; adaBakiyor = true; Doldur(); var l = await Bugun.Adalar(); if (adali != x) return;
+        adalar = l; adaBakiyor = false; if (kendi && (l == null || l.Count == 0)) adali = null; Doldur();
+    }
+    void AdaSec(Not x, string id, string ad)
+    {
+        if (n.Liste.Contains(x) && x.Hedef != id && !Kaydet(n.Liste.Select(y => y == x ? Degis(y, z => { z.Hedef = id; z.HedefAd = ad; }) : y).ToList())) return;
+        adali = null; Doldur(); yeni.Focus();
+    }
+    UIElement AdaSecici(Not x)
+    {
+        if (adaBakiyor || adalar == null || adalar.Count == 0) return new TextBlock { Text = adaBakiyor ? Soz.C("Bakılıyor…") : adalar == null ? Soz.C("Hedef Adaları kapalı. Açınca ada seçebilirsin.") : Soz.C("Hedef Adaları'nda henüz ada yok."), FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 0, 10, 8) };
+        var w = new WrapPanel { Margin = new Thickness(6, 0, 6, 8) };
+        foreach (var a in new[] { new KeyValuePair<string, string>(null, Soz.C("Ada yok")) }.Concat(adalar))
+        {
+            var k = a; bool secili = x.Hedef == k.Key; var b = Uygulama.Dugme(new TextBlock { Text = k.Value, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 200 }, Soz.C("Ada seç: ") + k.Value, () => AdaSec(x, k.Key, k.Key == null ? null : k.Value));
+            b.ToolTip = null; b.Padding = new Thickness(9, 4, 9, 4); b.Margin = new Thickness(2); if (secili) { b.SetResourceReference(Control.BackgroundProperty, "Yazi"); b.SetResourceReference(Control.ForegroundProperty, "Zemin"); AutomationProperties.SetItemStatus(b, Soz.C("seçili")); } else b.SetResourceReference(Control.BackgroundProperty, "Ust"); w.Children.Add(b);
+        }
+        return w;
+    }
     public void Doldur()
     {
         geri.Visibility = silinen != null ? Visibility.Visible : Visibility.Collapsed; satirlar.Children.Clear();
@@ -92,9 +115,10 @@ class NotSayfa : DockPanel
         {
             var x = y; string kisa = x.Metin.Length > 60 ? x.Metin.Substring(0, 60) + "…" : x.Metin;
             if (x == acik) { acikKutu = Kutu(); acikKutu.Text = x.Metin; acikKutu.Margin = new Thickness(0, 2, 0, 2); AutomationProperties.SetName(acikKutu, Soz.C("Notu düzenle")); acikKutu.PreviewKeyDown += (o, e) => { if (Gonder(e) && Bitir()) yeni.Focus(); }; satirlar.Children.Add(acikKutu); continue; }
-            var s = new StackPanel(); s.Children.Add(new TextBlock { Text = x.Metin, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 54 }); s.Children.Add(new TextBlock { Text = Notlar.ZamanYazi(x.Zaman, DateTime.Now), FontSize = 12, Opacity = .8 });
+            var s = new StackPanel(); s.Children.Add(new TextBlock { Text = x.Metin, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 54 }); s.Children.Add(new TextBlock { Text = Notlar.ZamanYazi(x.Zaman, DateTime.Now) + (x.HedefAd == null ? "" : " · " + x.HedefAd), FontSize = 12, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis });
             var r = new DockPanel(); var c = Uygulama.Glif("\uE74D", Soz.C("Notu sil: ") + kisa, () => Sil(x)); c.FontSize = 12; SetDock(c, Dock.Right); r.Children.Add(c);
-            var b = Uygulama.Dugme(s, Soz.C("Notu düzenle: ") + kisa, () => Duzenle(x)); b.ToolTip = null; b.Padding = new Thickness(10, 6, 6, 6); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); satirlar.Children.Add(r);
+            if (Bugun.AdaVar(u)) { var a = Uygulama.Glif("", Soz.C("Notun adasını seç: ") + kisa, () => { if (adali == x) { adali = null; Doldur(); } else AdaAc(x, false); }); a.ToolTip = Soz.C("Ada seç"); a.Content = new Viewbox { Child = Cubuk.Cizim(Cubuk.AdaCizimi), Width = 14, Height = 14 }; SetDock(a, Dock.Right); r.Children.Add(a); }
+            var b = Uygulama.Dugme(s, Soz.C("Notu düzenle: ") + kisa, () => Duzenle(x)); b.ToolTip = null; b.Padding = new Thickness(10, 6, 6, 6); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); satirlar.Children.Add(r); if (x == adali) satirlar.Children.Add(AdaSecici(x));
         }
     }
     void Duzenle(Not x) { if (!Bitir()) return; acik = n.Liste.FirstOrDefault(y => y == x); Doldur(); if (acik != null) { acikKutu.Focus(); acikKutu.CaretIndex = acikKutu.Text.Length; } }
