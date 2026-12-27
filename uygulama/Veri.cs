@@ -80,6 +80,9 @@ public class Ayar : INotifyPropertyChanged
     public bool Baslat { get { return Al(true); } set { Koy(value); } }
     public bool Sistem { get { return Al(true); } set { Koy(value); } }
     public bool Saat { get { return Al(true); } set { Koy(value); } }
+    public bool Not { get { return Al(true); } set { Koy(value); } }        // Notlar sekmesi
+    public int SonSekme { get { return Al(0); } set { Koy(value, 0, 2); } } // paneldeki son sekme: notlar, pano, çekmece
+    public bool Bugun { get { return Al(true); } set { Koy(value); } }      // öteki iki uygulamanın özeti
     public bool Pano { get { return Al(true); } set { Koy(value); } }       // kopyalananların geçici listesi
     public bool Ekranlar { get { return Al(true); } set { Koy(value); } }   // öteki ekranlarda da çubuk
     public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: Windows'un dili

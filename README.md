@@ -31,6 +31,9 @@ Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalı
 - **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir, en son kullandığın öne geçer.
 - **Görünüm:** sekiz hazır tema var. Çubuk rengini, iki renk arası geçişi, simge arkasındaki vurgunun rengini ve gücünü, saydamlığı ve köşeleri kendin de ayarlarsın.
 - **Simgeler:** özgün, çizgi, koyu, açık ya da kendi paketin. Paket için PNG, ICO, JPG ya da zip yükle; dosya adı uygulamanın adı olsun (`Spotify.png`, `Google Chrome.png`). Eşleşmeyen uygulama kendi simgesiyle görünür.
+- **Tek düğme, üç sekme:** Notlar, Pano ve Çekmece aynı düğmeden açılır, en son kullandığın sekme önde gelir. Düğmeye sağ tıklayıp doğrudan birini açabilirsin; istemediğini Ayarlar > İçerik'ten kapat.
+- **Notlar:** yaz, Enter ile ekle; Shift+Enter alt satıra geçer. Nota tıklayınca yerinde düzenlenir, sildiğin not panel kapanana kadar geri alınır.
+- **Bugün:** Hedef Adaları'nda kalan görevlerin, Nereye Gitti'de bir hafta içinde yenilenecek aboneliklerin ve bu ay aştığın sınırlar. Yalnız gösterir, o uygulamaların verisini değiştirmez. Düğme, ikisinden en az biri kuruluysa çıkar; kapalı uygulamanın özeti görünmez.
 - **Pano:** kopyaladığın son 30 metin, resim ve dosya. Tıklayınca yeniden panoya girer, Ctrl+V ile yapıştırırsın. Yalnız bellekte durur, program kapanınca ya da "Temizle" deyince silinir. Parola yöneticilerinin gizli işaretlediği kopyalar alınmaz.
 - **Klavye:** Win+1..9 çubuktaki sıraya göre açar, Shift ile yeni pencere, Alt ile sağ tık listesi. Win+T çubuğa geçer; oklarla gez, Enter ile aç, Esc ile dön. Windows'un görev çubuğu gizliyken çalışır.
 - **İkinci ekran:** orada da çubuk çıkar; istemezsen Ayarlar > Yer'den kapat.
@@ -38,11 +41,11 @@ Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalı
 - **Tam ekranda** gizlenir; fareyi kenara dayayınca gelir.
 
 ## Evrak Çekmecesi
-Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen çekmeceye sağ tıklayıp kaldır ya da Ayarlar > İçerik'ten kapat; belgelerin yerinde kalır.
-- PDF ya da fotoğrafı çubuktaki çekmeceye bırak. İlk seferde "Claude okusun" dersen o belge ve sonrakiler kendiliğinden okunur: ad, tür, kurum ve tarihler dolar, belge çekmeceye girer. Yanlış varsa kalemle düzelt. Ayarlar > İçerik'ten kapatırsan alanları kendin doldurursun.
+Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen Ayarlar > İçerik'ten kapat; belgelerin yerinde kalır.
+- PDF ya da fotoğrafı çubuktaki düğmeye bırak, Çekmece sekmesi açılır. İlk seferde "Claude okusun" dersen o belge ve sonrakiler kendiliğinden okunur: ad, tür, kurum ve tarihler dolar, belge çekmeceye girer. Yanlış varsa kalemle düzelt. Ayarlar > İçerik'ten kapatırsan alanları kendin doldurursun.
 - **İndirilenler** sekmesi son inen dosyaları gösterir. Belgeyi çekmeceye taşı ya da dosyayı Geri Dönüşüm Kutusu'na at. Sen basmadan hiçbir dosyaya dokunulmaz.
-- Çekmeceye tıklayınca liste ve arama açılır; tarihi yaklaşanlar üstte durur.
-- Bitişe 30 ve 7 gün kala ve son gün Windows bildirimi gelir, çekmecede turuncu nokta çıkar. Program açık olmalı.
+- Çekmece sekmesinde liste ve arama var; tarihi yaklaşanlar üstte durur.
+- Bitişe 30 ve 7 gün kala ve son gün Windows bildirimi gelir, düğmede nokta çıkar. Program açık olmalı.
 - Belgeler `Belgeler\Evrak Çekmecesi` içinde, türüne göre normal klasörlerde durur. Bıraktığın dosya kopyalanır, aslına dokunulmaz; İndirilenler sekmesinden alınan taşınır.
 - Okutma için Claude Code kurulu ve girişi açık olmalı. Yalnız o belge gönderilir; Claude bilgisayardaki başka dosyayı göremez.
 
@@ -50,7 +53,7 @@ Garanti, fatura, sözleşme, muayene gibi belgeler için. İstemezsen çekmeceye
 Program açıkken gizlenir, kapanınca eski haline döner. Program çökerse küçük bir bekçi süreci geri getirir. Yine de görünmezse programı açıp Ayarlar > İçerik'ten "Windows görev çubuğunu gizle"yi kapat.
 
 ## Veriler
-Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
+Ayarlar, notlar (`notlar.json`) ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmecesi` içinde durur. Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır; izin verdiysen çekmeceye koyduğun belge okunmak için Claude'a gider.
 
 ## Sınırlar
 - Gizli simgeler, ses, ağ ve pil yalnız ana ekrandaki çubukta.
@@ -58,6 +61,7 @@ Ayarlar ve simge paketin `veri` klasöründe, belgeler `Belgeler\Evrak Çekmeces
 - İlerleme, uygulama işareti ve önizleme düğmeleri yalnız Windows'un görev çubuğu gizliyken gelir.
 - Gizli simgeler tek tek çubuğa sabitlenemez; araç takımları (widget) yok.
 - Simge paketinde SVG okunmaz.
+- Bugün özeti, iki uygulamanın bu bilgisayardaki varsayılan adreslerine bakar (4180 ve 4190); başka kapıda açılan uygulama kapalı görünür.
 - Takvim ekran boyunca uzanır, yeri değişmez.
 - Program çökerse taşınan paneller oturum yeniden açılana kadar o yerde kalabilir.
 
@@ -77,7 +81,7 @@ Kod [MIT lisanslı](LICENSE): indirip kendi bilgisayarında değiştirebilir, ke
 
 # AdaBar (English)
 
-A slim, single-row replacement for the Windows taskbar. Drop one app on another to make a folder, like on a phone. It has live window previews, clipboard history, a drawer for your documents, themes and your own icon packs.
+A slim, single-row replacement for the Windows taskbar. Drop one app on another to make a folder, like on a phone. It has live window previews, quick notes, clipboard history and a document drawer behind one button, a Today summary of [Hedef Adaları](https://github.com/yapaycii/hedef-adalari) and [Nereye Gitti](https://github.com/yapaycii/nereye-gitti) if you have them, themes and your own icon packs.
 
 **[Download AdaBar.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
 

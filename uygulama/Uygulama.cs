@@ -36,9 +36,10 @@ class Uygulama
         app.Resources.MergedDictionaries.Add(Xaml<ResourceDictionary>("gorunum.xaml")); app.Resources.MergedDictionaries.Add(renkler);
         kayit = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) }; kayit.Tick += delegate { Yaz(); };
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // saydam pencerede ekran kartı fayda etmiyor, belleği üçe katlıyor
-        Boya(); Evrak liste;
+        Boya(); Evrak liste; Notlar notlar;
         try { liste = new Evrak(global::Evrak.Yeri(Program.BelgeKlasoru)); } catch (Exception x) { MessageBox.Show(Soz.C("Evrak listesi okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
-        Evrak = new EvrakPencere(this, liste); Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this, Kabuk.Ekranlar()[0], true); Cubuklar.Add(Cubuk);
+        try { notlar = new Notlar(Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), "notlar.json")); } catch (Exception x) { MessageBox.Show(Soz.C("Notlar okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
+        Evrak = new EvrakPencere(this, liste, notlar); Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this, Kabuk.Ekranlar()[0], true); Cubuklar.Add(Cubuk);
         A.PropertyChanged += delegate { if (Soz.Sec(A.Dil)) app.Dispatcher.BeginInvoke(new Action(DilDegisti)); Boya(); CubukDenetle(); EkranBak(); Pano.Dinle(A.Pano); Kaydet(); };
         app.SessionEnding += delegate { Birak(); };
         app.DispatcherUnhandledException += delegate { Birak(); }; // görev çubuğu geri gelsin, sonra Windows hatayı göstersin
@@ -106,7 +107,7 @@ class Uygulama
     void DilDegisti() { evrakEski = true; HerSaniye(); foreach (var c in Cubuklar) c.Language = XmlLanguage.GetLanguage(Soz.Kultur.Name); Yenile(); if (Kucuk.IsVisible) Kucuk.Ayarlar(Kucuk.Sekme); }
     public void HerSaniye()
     {
-        CubukDenetle(true); if (evrakEski && Evrak.Bosta) { evrakEski = false; Evrak.Bitti = true; Evrak.Close(); Evrak = new EvrakPencere(this, Evrak.E); } // okuma sürüyorsa yeni dile sonra geçer
+        CubukDenetle(true); if (evrakEski && Evrak.Bosta) { evrakEski = false; Evrak.Bitti = true; Evrak.Close(); Evrak = new EvrakPencere(this, Evrak.E, Evrak.N); } // okuma sürüyorsa yeni dile sonra geçer
         if (A.Cekmece && ListeHazir) Evrak.HaberBak(); Rozet = Kabuk.Rozetler() ?? Rozet; if (GorulenBildirim < 0) GorulenBildirim = Kabuk.YeniBildirim;
     }
 

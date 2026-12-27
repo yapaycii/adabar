@@ -45,6 +45,8 @@
     <CheckBox Content="Başlat düğmesi" IsChecked="{Binding Baslat}"/>
     <CheckBox Content="Ses, ağ ve pil" IsChecked="{Binding Sistem}"/>
     <CheckBox Content="Saat" IsChecked="{Binding Saat}"/>
+    <CheckBox Content="Bugün özeti (Hedef Adaları, Nereye Gitti)" IsChecked="{Binding Bugun}"/>
+    <CheckBox Content="Notlar" IsChecked="{Binding Not}"/>
     <CheckBox Content="Pano geçmişi" IsChecked="{Binding Pano}"/>
     <CheckBox Content="Evrak Çekmecesi" IsChecked="{Binding Cekmece}"/>
     <CheckBox Content="Bıraktığım belgeyi Claude okusun" IsChecked="{Binding HemenOku}" IsEnabled="{Binding Cekmece}" Margin="14,0,0,0"/>

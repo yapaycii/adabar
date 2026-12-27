@@ -128,9 +128,10 @@ class Cubuk : SadePencere
         foreach (var o in fazla) s.Children.Add(HucreYap(o, false));
         if (hepsi.Count == 1) s.Children.Add(new TextBlock { Text = Soz.C("Sağ tıkla, uygulama ekle"), Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         saat = gun = ses = pil = dil = ag = null;
-        if (((a.Sistem && ana) || a.Saat || a.Cekmece || a.Pano) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
-        if (a.Pano) s.Children.Add(PanoYap());
-        if (a.Cekmece) s.Children.Add(CekmeceYap());
+        bool cep = EvrakPencere.Acik(a).Contains(true), bugun = a.Bugun && Bugun.Var(U);
+        if (((a.Sistem && ana) || a.Saat || cep || bugun) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
+        cepSimge = null; if (bugun) s.Children.Add(BugunYap());
+        if (cep) s.Children.Add(CepYap());
         if (a.Sistem && ana) Sistem(s);
         if (a.Saat)
         {
@@ -151,35 +152,42 @@ class Cubuk : SadePencere
         var c = new Border { Width = 1, Height = simge * .9, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center }; c.SetResourceReference(Border.BackgroundProperty, "Secili");
         var h = new Hucre { O = o, Sabit = true, Kutu = new Border { Width = 15, Height = simge + 14, Child = c } }; hucreler.Add(h); return h.Kutu;
     }
-    /// Kopyalananlar: tıklayınca liste, listeden seçilen yeniden panoya girer
-    UIElement PanoYap()
+    static Path Cizim(string d)
     {
-        Button b = null; b = Uygulama.Glif("\uF0E3", Soz.C("Pano"), () => { if (!U.Balon.Demin("pano")) PanoAc(b); }); b.FontSize = 15; return b;
+        var y = new Path { Data = Geometry.Parse(d), StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Width = 20, Height = 20 };
+        y.SetResourceReference(Shape.StrokeProperty, "Yazi"); return y;
     }
-    void PanoAc(Button b)
+    /// Notlar, Pano ve Evrak Çekmecesi: tıkla aç, üstüne belge bırak
+    UIElement CepYap()
     {
-        double x = OrtaX(b); Action ac = null;
-        ac = () => U.Balon.Goster("pano", x, U.Pano.Govde(k =>
-        {
-            U.Balon.Kapan(); if (!Pano.Koy(k)) { MessageBox.Show(Soz.C("Pano şu an başka bir programda. Birazdan yeniden dene."), "AdaBar"); return; }
-            b.Content = "\uE73E"; var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.2) }; t.Tick += delegate { t.Stop(); b.Content = "\uF0E3"; }; t.Start(); // kopyalandı işareti
-        }, ac)); ac();
-    }
-    /// Evrak Çekmecesi: tıkla aç, üstüne belge bırak
-    UIElement CekmeceYap()
-    {
-        var y = new Path { Data = Geometry.Parse("M3,4 L4.6,1.5 H15.4 L17,4 M3,4 H17 V16.5 A1.5,1.5 0 0 1 15.5,18 H4.5 A1.5,1.5 0 0 1 3,16.5 Z M3,11 H17 M8,7.5 H12 M8,14.5 H12"), StrokeThickness = 1.3, StrokeLineJoin = PenLineJoin.Round, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Width = 20, Height = 20 };
-        y.SetResourceReference(Shape.StrokeProperty, "Yazi"); var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = y, Width = 18, Height = 18 });
-        if (U.Evrak.E.Nokta(DateTime.Now)) g.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Bildirim, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 3, 0) });
-        Button b = null; b = Uygulama.Dugme(g, Soz.C("Evrak Çekmecesi"), () => { U.Evrak.Orta = OrtaX(b); if (U.Evrak.IsVisible) U.Evrak.Hide(); else U.Evrak.Ac(); }); b.Padding = new Thickness(0); b.AllowDrop = true;
-        DragEventHandler ust = (s, e) => { e.Handled = true; bool v = EvrakPencere.Uygun(e.Data); e.Effects = v ? DragDropEffects.Copy : DragDropEffects.None; if (v) b.SetResourceReference(BackgroundProperty, "Secili"); };
-        b.DragEnter += ust; b.DragOver += ust; b.DragLeave += delegate { b.Background = Brushes.Transparent; };
+        cepSimge = new Viewbox { Child = Cizim("M3,4 L4.6,1.5 H15.4 L17,4 M3,4 H17 V16.5 A1.5,1.5 0 0 1 15.5,18 H4.5 A1.5,1.5 0 0 1 3,16.5 Z M3,11 H17 M8,7.5 H12 M8,14.5 H12"), Width = 18, Height = 18 };
+        var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(cepSimge);
+        if (U.A.Cekmece && U.Evrak.E.Nokta(DateTime.Now)) g.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = Uygulama.Bildirim, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 3, 0) });
+        var acik = EvrakPencere.Acik(U.A); var adlar = new[] { "Notlar", "Pano", "Çekmece" }.Select(x => Soz.C(x)).ToArray();
+        Button b = null; b = Uygulama.Dugme(g, string.Join(", ", adlar.Where((x, i) => acik[i])), () => { U.Evrak.Orta = OrtaX(b); if (U.Evrak.IsVisible) U.Evrak.Hide(); else U.Evrak.Ac(); }); b.Padding = new Thickness(0);
         b.MouseRightButtonUp += (s, e) =>
         {
-            e.Handled = true; var m = new Balon.Menu(U.Balon); m.Ekle(Soz.C("Aç"), () => { U.Evrak.Orta = OrtaX(b); U.Evrak.Ac(); }); m.Ekle(Soz.C("Klasörünü aç"), () => { System.IO.Directory.CreateDirectory(U.Evrak.E.Klasor); System.Diagnostics.Process.Start("explorer.exe", "\"" + U.Evrak.E.Klasor + "\""); });
-            m.Cizgi(); m.Ekle(Soz.C("Çekmeceyi çubuktan kaldır"), () => { U.A.Cekmece = false; }); U.Balon.Goster("menu:cekmece", OrtaX(b), m);
+            e.Handled = true; var m = new Balon.Menu(U.Balon); for (int i = 0; i < 3; i++) { int n = i; if (acik[i]) m.Ekle(adlar[i], () => { U.Evrak.Orta = OrtaX(b); U.Evrak.Ac(n); }); }
+            m.Cizgi(); if (U.A.Cekmece) m.Ekle(Soz.C("Çekmece klasörünü aç"), () => { System.IO.Directory.CreateDirectory(U.Evrak.E.Klasor); System.Diagnostics.Process.Start("explorer.exe", "\"" + U.Evrak.E.Klasor + "\""); });
+            m.Ekle(Soz.C("Sekmeleri seç"), () => U.Kucuk.Ayarlar(3)); U.Balon.Goster("menu:cep", OrtaX(b), m);
         };
+        if (!U.A.Cekmece) return b; b.AllowDrop = true;
+        DragEventHandler ust = (s, e) => { e.Handled = true; bool v = EvrakPencere.Uygun(e.Data); e.Effects = v ? DragDropEffects.Copy : DragDropEffects.None; if (v) b.SetResourceReference(BackgroundProperty, "Secili"); };
+        b.DragEnter += ust; b.DragOver += ust; b.DragLeave += delegate { b.Background = Brushes.Transparent; };
         b.Drop += (s, e) => { b.Background = Brushes.Transparent; U.Evrak.Orta = OrtaX(b); U.Evrak.Birak(e); }; return b;
+    }
+    Viewbox cepSimge;
+    /// Panodan seçilen yeniden kopyalandı: düğmede kısa süre tik görünür
+    public void KopyaIsareti()
+    {
+        var v = cepSimge; if (v == null) return; var eski = v.Child; v.Child = Cizim("M4,10.5 L8.5,15 L16.5,6");
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.2) }; t.Tick += delegate { t.Stop(); v.Child = eski; }; t.Start();
+    }
+    /// Hedef Adaları ile Nereye Gitti'nin bugünkü özeti
+    UIElement BugunYap()
+    {
+        var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = Cizim("M2,16.5 q2,-2 4,0 t4,0 4,0 4,0 M4.5,13 q5.5,-6 11,0 M10,10 V4 M10,4 q-3.5,-1.500 -5,1.500 M10,4 q3.500,-1.500 5,1.500"), Width = 18, Height = 18 });
+        Button b = null; b = Uygulama.Dugme(g, Soz.C("Bugün"), () => { if (!U.Balon.Demin("bugun")) U.Balon.Goster("bugun", OrtaX(b), Bugun.Govde(U, o => { U.Balon.Kapan(); var w = Penceresi(o); if (w.Count > 0) Kabuk.Gec(w[0].H); else Kabuk.Baslat(o); })); }); b.Padding = new Thickness(0); return b;
     }
     static UIElement WinSimgesi(double b)
     {

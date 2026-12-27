@@ -1,4 +1,4 @@
-// Evrak Çekmecesi'nin penceresi: liste ve arama, bir de belgeyi onaylama kartı.
+// Çubuktan açılan panel: Notlar, Pano ve Evrak Çekmecesi sekmeleri. Çekmecede liste ve arama, bir de belgeyi onaylama kartı var.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -14,36 +14,64 @@ using System.Windows.Media;
 
 class EvrakPencere : SadePencere
 {
-    public readonly Evrak E; public double Orta; readonly Queue<Is> sira = new Queue<Is>(); readonly List<Is> isler = new List<Is>(); readonly Dictionary<Belge, string> yeniler = new Dictionary<Belge, string>(); Is yeni; Belge eski; bool calisiyor; CancellationTokenSource okuma; bool tut; DateTime sonBakis;
+    public readonly Evrak E; public readonly Notlar N; public double Orta; readonly NotSayfa notlar; readonly StackPanel pano = new StackPanel(); readonly ListBox bolumler = new ListBox { BorderThickness = new Thickness(0), Margin = new Thickness(0, 0, 0, 10) }; readonly DockPanel ust; readonly Grid evrak;
+    readonly Queue<Is> sira = new Queue<Is>(); readonly List<Is> isler = new List<Is>(); readonly Dictionary<Belge, string> yeniler = new Dictionary<Belge, string>(); Is yeni; Belge eski; bool calisiyor; CancellationTokenSource okuma; bool tut; DateTime sonBakis;
     /// Çekmeceye girecek dosya. Hata doluysa Claude okuyamadı, kullanıcıyı bekliyor
     class Is { public string Dosya, Hata; public bool Tasi; public readonly CancellationTokenSource Iptal = new CancellationTokenSource(); }
     readonly Border dis = new Border { CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 14) }; readonly TextBlock baslik = new TextBlock { FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
-    readonly StackPanel cekmece, kart, satirlar, claude; readonly TextBox ara, ad, kurum, tarih, bitis; readonly ListBox tur; readonly TextBlock bos, dosyaAdi, mesaj, bitisNot, okutNot, araYazi; readonly Grid araKutu; readonly Button okut, kaydet, cop; readonly ListBox sekme; readonly ListBoxItem evrakSekme; readonly ScrollViewer kaydir; // sekme değişince boyu küçülmez, sekmeler farenin altından kaymaz
+    readonly DockPanel cekmece; readonly StackPanel kart, satirlar, claude; readonly TextBox ara, ad, kurum, tarih, bitis; readonly ListBox tur; readonly TextBlock bos, dosyaAdi, mesaj, bitisNot, okutNot, araYazi; readonly Grid araKutu; readonly Button okut, kaydet, cop; readonly ListBox sekme; readonly ListBoxItem evrakSekme;
 
-    public EvrakPencere(Uygulama u, Evrak e) : base(u)
+    public EvrakPencere(Uygulama u, Evrak e, Notlar n) : base(u)
     {
-        E = e; Width = 340; SizeToContent = SizeToContent.Height; Title = Soz.C("Evrak Çekmecesi"); dis.SetResourceReference(Border.BackgroundProperty, "Panel");
-        var g = Uygulama.Xaml<Grid>("evrak.xaml"); Func<string, object> b = g.FindName;
-        cekmece = (StackPanel)b("Cekmece"); kart = (StackPanel)b("Kart"); satirlar = (StackPanel)b("Satirlar"); claude = (StackPanel)b("ClaudeBolumu"); ara = (TextBox)b("Ara"); araKutu = (Grid)b("AraKutu"); araYazi = (TextBlock)b("AraYazi"); ad = (TextBox)b("Ad"); kurum = (TextBox)b("Kurum"); tarih = (TextBox)b("Tarih"); bitis = (TextBox)b("Bitis");
+        E = e; N = n; Width = 340; SizeToContent = SizeToContent.Height; Title = Soz.C("Notlar, Pano, Çekmece"); notlar = new NotSayfa(n, Uyar); dis.SetResourceReference(Border.BackgroundProperty, "Panel");
+        var g = evrak = Uygulama.Xaml<Grid>("evrak.xaml"); Func<string, object> b = g.FindName;
+        cekmece = (DockPanel)b("Cekmece"); kart = (StackPanel)b("Kart"); satirlar = (StackPanel)b("Satirlar"); claude = (StackPanel)b("ClaudeBolumu"); ara = (TextBox)b("Ara"); araKutu = (Grid)b("AraKutu"); araYazi = (TextBlock)b("AraYazi"); ad = (TextBox)b("Ad"); kurum = (TextBox)b("Kurum"); tarih = (TextBox)b("Tarih"); bitis = (TextBox)b("Bitis");
         tur = (ListBox)b("Tur"); bos = (TextBlock)b("Bos"); dosyaAdi = (TextBlock)b("DosyaAdi"); mesaj = (TextBlock)b("Mesaj"); bitisNot = (TextBlock)b("BitisNot"); okutNot = (TextBlock)b("OkutNot"); okut = (Button)b("Okut"); kaydet = (Button)b("Kaydet"); cop = (Button)b("Cop"); sekme = (ListBox)b("Sekme"); evrakSekme = (ListBoxItem)b("EvrakSekme");
         foreach (var t in Evrak.Turler) tur.Items.Add(new ListBoxItem { Content = Soz.C(t) });
-        var ust = new DockPanel { Margin = new Thickness(0, 0, -6, 6) }; var x = Uygulama.Glif("\uE711", Soz.C("Kapat"), Hide); x.FontSize = 11; DockPanel.SetDock(x, Dock.Right); ust.Children.Add(x); ust.Children.Add(baslik);
-        var s = new StackPanel(); s.Children.Add(ust); s.Children.Add(g); dis.Child = s; Content = dis;
+        ust = new DockPanel { Margin = new Thickness(0, 0, -6, 6) }; var x = Uygulama.Glif("\uE711", Soz.C("Kapat"), Hide); x.FontSize = 11; DockPanel.SetDock(x, Dock.Right); ust.Children.Add(x); ust.Children.Add(baslik);
+        bolumler.SetResourceReference(StyleProperty, "Secenek"); AutomationProperties.SetName(bolumler, Soz.C("Bölüm")); foreach (var ad_ in new[] { "Notlar", "Pano", "Çekmece" }) bolumler.Items.Add(new ListBoxItem { Content = Soz.C(ad_) });
+        // Yükseklik sabit: sekme değişince panel büyüyüp küçülmez, sekmeler farenin altından kaçmaz
+        var sayfa = new Grid { MinHeight = 420 }; sayfa.Children.Add(notlar); sayfa.Children.Add(pano); sayfa.Children.Add(g);
+        var s = new StackPanel(); s.Children.Add(bolumler); s.Children.Add(ust); s.Children.Add(sayfa); dis.Child = s; Content = dis;
+        bolumler.SelectionChanged += delegate { if (!IsVisible) return; BolumGoster(); if (!(InputManager.Current.MostRecentInputDevice is KeyboardDevice)) Odaklan(); };
 
-        SizeChanged += delegate { if (IsVisible) Yanas(Orta); }; PreviewKeyDown += (o, k) => { if (k.Key == Key.Escape) Hide(); }; Closing += (o, c) => { Hide(); c.Cancel = !Bitti; }; Deactivated += delegate { if (!tut) Hide(); };
-        AllowDrop = true; Drop += (o, d) => Birak(d); ara.TextChanged += delegate { Doldur(); };
+        SizeChanged += delegate { if (IsVisible) Yanas(Orta); }; PreviewKeyDown += (o, k) => { if (k.Key == Key.Escape && !notlar.Vazgec()) Hide(); }; Closing += (o, c) => { Hide(); c.Cancel = !Bitti; }; Deactivated += delegate { if (!tut) Hide(); };
+        AllowDrop = true; Drop += (o, d) => { if (U.A.Cekmece) Birak(d); }; ara.TextChanged += delegate { Doldur(); };
         ((Button)b("Ekle")).Click += delegate { Sec(); }; ((Button)b("Klasor")).Click += delegate { string k = Inen ? Program.InenKlasoru : E.Klasor; if (!Inen) Directory.CreateDirectory(k); Baslat(k); };
         ((Button)b("Bak")).Click += delegate { Baslat(yeni != null ? yeni.Dosya : E.Yol(eski)); }; ((Button)b("Vazgec")).Click += delegate { Siradaki(); };
         okut.Click += delegate { if (okuma != null) okuma.Cancel(); else if (eski != null) Okut(); else KendiOkusun(); }; kaydet.Click += delegate { Kaydet(); }; cop.Click += delegate { CopeAt(); };
-        kaydir = (ScrollViewer)b("Kaydir"); sekme.SelectionChanged += delegate { kaydir.MinHeight = Math.Max(kaydir.MinHeight, kaydir.ActualHeight); if (ara.Text != "") ara.Text = ""; else Doldur(); ara.Focus(); };
-        IsVisibleChanged += delegate { if (!IsVisible) kaydir.MinHeight = 0; if (!IsVisible && isler.Count == 0) yeniler.Clear(); };
+        sekme.SelectionChanged += delegate { if (ara.Text != "") ara.Text = ""; else Doldur(); ara.Focus(); };
+        IsVisibleChanged += delegate { if (IsVisible) return; notlar.Kapandi(); if (Bolum == 2 && isler.Count == 0) yeniler.Clear(); };
     }
 
     /// Dosya seçme ya da soru penceresi açık
     public bool Mesgul { get { return tut; } }
-    public bool Bosta { get { return !IsVisible && !calisiyor && isler.Count == 0 && sira.Count == 0 && yeni == null && eski == null && yeniler.Count == 0; } }
-    public void Ac() { E.Gor(DateTime.Now); if (yeni == null && eski == null) Liste(); Show(); UpdateLayout(); Yanas(Orta); OneGetir(); if (cekmece.IsVisible) ara.Focus(); U.Yenile(); }
-    void Liste() { yeni = null; eski = null; baslik.Text = Soz.C("Evrak Çekmecesi"); kart.Visibility = Visibility.Collapsed; cekmece.Visibility = Visibility.Visible; ara.Text = ""; Doldur(); }
+    public bool Bosta { get { return !IsVisible && !calisiyor && isler.Count == 0 && sira.Count == 0 && yeni == null && eski == null && yeniler.Count == 0 && !notlar.TaslakVar; } }
+    /// Açık sekme: 0 notlar, 1 pano, 2 çekmece
+    int Bolum { get { return bolumler.SelectedIndex; } }
+    /// Ayarlarda açık olan sekmeler
+    public static bool[] Acik(Ayar a) { return new[] { a.Not, a.Pano, a.Cekmece }; }
+    /// b verilmezse en son kullanılan sekme açılır
+    public void Ac(int b = -1)
+    {
+        var l = Acik(U.A); if (b < 0) b = U.A.SonSekme; if (!l[b]) b = Array.IndexOf(l, true); if (b < 0) return;
+        for (int i = 0; i < 3; i++) ((ListBoxItem)bolumler.Items[i]).Visibility = l[i] ? Visibility.Visible : Visibility.Collapsed; bolumler.Visibility = l.Count(x => x) > 1 ? Visibility.Visible : Visibility.Collapsed;
+        bolumler.SelectedIndex = b; BolumGoster(); Show(); UpdateLayout(); Yanas(Orta); OneGetir(); Odaklan();
+    }
+    void BolumGoster()
+    {
+        notlar.Bitir(); int b = Bolum; notlar.Visibility = b == 0 ? Visibility.Visible : Visibility.Collapsed; pano.Visibility = b == 1 ? Visibility.Visible : Visibility.Collapsed; evrak.Visibility = b == 2 ? Visibility.Visible : Visibility.Collapsed;
+        if (b == 0) notlar.Doldur(); else if (b == 1) PanoDoldur(); else { E.Gor(DateTime.Now); if (yeni == null && eski == null) Liste(); }
+        ((ListBoxItem)bolumler.Items[2]).Content = Soz.C("Çekmece") + (E.Nokta(DateTime.Now) ? " •" : ""); UstBak(); if (U.A.SonSekme != b) U.A.SonSekme = b; U.Yenile();
+    }
+    void Odaklan() { if (Bolum == 0) notlar.Odaklan(); else if (Bolum == 2 && cekmece.IsVisible) ara.Focus(); else if (Bolum == 1) pano.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)); }
+    /// Başlık yalnız belge kartında ya da tek sekme kaldığında görünür
+    void UstBak() { if (Bolum != 2) baslik.Text = Soz.C(Bolum == 1 ? "Pano" : "Notlar"); ust.Visibility = bolumler.Visibility != Visibility.Visible || (Bolum == 2 && kart.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed; }
+    void PanoDoldur()
+    {
+        pano.Children.Clear(); pano.Children.Add(U.Pano.Govde(k => { Hide(); if (Pano.Koy(k)) U.Cubuk.KopyaIsareti(); else MessageBox.Show(Soz.C("Pano şu an başka bir programda. Birazdan yeniden dene."), "AdaBar"); }, PanoDoldur));
+    }
+    void Liste() { yeni = null; eski = null; baslik.Text = Soz.C("Evrak Çekmecesi"); kart.Visibility = Visibility.Collapsed; cekmece.Visibility = Visibility.Visible; ara.Text = ""; Doldur(); UstBak(); }
     void Baslat(string yol) { try { Process.Start(new ProcessStartInfo(yol) { UseShellExecute = true }); } catch (Exception e) { Uyar(Soz.C("Açılamadı: ") + e.Message); } }
     void Uyar(string s) { tut = true; MessageBox.Show(this, s, Soz.C("Evrak Çekmecesi")); tut = false; }
 
@@ -125,7 +153,7 @@ class EvrakPencere : SadePencere
         if (!inen) sekme.SelectedIndex = 0; isler.RemoveAll(x => x.Hata != null && l.Contains(x.Dosya));
         foreach (var f in l.Where(f => Tanidik(f) && isler.All(x => x.Dosya != f))) { var i = new Is { Dosya = f, Tasi = inen }; if (U.A.HemenOku) isler.Add(i); else sira.Enqueue(i); }
         if (yeni == null && eski == null && sira.Count > 0) Siradaki(); // açık kart varsa sırada bekler
-        Calis(); if (inen && IsVisible) { if (cekmece.IsVisible) Doldur(); } else Ac(); if (!l.Any(Tanidik)) Uyar(Soz.C("Çekmeceye yalnız PDF ve fotoğraf konabiliyor."));
+        Calis(); if (inen && IsVisible) { if (cekmece.IsVisible) Doldur(); } else Ac(2); if (!l.Any(Tanidik)) Uyar(Soz.C("Çekmeceye yalnız PDF ve fotoğraf konabiliyor."));
     }
     /// Sıradakileri Claude'a okutur ve çekmeceye koyar; pencere kapalıyken de sürer
     async void Calis()
@@ -159,7 +187,7 @@ class EvrakPencere : SadePencere
     {
         baslik.Text = eski != null ? Soz.C("Belgeyi düzenle") : sira.Count > 0 ? string.Format(Soz.C("Yeni belge, sırada {0} tane daha"), sira.Count) : Soz.C("Yeni belge");
         cekmece.Visibility = Visibility.Collapsed; kart.Visibility = Visibility.Visible; claude.Visibility = Visibility.Visible; cop.Visibility = eski != null ? Visibility.Visible : Visibility.Collapsed;
-        dosyaAdi.Text = dosya; kaydet.Content = eski != null ? Soz.C("Kaydet") : Soz.C("Çekmeceye koy"); OkumaDurumu(false); Mesaj("", false); Yerlestir(b, "");
+        dosyaAdi.Text = dosya; kaydet.Content = eski != null ? Soz.C("Kaydet") : Soz.C("Çekmeceye koy"); OkumaDurumu(false); Mesaj("", false); Yerlestir(b, ""); UstBak();
     }
     void Yerlestir(Belge b, string not_)
     {

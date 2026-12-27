@@ -2,15 +2,21 @@
   <Grid.Resources><Style x:Key="Etiket" TargetType="TextBlock"><Setter Property="Margin" Value="2,8,0,4"/><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value=".8"/></Style>
     <Style x:Key="Ana" TargetType="Button"><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
       <Border x:Name="b" Background="{DynamicResource Yazi}" CornerRadius="9" MinHeight="36"><TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Zemin}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
-      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></Grid.Resources>
+      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+    <!-- Panelin sekmelerinden ayrılsın diye çizgili, daha sessiz -->
+    <Style x:Key="AltSekme" TargetType="ListBox"><Setter Property="Background" Value="Transparent"/>
+      <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter.Value></Setter>
+      <Setter Property="ItemContainerStyle"><Setter.Value><Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="{DynamicResource Yazi}"/><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border x:Name="b" Background="Transparent" MinHeight="28" Margin="0,0,10,0" BorderThickness="0,0,0,2" BorderBrush="Transparent"><ContentPresenter x:Name="c" Margin="2,0" VerticalAlignment="Center" Opacity=".75"/></Border>
+          <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Yazi}"/><Setter TargetName="c" Property="Opacity" Value="1"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></Setter.Value></Setter></Style></Grid.Resources>
 
-  <StackPanel x:Name="Cekmece">
-    <ListBox x:Name="Sekme" Style="{DynamicResource Secenek}" Margin="0,0,0,8" BorderThickness="0" SelectedIndex="0" AutomationProperties.Name="Bölüm"><ListBoxItem x:Name="EvrakSekme" Content="Evraklar"/><ListBoxItem Content="İndirilenler"/></ListBox>
-    <Grid x:Name="AraKutu" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
-    <TextBlock x:Name="Bos" TextWrapping="Wrap" TextAlignment="Center" Margin="12,20" Opacity=".8"/>
-    <ScrollViewer x:Name="Kaydir" MaxHeight="340" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
-    <DockPanel Margin="0,8,0,0"><Button x:Name="Klasor" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
-  </StackPanel>
+  <DockPanel x:Name="Cekmece">
+    <ListBox x:Name="Sekme" DockPanel.Dock="Top" Style="{StaticResource AltSekme}" Margin="0,0,0,8" BorderThickness="0" SelectedIndex="0" AutomationProperties.Name="Bölüm"><ListBoxItem x:Name="EvrakSekme" Content="Evraklar"/><ListBoxItem Content="İndirilenler"/></ListBox>
+    <Grid x:Name="AraKutu" DockPanel.Dock="Top" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
+    <TextBlock x:Name="Bos" DockPanel.Dock="Top" TextWrapping="Wrap" TextAlignment="Center" Margin="12,20" Opacity=".8"/>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button x:Name="Klasor" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
+    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" VerticalAlignment="Top" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
+  </DockPanel>
 
   <StackPanel x:Name="Kart">
     <Border Background="{DynamicResource Ust}" CornerRadius="9" Padding="10,4,4,4"><DockPanel>

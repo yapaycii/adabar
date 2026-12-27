@@ -27,12 +27,12 @@ programdan çık, sonra bu klasörü sil.
 YENİ SÜRÜM
 ----------
 Ayarlar > İçerik > "Güncelleme denetle". Yeni sürüm varsa "Güncellemeyi kur"
-ile tek tıkla kurulur. Ayarların "veri" klasöründe durur, olduğu gibi kalır.
+ile tek tıkla kurulur. Ayarların ve notların "veri" klasöründe durur, olduğu gibi kalır.
 
 
 GİZLİLİK
 --------
-Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır. Pano geçmişi yalnız bellekte durur, program
+Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır. Notların bu bilgisayarda kalır. Pano geçmişi yalnız bellekte durur, program
 kapanınca silinir. Evrak Çekmecesi'nde "Claude okusun" dersen o belge kendi
 Claude hesabına gider; bunun için Claude Code gerekir.
 

@@ -75,13 +75,11 @@ class Pano
         if (k.Dosyalar.Length > 1) return string.Format(Soz.C(k.Dosyalar.All(KlasorMu) ? "{0} klasör" : k.Dosyalar.Any(KlasorMu) ? "{0} öğe" : "{0} dosya"), k.Dosyalar.Length);
         if (KlasorMu(k.Dosyalar[0])) return Soz.C("Klasör"); string u = Path.GetExtension(k.Dosyalar[0]).TrimStart('.').ToUpperInvariant(); return u == "" ? Soz.C("Dosya") : u;
     }
-    /// Çubuktan açılan liste
+    /// Paneldeki Pano sekmesi
     public FrameworkElement Govde(Action<Kayit> sec, Action yenile)
     {
-        var s = new StackPanel { Margin = new Thickness(8), Width = 300 }; var ust = new DockPanel { Margin = new Thickness(8, 0, 0, 4), MinHeight = 32 };
-        if (Liste.Count > 0) { var t = Uygulama.Dugme(Soz.C("Temizle"), Soz.C("Listeyi ve panoyu temizle"), () => { Temizle(); yenile(); }); DockPanel.SetDock(t, Dock.Right); ust.Children.Add(t); }
-        ust.Children.Add(new TextBlock { Text = Soz.C("Pano"), FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center }); s.Children.Add(ust);
-        if (Liste.Count == 0) { s.Children.Add(new TextBlock { Text = Soz.C("Kopyaladığın metin, resim ve dosyalar burada görünür. Bilgisayara kaydedilmez, program kapanınca silinir."), TextWrapping = TextWrapping.Wrap, Opacity = .8, Margin = new Thickness(8, 4, 8, 10) }); return s; }
+        var s = new StackPanel();
+        if (Liste.Count == 0) { s.Children.Add(new TextBlock { Text = Soz.C("Kopyaladığın metin, resim ve dosyalar burada görünür. Bilgisayara kaydedilmez, program kapanınca silinir."), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Opacity = .8, Margin = new Thickness(12, 20, 12, 20) }); return s; }
         var l = new StackPanel();
         foreach (var x in Liste)
         {
@@ -93,7 +91,8 @@ class Pano
             var r = new DockPanel(); var c = Uygulama.Glif("\uE711", Soz.C("Listeden çıkar"), () => { Liste.Remove(k); yenile(); }); c.FontSize = 10; DockPanel.SetDock(c, Dock.Right); r.Children.Add(c);
             var b = Uygulama.Dugme(DosyaSimge.Satir(solda, yazi), Soz.C("Kopyala: ") + TurYazi(k) + ", " + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r);
         }
-        s.Children.Add(new ScrollViewer { Content = l, MaxHeight = Math.Min(400, SystemParameters.PrimaryScreenHeight * .5), VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false }); return s;
+        s.Children.Add(new ScrollViewer { Content = l, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
+        var t = Uygulama.Dugme(Soz.C("Temizle"), Soz.C("Listeyi ve panoyu temizle"), () => { Temizle(); yenile(); }); t.HorizontalAlignment = HorizontalAlignment.Right; t.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(t); return s;
     }
     static string Kisa(string s) { s = System.Text.RegularExpressions.Regex.Replace(s.Length > 400 ? s.Substring(0, 400) : s, @"\s+", " ").Trim(); return s.Length > 62 ? s.Substring(0, 61) + "…" : s; } // iki satıra sığar
     static string Adlar(string[] f) { string a = string.Join(", ", f.Take(3).Select(x => Path.GetFileName(x.TrimEnd('\\')))); return a + (f.Length > 3 ? "…" : ""); }

@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.2.3.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 static class Program
 {
@@ -95,7 +95,7 @@ static class Test
     // Hata varsa çıkış kodu 1 olur ve nedeni test-sonucu.txt dosyasına yazılır.
     public static int Calistir()
     {
-        string d = Path.Combine(Path.GetTempPath(), "adabar-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json");
+        string d = Path.Combine(Path.GetTempPath(), "adabar-test-" + Guid.NewGuid().ToString("N")), f = Path.Combine(d, "cubuk.json"); File.Delete(Path.Combine(Program.Klasor, "test-sonucu.txt")); // eski hata yeni sanılmasın
         try
         {
             Soz.Sec("tr"); Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
@@ -162,6 +162,13 @@ static class Test
             Guncelleme.Degistir(paket(ben), Guncelleme.Surum, sx, () => { }); Bak(new FileInfo(sx).Length == new FileInfo(ben).Length && File.ReadAllText(sx + ".eski") == "eski", "güncelleme dosyayı değiştirmeli");
             var p = new Pano.Kayit { Metin = "a" }; var pano = new Pano(new System.Windows.Interop.HwndSource(new System.Windows.Interop.HwndSourceParameters("test")).Handle); pano.Ekle(p); pano.Ekle(new Pano.Kayit { Metin = "b" }); pano.Ekle(new Pano.Kayit { Metin = "a" }); Bak(pano.Liste.Count == 2 && pano.Liste[0].Metin == "a", "aynı metin başa geçmeli");
             var gz = new System.Windows.DataObject(); gz.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4])); Bak(Pano.Gizli(gz) && !Pano.Gizli(new System.Windows.DataObject("a")), "parola yöneticisinin kopyaladığı listeye girmemeli");
+            string nd = Path.Combine(d, "notlar.json"); var nl = new Notlar(nd); nl.Yaz(new System.Collections.Generic.List<Not> { new Not { Metin = "bir\niki", Zaman = "2027-01-01T09:05" } }); nl.Yaz(new[] { new Not { Metin = "ş" } }.Concat(nl.Liste).ToList());
+            nl = new Notlar(nd); Bak(nl.Liste.Count == 2 && nl.Liste[0].Metin == "ş" && nl.Liste[1].Metin == "bir\niki", "notlar geri okunmalı"); Bak(Notlar.ZamanYazi("2027-01-01T09:05", bug.AddHours(20)) == "bugün 09:05" && Notlar.ZamanYazi("2027-01-01T09:05", bug.AddDays(1)) == "dün" && Notlar.ZamanYazi(null, bug) == "", "not zamanı");
+            File.WriteAllText(nd, "[bozuk"); Bak(new Notlar(nd).Liste.Count == 1 && Directory.GetFiles(d, "notlar.json.bozuk-*").Length == 1, "bozuk not dosyası saklanmalı, önceki kayıt açılmalı");
+            var ha = Bugun.Coz("{\"goals\":[{\"id\":\"g\",\"name\":\"Kod\"}],\"days\":{\"2027-01-01\":{\"tasks\":[{\"t\":\"A\",\"done\":true},{\"t\":\"B\",\"g\":null,\"min\":20},{\"t\":\"C\",\"g\":\"g\",\"min\":5,\"onc\":1,\"saat\":\"09:00\"}]}}}"); var bo = Bugun.Ada(ha, bug);
+            Bak(bo.Satirlar.Count == 2 && bo.Satirlar[0].Ust == "C" && bo.Satirlar[0].Alt == "09:00 · Kod · 5 dk" && bo.Satirlar[1].Alt == "20 dk" && bo.Not == "Biten: 1/3", "bugünün görevleri"); Bak(Bugun.Ada(ha, bug.AddDays(1)).Not != "" && Bugun.Ada(null, bug).Satirlar.Count == 0, "hazırlanmamış gün");
+            bo = Bugun.Para(Bugun.Coz("{\"ayar\":{\"para\":\"TRY\"},\"gruplar\":[{\"id\":\"m\",\"ad\":\"Market\",\"sinir\":1000},{\"id\":\"e\",\"ad\":\"Ev\",\"sinir\":0}],\"islemler\":[{\"g\":\"m\",\"tarih\":\"2027-01-01\",\"tutar\":2500.4},{\"g\":\"m\",\"tarih\":\"2026-12-31\",\"tutar\":900},{\"g\":\"e\",\"tarih\":\"2027-01-01\",\"tutar\":9}],\"abonelikler\":[{\"ad\":\"Uzak\",\"son\":\"2026-12-20\",\"donem\":\"ay\",\"tutar\":5},{\"ad\":\"Müzik\",\"son\":\"2026-10-02\",\"donem\":\"ay\",\"tutar\":99},{\"ad\":\"Yıllık\",\"son\":\"2026-01-01\",\"donem\":\"yil\",\"tutar\":10}]}"), bug);
+            Bak(string.Join("|", bo.Satirlar.Select(x => x.Ust + ":" + x.Alt)) == "Market:bu ayki sınırını 1.500 TL aştı|Yıllık:bugün yenilenir · 10 TL|Müzik:yarın yenilenir · 99 TL" && bo.Satirlar[0].Uyar && bo.Not == "", "ödeme özeti");
             Soz.Sec("en"); foreach (var ad in new[] { "ayarlar.xaml", "evrak.xaml" }) { var kalan = Soz.Eksik(ad); Bak(kalan == "", "çevirisi eksik: " + kalan); Uygulama.Xaml<System.Windows.FrameworkElement>(ad); }
             Bak(Evrak.Goster("2027-03-05") == "5 Mar 2027" && Evrak.Anla("5 Mar 2027") == "2027-03-05" && Evrak.Anla("March 5, 2027") == "2027-03-05" && Evrak.KalanYazi(-1) == "ended yesterday", "İngilizce tarih"); Soz.Sec("tr");
             Bak(Ayar.YaziRengi(System.Windows.Media.Colors.Black).R == 255 && Ayar.YaziRengi(System.Windows.Media.Colors.White).R < 50, "yazı rengi zemine uymalı");
