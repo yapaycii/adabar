@@ -242,6 +242,8 @@ static partial class Kabuk
         int pid; GetWindowThreadProcessId(h, out pid);
         try { var ad = Process.GetProcessById(pid).ProcessName; return ad == "SearchHost" || ad == "StartMenuExperienceHost" || ad == "ShellExperienceHost" ? Panel.Buyuk : Panel.Degil; } catch (ArgumentException) { return Panel.Degil; }
     }
+    /// Öndeki pencere açık bir Windows paneliyse. Kapanan panel bir süre önde kalabilir, o zaman örtülüdür (14)
+    public static bool PanelAcik { get { int o; var h = GetForegroundWindow(); return h == panel && tur != Panel.Degil && IsWindowVisible(h) && (DwmGetWindowAttribute(h, 14, out o, 4) != 0 || o == 0); } }
     static void Opak(IntPtr h, byte a) { int e = GetWindowLong(h, -20); if ((e & 0x80000) == 0) SetWindowLong(h, -20, e | 0x80000); SetLayeredWindowAttributes(h, 0, a, 2); }
     static void PanelGoster() { if (sakli) { sakli = false; Opak(panel, 255); } }
     /// Gizli simgeler önce kendi eski yerinde belirmesin: açılmadan saydam yapılır, yerine konunca gösterilir

@@ -69,6 +69,10 @@ Uygulamaların görev çubuğuna bildirdiklerini okuma yöntemi [ManagedShell](h
 
 Test: `AdaBar.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `AdaBar.exe --veri=<klasör>` (çekmece de o klasörde olur). Bir belgeyi yalnız okutmak: `AdaBar.exe --oku <dosya>`, sonuç yanına `.txt` olarak yazılır.
 
+## Açık kaynak
+
+Kod [MIT lisanslı](LICENSE): indirip kendi bilgisayarında değiştirebilir, kendi sürümünü paylaşabilirsin. Bu depoya yalnız Yapaycı yazar; kendi sürümün için **Fork**'a bas. Çizgi simgeler bunun dışında, Arcticons paketinden CC BY-SA 4.0 ile gelir.
+
 ---
 
 # AdaBar (English)
@@ -78,3 +82,5 @@ A slim, single-row replacement for the Windows taskbar. Drop one app on another 
 **[Download AdaBar.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
 
 To update, use **Settings > Content > Check for updates**. To quit, right-click an empty spot and choose **Quit AdaBar**; the Windows taskbar comes back. AdaBar goes online only when you check for updates. If you let Claude read a document, that document is sent to your own Claude account.
+
+Open source under the [MIT license](LICENSE): change it on your own computer and share your own version. Only Yapaycı writes to this repository; use **Fork** for your copy. The line icons are separate: they come from Arcticons under CC BY-SA 4.0.

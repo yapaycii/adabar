@@ -281,10 +281,12 @@ class Cubuk : SadePencere
     }
     void OnizAc(Oge o, List<Pencere> w, double x) { sonIc = DateTime.UtcNow; oniz.Goster(o, w.Select(p => p.H).ToList(), x); }
 
+    /// Başlat, takvim ya da hızlı ayarlar bu ekranda açıkken çubuk gizlenmez
+    bool PanelBurada { get { return Kabuk.PanelAcik && Ekran.Contains(Kabuk.PencereOrtasi(Kabuk.Onde())); } }
     /// Gizlenme yalnız farenin ekrandaki yerine bakar. Kenarla çubuk arasındaki boşluk da "içeride" sayılır; yoksa açılıp kapanır durur.
     void FareBak()
     {
-        bool saklan = U.A.Gorunme == 1 || tamEkran, mesgul = suruk != null || klavye || oniz.IsVisible || (U.Cubuk == this && (U.Balon.IsVisible || U.Kucuk.IsVisible || U.Evrak.IsVisible)); var t = DateTime.UtcNow;
+        bool saklan = U.A.Gorunme == 1 || tamEkran, mesgul = suruk != null || klavye || oniz.IsVisible || (U.Cubuk == this && (U.Balon.IsVisible || U.Kucuk.IsVisible || U.Evrak.IsVisible)) || PanelBurada; var t = DateTime.UtcNow;
         if (!saklan || mesgul) { icerde = t; Goster(true); return; }
         var f = FareYeri(); var y = Yeri; var e = E; bool burada = f.Y >= e.Top - 1 && f.Y <= e.Bottom + 1;
         if (gizli)
@@ -495,6 +497,10 @@ class Kose : SadePencere
     {
         ShowActivated = false; Width = 6; Height = 40; cizgi.SetResourceReference(Border.BackgroundProperty, "Yazi"); Content = new Grid { Children = { cizgi, alan } };
         alan.MouseEnter += delegate { cizgi.Opacity = .9; }; alan.MouseLeave += delegate { cizgi.Opacity = 0; }; alan.MouseLeftButtonUp += delegate { U.Masaustu(); };
+        // Taşınan dosya köşede beklerse masaüstü açılır, dosya oraya bırakılır
+        var surme = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; surme.Tick += delegate { surme.Stop(); if (!Kabuk.Masaustu(Kabuk.Onde())) U.Masaustu(); };
+        alan.AllowDrop = true; alan.DragEnter += delegate { cizgi.Opacity = .9; surme.Start(); }; alan.DragLeave += delegate { cizgi.Opacity = 0; surme.Stop(); };
+        alan.DragOver += (s, e) => { e.Effects = DragDropEffects.None; e.Handled = true; }; alan.Drop += delegate { cizgi.Opacity = 0; surme.Stop(); };
     }
     public void Ayarla(bool var_, bool ustte, Rect e)
     {
