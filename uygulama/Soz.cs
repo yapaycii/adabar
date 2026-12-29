@@ -292,6 +292,7 @@ static class Soz
         { "Güncel, yeni sürüm yok.", "You have the latest version." },
         { "{0} sürümü çıktı.", "Version {0} is available." },
         { "İndiriliyor… Bitince çubuk birkaç saniye kapanıp yeni sürümle açılır, ayarların kalır.", "Downloading… The bar then closes for a few seconds and reopens updated. Your settings stay." },
+        { "GitHub şu an yeni sürüm bilgisi vermiyor. Bir saat sonra yeniden dene.", "GitHub isn't answering update checks right now. Try again in an hour." },
         { "Güncelleme bilgisi alınamadı. İnternet bağlantını kontrol et.", "Couldn't check for updates. Check your internet connection." },
         { "Güncelleme kurulamadı, eski sürüm yerinde duruyor. ", "The update couldn't be installed; the current version is unchanged. " },
     };

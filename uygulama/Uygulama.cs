@@ -349,7 +349,7 @@ class KucukPencere : SadePencere
                 yaz(Soz.C("Bakılıyor…")); bulundu(await System.Threading.Tasks.Task.Run(() => Guncelleme.Bak()));
                 if (yeni == null) yaz(Soz.C("Güncel, yeni sürüm yok.")); else { U.Yeni = yeni; U.Yenile(); }
             }
-            catch (Exception e) { yaz(yeni == null ? Soz.C("Güncelleme bilgisi alınamadı. İnternet bağlantını kontrol et.") : Soz.C("Güncelleme kurulamadı, eski sürüm yerinde duruyor. ") + e.Message); } // ağ, disk ya da bozuk yanıt; program çalışmaya devam eder
+            catch (Exception e) { yaz(yeni == null ? Guncelleme.Yogun(e) ? Soz.C("GitHub şu an yeni sürüm bilgisi vermiyor. Bir saat sonra yeniden dene.") : Soz.C("Güncelleme bilgisi alınamadı. İnternet bağlantını kontrol et.") : Soz.C("Güncelleme kurulamadı, eski sürüm yerinde duruyor. ") + e.Message); } // ağ, disk ya da bozuk yanıt; program çalışmaya devam eder
             dugme.IsEnabled = true;
         };
     }

@@ -1,4 +1,4 @@
-// Ayarlar'daki güncelleme: GitHub'daki son sürüme bakar, istenirse programın dosyasını değiştirip yeniden açar. Düğmeye basılmadan internete çıkmaz; veri klasörüne dokunmaz.
+// Ayarlar'daki güncelleme: GitHub'daki son sürüme bakar, istenirse programın dosyasını değiştirip yeniden açar. Günde bir kez kendiliğinden bakar, kurmak için düğme gerekir; veri klasörüne dokunmaz.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -19,6 +19,8 @@ static class Guncelleme
     public static Version Surum { get { var v = Assembly.GetExecutingAssembly().GetName().Version; return new Version(v.Major, v.Minor, v.Build); } }
     static string Exe { get { return Assembly.GetExecutingAssembly().Location; } }
 
+    /// GitHub aynı internet bağlantısına saatte 60 soru hakkı verir; bitince 403 ya da 429 döner
+    public static bool Yogun(Exception e) { var w = e as WebException; var y = w == null ? null : w.Response as HttpWebResponse; return y != null && ((int)y.StatusCode == 403 || (int)y.StatusCode == 429); }
     /// Yeni sürüm yoksa null
     public static Yeni Bak() { return Oku(System.Text.Encoding.UTF8.GetString(Indir(Son, 10000)), Surum); }
     public static Yeni Oku(string json, Version simdi)
