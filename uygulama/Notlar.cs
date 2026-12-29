@@ -98,11 +98,11 @@ class NotSayfa : DockPanel
     }
     UIElement AdaSecici(Not x)
     {
-        if (adaBakiyor || adalar == null || adalar.Count == 0) return new TextBlock { Text = adaBakiyor ? Soz.C("Bakılıyor…") : adalar == null ? Soz.C("Hedef Adaları kapalı. Açınca ada seçebilirsin.") : Soz.C("Hedef Adaları'nda henüz ada yok."), FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 0, 10, 8) };
+        if (adaBakiyor || adalar == null || adalar.Count == 0) return new TextBlock { Text = adaBakiyor ? Soz.C("Bakılıyor…") : adalar == null ? Soz.C("Hedef Adaları kapalı. Açınca ada seçebilirsin.") : Soz.C("Hedef Adaları'nda henüz ada yok."), FontSize = 13, Opacity = .8, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(10, 0, 10, 8) };
         var w = new WrapPanel { Margin = new Thickness(6, 0, 6, 8) };
         foreach (var a in new[] { new KeyValuePair<string, string>(null, Soz.C("Ada yok")) }.Concat(adalar))
         {
-            var k = a; bool secili = x.Hedef == k.Key; var b = Uygulama.Dugme(new TextBlock { Text = k.Value, FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 200 }, Soz.C("Ada seç: ") + k.Value, () => AdaSec(x, k.Key, k.Key == null ? null : k.Value));
+            var k = a; bool secili = x.Hedef == k.Key; var b = Uygulama.Dugme(new TextBlock { Text = k.Value, FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 200 }, Soz.C("Ada seç: ") + k.Value, () => AdaSec(x, k.Key, k.Key == null ? null : k.Value));
             b.ToolTip = null; b.Padding = new Thickness(9, 4, 9, 4); b.Margin = new Thickness(2); if (secili) { b.SetResourceReference(Control.BackgroundProperty, "Yazi"); b.SetResourceReference(Control.ForegroundProperty, "Zemin"); AutomationProperties.SetItemStatus(b, Soz.C("seçili")); } else b.SetResourceReference(Control.BackgroundProperty, "Ust"); w.Children.Add(b);
         }
         return w;
@@ -115,9 +115,9 @@ class NotSayfa : DockPanel
         {
             var x = y; string kisa = x.Metin.Length > 60 ? x.Metin.Substring(0, 60) + "…" : x.Metin;
             if (x == acik) { acikKutu = Kutu(); acikKutu.Text = x.Metin; acikKutu.Margin = new Thickness(0, 2, 0, 2); AutomationProperties.SetName(acikKutu, Soz.C("Notu düzenle")); acikKutu.PreviewKeyDown += (o, e) => { if (Gonder(e) && Bitir()) yeni.Focus(); }; satirlar.Children.Add(acikKutu); continue; }
-            var s = new StackPanel(); s.Children.Add(new TextBlock { Text = x.Metin, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 54 }); s.Children.Add(new TextBlock { Text = Notlar.ZamanYazi(x.Zaman, DateTime.Now) + (x.HedefAd == null ? "" : " · " + x.HedefAd), FontSize = 12, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis });
-            var r = new DockPanel(); var c = Uygulama.Glif("\uE74D", Soz.C("Notu sil: ") + kisa, () => Sil(x)); c.FontSize = 12; SetDock(c, Dock.Right); r.Children.Add(c);
-            if (Bugun.AdaVar(u)) { var a = Uygulama.Glif("", Soz.C("Notun adasını seç: ") + kisa, () => { if (adali == x) { adali = null; Doldur(); } else AdaAc(x, false); }); a.ToolTip = Soz.C("Ada seç"); a.Content = new Viewbox { Child = Cubuk.Cizim(Cubuk.AdaCizimi), Width = 14, Height = 14 }; SetDock(a, Dock.Right); r.Children.Add(a); }
+            var s = new StackPanel(); s.Children.Add(new TextBlock { Text = x.Metin, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, MaxHeight = 54 }); s.Children.Add(new TextBlock { Text = Notlar.ZamanYazi(x.Zaman, DateTime.Now) + (x.HedefAd == null ? "" : " · " + x.HedefAd), FontSize = 13, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis });
+            var r = new DockPanel(); var c = Uygulama.Glif(Ikonlar.Sil, Soz.C("Notu sil: ") + kisa, () => Sil(x)); SetDock(c, Dock.Right); r.Children.Add(c);
+            if (Bugun.AdaVar(u)) { var a = Uygulama.Glif(Ikonlar.Ekle, Soz.C("Notun adasını seç: ") + kisa, () => { if (adali == x) { adali = null; Doldur(); } else AdaAc(x, false); }); a.ToolTip = Soz.C("Ada seç"); a.Content = new Viewbox { Child = Cubuk.Cizim(Cubuk.AdaCizimi), Width = 14, Height = 14 }; SetDock(a, Dock.Right); r.Children.Add(a); }
             var b = Uygulama.Dugme(s, Soz.C("Notu düzenle: ") + kisa, () => Duzenle(x)); b.ToolTip = null; b.Padding = new Thickness(10, 6, 6, 6); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); satirlar.Children.Add(r); if (x == adali) satirlar.Children.Add(AdaSecici(x));
         }
     }

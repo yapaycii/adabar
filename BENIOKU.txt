@@ -8,9 +8,12 @@ Bir uygulamayı diğerinin üstüne bırakınca klasör olur.
 KURULUM
 -------
 1) Bu klasörü zip'ten çıkar ve kalacağı yere koy (örneğin Belgeler).
-2) "AdaBar" dosyasına çift tıkla. Başka bir şey kurmak gerekmez.
+2) "AdaBar" dosyasına çift tıkla. Başka bir şey kurmak gerekmez;
+   Başlat menüsüne ve masaüstüne kısayolunu kendisi ekler.
 3) Her açılışta gelsin istersen: çubuğun boş yerine sağ tıkla,
    Ayarlar > İçerik > "Windows ile başlat".
+4) İngilizce açılır. Türkçe için: çubuğun boş yerine sağ tıkla,
+   "AdaBar settings" > Content > Language.
 
 Windows "bilgisayarınızı korudu" derse: "Ek bilgi" > "Yine de çalıştır".
 Dosya imzasız olduğu için bu uyarı çıkabilir.
@@ -21,23 +24,24 @@ KAPATMA VE KALDIRMA
 -------------------
 Çubuğun boş yerine sağ tıkla, "AdaBar'ı kapat" de. Windows'un kendi
 görev çubuğu geri gelir. Kaldırmak için önce "Windows ile başlat"ı kapat,
-programdan çık, sonra bu klasörü sil.
+programdan çık, sonra bu klasörü ve kısayolları sil.
 
 
 YENİ SÜRÜM
 ----------
-Ayarlar > İçerik > "Güncelleme denetle". Yeni sürüm varsa "Güncellemeyi kur"
-ile tek tıkla kurulur. Ayarların ve notların "veri" klasöründe durur, olduğu gibi kalır.
+Yeni sürüm çıkınca çubukta yeşil noktalı bir dişli belirir. Ona tıkla,
+"Güncellemeyi kur" de. Kendin bakmak için: Ayarlar > "Güncelleme denetle". Ayarların ve notların "veri" klasöründe durur, olduğu gibi kalır.
 
 
 GİZLİLİK
 --------
-Program yalnız "Güncelleme denetle"ye bastığında GitHub'a bağlanır. Notların bu bilgisayarda kalır; Hedef Adaları kuruluysa oraya da kopyalanır. Pano geçmişi yalnız bellekte durur, program
+Program günde bir kez yeni sürüm var mı diye GitHub'a bakar, senden bir bilgi göndermez. Notların bu bilgisayarda kalır; Hedef Adaları kuruluysa oraya da kopyalanır. Pano geçmişi yalnız bellekte durur, program
 kapanınca silinir. Evrak Çekmecesi'nde "Claude okusun" dersen o belge kendi
 Claude hesabına gider; bunun için Claude Code gerekir.
 
 
 Çizgi simgeler: Arcticons (CC BY-SA 4.0), Lobe Icons (MIT).
+Yazı tipi: Gabarito (SIL OFL 1.1).
 Logolar sahiplerinin markasıdır.
 
 
@@ -48,4 +52,5 @@ Extract this folder from the zip, then double-click "AdaBar".
 Language: right-click an empty spot on the bar > Settings > Content.
 If Windows says it protected your PC: "More info" > "Run anyway".
 To quit, right-click an empty spot > "Quit AdaBar"; the Windows
-taskbar comes back. Updates: Settings > Content > "Check for updates".
+taskbar comes back. Updates: click the gear with the green dot
+when it appears, or Settings > "Check for updates".

@@ -29,21 +29,21 @@ static class Bugun
         foreach (var k in kaynaklar)
         {
             var o = Kurulu(u, k); if (o == null) continue;
-            if (s.Children.Count > 0) { var c = new Border { Height = 1, Margin = new Thickness(8) }; c.SetResourceReference(Border.BackgroundProperty, "Ust"); s.Children.Add(c); }
+            if (s.Children.Count > 0) { var c = new Border { Height = 1, Margin = new Thickness(8) }; c.SetResourceReference(Border.BackgroundProperty, "Cizgi"); s.Children.Add(c); }
             var ust = new DockPanel { Margin = new Thickness(8, 0, 0, 2) }; var b = Uygulama.Dugme(Soz.C("Aç"), Soz.C("Aç: ") + k.Ad, () => git(o)); DockPanel.SetDock(b, Dock.Right); ust.Children.Add(b);
-            ust.Children.Add(new TextBlock { Text = k.Ad, FontWeight = FontWeights.SemiBold, FontSize = 14, VerticalAlignment = VerticalAlignment.Center }); s.Children.Add(ust);
+            ust.Children.Add(new TextBlock { Text = k.Ad, FontWeight = FontWeights.Medium, FontSize = 17, VerticalAlignment = VerticalAlignment.Center }); s.Children.Add(ust);
             var ic = new StackPanel(); ic.Children.Add(Soluk(Soz.C("Bakılıyor…"))); s.Children.Add(ic); Doldur(ic, k);
         }
         return s;
     }
-    static TextBlock Soluk(string m) { return new TextBlock { Text = m, FontSize = 12, Opacity = .8, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 4, 8, 4) }; }
+    static TextBlock Soluk(string m) { return new TextBlock { Text = m, FontSize = 13, Opacity = .8, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(8, 4, 8, 4) }; }
     static async void Doldur(StackPanel ic, Kaynak k)
     {
         var o = await Task.Run(() => Al(k)); ic.Children.Clear();
         foreach (var x in o.Satirlar)
         {
-            var y = new StackPanel { Margin = new Thickness(8, 5, 8, 5) }; y.Children.Add(new TextBlock { Text = x.Ust, TextTrimming = TextTrimming.CharacterEllipsis }); if (x.Alt != "") y.Children.Add(new TextBlock { Text = x.Alt, FontSize = 12, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis });
-            var r = new DockPanel(); if (x.Uyar) { var n = new Border { Width = 4, CornerRadius = new CornerRadius(2), Margin = new Thickness(2, 8, 0, 8), Background = Uygulama.Turuncu }; DockPanel.SetDock(n, Dock.Left); r.Children.Add(n); }
+            var y = new StackPanel { Margin = new Thickness(8, 5, 8, 5) }; y.Children.Add(new TextBlock { Text = x.Ust, TextTrimming = TextTrimming.CharacterEllipsis }); if (x.Alt != "") y.Children.Add(new TextBlock { Text = x.Alt, FontSize = 13, Opacity = .8, TextTrimming = TextTrimming.CharacterEllipsis });
+            var r = new DockPanel(); if (x.Uyar) { var n = Uygulama.Nokta("YMercan", Soz.C("sınır aşıldı")); n.Margin = new Thickness(8, 0, 0, 0); DockPanel.SetDock(n, Dock.Left); r.Children.Add(n); }
             r.Children.Add(y); ic.Children.Add(r);
         }
         if (o.Not != "") ic.Children.Add(Soluk(o.Not));

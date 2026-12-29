@@ -15,7 +15,7 @@ public class Belge
     public string Tarih { get; set; } public string Bitis { get; set; } // yyyy-MM-dd ya da boş
     /// En son kaç günlük eşikte haber verildi (30, 7, 0); 999: hiç
     public int Haber { get; set; }
-    /// Turuncu nokta bu bitiş tarihi için görüldü
+    /// Çubuktaki nokta bu bitiş tarihi için görüldü
     public string Goruldu { get; set; }
     public Belge() { Haber = 999; }
 }

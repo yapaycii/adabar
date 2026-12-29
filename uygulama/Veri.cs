@@ -55,16 +55,16 @@ public class Ayar : INotifyPropertyChanged
     void Koy(object v, [CallerMemberName] string ad = null) { d[ad] = v; Bildir(ad); }
     void Koy(int v, int en, int cok, [CallerMemberName] string ad = null) { d[ad] = Math.Max(en, Math.Min(cok, v)); Bildir(ad); }
     void Bildir(string ad) { if (PropertyChanged != null) PropertyChanged(this, new PropertyChangedEventArgs(ad)); }
-    public void Sifirla() { d.Clear(); Bildir(""); }
+    public void Sifirla() { var dil = Dil; d.Clear(); d["Dil"] = dil; Bildir(""); }
 
-    public string Renk { get { return Al("#0B0D0C"); } set { if (RenkMi(value)) Koy(value); } }
+    public string Renk { get { return Al("#FFFEFA"); } set { if (RenkMi(value)) Koy(value); } }
     public bool Gecis { get { return Al(false); } set { Koy(value); } }      // zemin iki renk arasında geçiş yapar
     public string Renk2 { get { return Al("#1F4E79"); } set { if (RenkMi(value)) Koy(value); } }
     public string Vurgu { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // simge arkasındaki işaret; boş: yazı rengi
     public int VurguGuc { get { return Al(14); } set { Koy(value, 0, 100); } }
-    public int Saydam { get { return Al(12); } set { Koy(value, 0, 85); } }
+    public int Saydam { get { return Al(0); } set { Koy(value, 0, 85); } }
     public int Simge { get { return Al(28); } set { Koy(value, 18, 56); } }
-    public int Kose { get { return Al(14); } set { Koy(value, 0, 36); } }
+    public int Kose { get { return Al(16); } set { Koy(value, 0, 36); } }
     public int Yer { get { return Al(1); } set { Koy(value, 0, 1); } }      // üst, alt
     public int Hiza { get { return Al(1); } set { Koy(value, 0, 2); } }     // sol, orta, sağ
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
@@ -72,7 +72,7 @@ public class Ayar : INotifyPropertyChanged
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu
     public int Tema { get { return Al(0); } set { Koy(value, 0, 4); } }     // özgün, çizgi, koyu, açık, kullanıcının paketi
     public bool Centik { get { return Al(true); } set { Koy(value); } }     // çubuk gizliyken kenarda iz
-    public string BildirimRenk { get { return Al("#FF852E"); } set { if (RenkMi(value)) Koy(value); } } // okunmamış sayısı, yeni bildirim noktası
+    public string BildirimRenk { get { return Al("#FF7B61"); } set { if (RenkMi(value)) Koy(value); } } // okunmamış sayısı, yeni bildirim noktası
     public string CentikRenk { get { return Al(""); } set { if (value == "" || RenkMi(value)) Koy(value); } } // boş: yazı rengi
     public bool Cekmece { get { return Al(true); } set { Koy(value); } }    // Evrak Çekmecesi
     public bool HemenOku { get { return Al(false); } set { Koy(value); } }  // bırakılan belge sormadan Claude'a gitsin
@@ -85,8 +85,8 @@ public class Ayar : INotifyPropertyChanged
     public bool Bugun { get { return Al(true); } set { Koy(value); } }      // öteki iki uygulamanın özeti
     public bool Pano { get { return Al(true); } set { Koy(value); } }       // kopyalananların geçici listesi
     public bool Ekranlar { get { return Al(true); } set { Koy(value); } }   // öteki ekranlarda da çubuk
-    public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: Windows'un dili
-    [ScriptIgnore] public int DilSira { get { return Soz.En ? 1 : 0; } set { if (value >= 0) Dil = value == 1 ? "en" : "tr"; } }
+    public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: hiç seçilmedi, İngilizce
+    [ScriptIgnore] public int DilSira { get { return Soz.En ? 0 : 1; } set { if (value >= 0) Dil = value == 0 ? "en" : "tr"; } }
     /// Seçili hazır tema; elle değiştirildiyse -1
     [ScriptIgnore] public int Hazir
     {
@@ -101,9 +101,9 @@ public class Ayar : INotifyPropertyChanged
     /// Zemin rengi üstünde daha okunaklı olan: beyaz mı siyah mı
     public static Color YaziRengi(Color c)
     {
-        double p = 0.2126 * c.ScR + 0.7152 * c.ScG + 0.0722 * c.ScB; // Sc değerleri zaten doğrusal
-        return 1.05 / (p + .05) >= (p + .05) / .05 ? Colors.White : Color.FromRgb(17, 20, 18);
+        double p = Parlak(c); return 1.05 / (p + .05) >= (p + .05) / .06 ? Colors.White : Color.FromRgb(28, 27, 24);
     }
+    public static double Parlak(Color c) { return 0.2126 * c.ScR + 0.7152 * c.ScG + 0.0722 * c.ScB; } // Sc değerleri zaten doğrusal
 }
 
 /// Görünüm sekmesindeki hazır temalar
@@ -113,7 +113,7 @@ public class HazirTema
     HazirTema(string ad, string renk, string renk2, string vurgu, int guc, int saydam) { Ad = ad; Renk = renk; Renk2 = renk2; Vurgu = vurgu; Guc = guc; Saydam = saydam; }
     public static readonly List<HazirTema> Hepsi = new List<HazirTema>
     {
-        new HazirTema("Gece", "#0B0D0C", null, "", 14, 12), new HazirTema("Kâğıt", "#F4F6F4", null, "", 10, 6), new HazirTema("Cam", "#0B0D0C", null, "", 18, 60), new HazirTema("Grafit", "#2A2E35", null, "#8AB4F8", 28, 8),
+        new HazirTema("Açık", "#FFFEFA", null, "", 14, 0), new HazirTema("Gece", "#0B0D0C", null, "", 14, 12), new HazirTema("Cam", "#0B0D0C", null, "", 18, 60), new HazirTema("Grafit", "#2A2E35", null, "#8AB4F8", 28, 8),
         new HazirTema("Okyanus", "#0C2340", "#14596B", "#6FD6E8", 26, 8), new HazirTema("Orman", "#10291F", "#2C5C40", "#A8E08A", 24, 8), new HazirTema("Akşam", "#33173F", "#8F3A3A", "#FFB37A", 30, 8), new HazirTema("Lavanta", "#E9E3F8", "#CFE4F6", "#6B4FBB", 20, 6)
     };
     public string Gorunen { get { return Soz.C(Ad); } }
@@ -128,6 +128,15 @@ public class Veri
     public Ayar Ayar { get; set; } public List<Oge> Ogeler { get; set; }
     /// Windows görev çubuğunun bizden önceki durumu; -1: şu an gizlemiyoruz
     public int OncekiCubuk { get; set; }
+    /// Ortak açık tasarıma geçildi (1); ilk açılış kısayolları kuruldu
+    public int Tasarim { get; set; } public bool Kisayol { get; set; }
+    /// Eski sürümün kaydı ya da ilk açılış. Eski kullanıcı bugüne kadar gördüğü dilde kalır; eski varsayılan koyu renk açık tasarıma geçer, kendi seçtiği renge dokunulmaz
+    public bool Gec(bool yeni, bool windowsTurkce)
+    {
+        var a = Ayar; if (a.Dil == "") a.Dil = !yeni && windowsTurkce ? "tr" : "en"; if (Tasarim > 0) return false; Tasarim = 1;
+        if (yeni || a.Gecis || a.Renk != "#0B0D0C" || a.Saydam >= 30) return false;
+        a.Hazir = 0; if (a.Kose == 14) a.Kose = 16; if (a.BildirimRenk == "#FF852E" || Ayar.Parlak(Ayar.Renge(a.BildirimRenk)) > .6) a.BildirimRenk = "#FF7B61"; if (a.CentikRenk != "" && Ayar.Parlak(Ayar.Renge(a.CentikRenk)) > .6) a.CentikRenk = ""; return true;
+    }
     public Veri() { Ayar = new Ayar(); Ogeler = new List<Oge>(); OncekiCubuk = -1; }
 
     public static Veri Oku(string dosya)

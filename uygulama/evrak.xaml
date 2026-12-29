@@ -1,7 +1,7 @@
 <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <Grid.Resources><Style x:Key="Etiket" TargetType="TextBlock"><Setter Property="Margin" Value="2,8,0,4"/><Setter Property="FontSize" Value="12"/><Setter Property="Opacity" Value=".8"/></Style>
+  <Grid.Resources><Style x:Key="Etiket" TargetType="TextBlock"><Setter Property="Margin" Value="2,8,0,4"/><Setter Property="FontSize" Value="13"/><Setter Property="Opacity" Value=".8"/></Style>
     <Style x:Key="Ana" TargetType="Button"><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
-      <Border x:Name="b" Background="{DynamicResource Yazi}" CornerRadius="9" MinHeight="36"><TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Zemin}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <Border x:Name="b" Background="{DynamicResource Yazi}" CornerRadius="8" MinHeight="36"><TextBlock Text="{TemplateBinding Content}" Foreground="{DynamicResource Zemin}" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
       <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Opacity" Value=".88"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
     <!-- Panelin sekmelerinden ayrılsın diye çizgili, daha sessiz -->
     <Style x:Key="AltSekme" TargetType="ListBox"><Setter Property="Background" Value="Transparent"/>
@@ -14,16 +14,16 @@
     <ListBox x:Name="Sekme" DockPanel.Dock="Top" Style="{StaticResource AltSekme}" Margin="0,0,0,8" BorderThickness="0" SelectedIndex="0" AutomationProperties.Name="Bölüm"><ListBoxItem x:Name="EvrakSekme" Content="Evraklar"/><ListBoxItem Content="İndirilenler"/></ListBox>
     <Grid x:Name="AraKutu" DockPanel.Dock="Top" Margin="0,0,0,8"><TextBox x:Name="Ara" AutomationProperties.Name="Belgelerde ara"/><TextBlock x:Name="AraYazi" Opacity=".7" Margin="19,0" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
     <TextBlock x:Name="Bos" DockPanel.Dock="Top" TextWrapping="Wrap" TextAlignment="Center" Margin="12,20" Opacity=".8"/>
-    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button x:Name="Klasor" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button x:Name="Klasor" Style="{DynamicResource Dug}" DockPanel.Dock="Right" Content="Klasörü aç"/><Button x:Name="Ekle" Style="{DynamicResource Dug}" Content="Belge ekle" HorizontalAlignment="Left"/></DockPanel>
     <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" VerticalAlignment="Top" Focusable="False"><StackPanel x:Name="Satirlar"/></ScrollViewer>
   </DockPanel>
 
   <StackPanel x:Name="Kart">
-    <Border Background="{DynamicResource Ust}" CornerRadius="9" Padding="10,4,4,4"><DockPanel>
-      <Button x:Name="Bak" DockPanel.Dock="Right" Content="Aç" AutomationProperties.Name="Belgeyi aç"/><TextBlock x:Name="DosyaAdi" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
+    <Border Background="{DynamicResource Kart}" BorderBrush="{DynamicResource Kenar}" BorderThickness="1" CornerRadius="14" Padding="12,5,5,5"><DockPanel>
+      <Button x:Name="Bak" Style="{DynamicResource Dug}" DockPanel.Dock="Right" Content="Aç" AutomationProperties.Name="Belgeyi aç"/><TextBlock x:Name="DosyaAdi" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel></Border>
     <StackPanel x:Name="ClaudeBolumu" Margin="0,8,0,0">
-      <Button x:Name="Okut" Content="Claude okusun" Style="{StaticResource Ana}"/>
-      <TextBlock x:Name="OkutNot" TextWrapping="Wrap" FontSize="12" Opacity=".8" Margin="2,6,0,0"/>
+      <Button x:Name="Okut" Content="Claude okusun" Style="{DynamicResource Dug}" HorizontalAlignment="Stretch"/>
+      <TextBlock x:Name="OkutNot" TextWrapping="Wrap" FontSize="13" Opacity=".8" Margin="2,6,0,0"/>
     </StackPanel>
     <TextBlock x:Name="Mesaj" TextWrapping="Wrap" Margin="2,8,0,0" AutomationProperties.LiveSetting="Polite"/>
     <TextBlock Text="Ad" Style="{StaticResource Etiket}"/><TextBox x:Name="Ad" MaxLength="80" AutomationProperties.Name="Ad"/>
@@ -31,7 +31,7 @@
     <TextBlock Text="Kurum" Style="{StaticResource Etiket}"/><TextBox x:Name="Kurum" MaxLength="80" AutomationProperties.Name="Kurum"/>
     <UniformGrid Rows="1" Margin="-4,0"><StackPanel Margin="4,0"><TextBlock Text="Belge tarihi" Style="{StaticResource Etiket}"/><TextBox x:Name="Tarih" MaxLength="20" ToolTip="gün.ay.yıl" AutomationProperties.Name="Belge tarihi, gün ay yıl"/></StackPanel>
       <StackPanel Margin="4,0"><TextBlock Text="Bitiş tarihi" Style="{StaticResource Etiket}"/><TextBox x:Name="Bitis" MaxLength="20" ToolTip="gün.ay.yıl" AutomationProperties.Name="Bitiş tarihi, gün ay yıl"/></StackPanel></UniformGrid>
-    <TextBlock x:Name="BitisNot" TextWrapping="Wrap" FontSize="12" Opacity=".8" Margin="2,6,0,0"/>
+    <TextBlock x:Name="BitisNot" TextWrapping="Wrap" FontSize="13" Opacity=".8" Margin="2,6,0,0"/>
     <Button x:Name="Kaydet" Content="Çekmeceye koy" Style="{StaticResource Ana}" Margin="0,14,0,0"/>
     <DockPanel Margin="0,4,0,0"><Button x:Name="Cop" DockPanel.Dock="Right" Content="Çöpe at"/><Button x:Name="Vazgec" Content="Vazgeç" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel>

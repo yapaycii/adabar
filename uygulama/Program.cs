@@ -9,12 +9,12 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.5.0.0")]
 
 static class Program
 {
     public static string Klasor = AppDomain.CurrentDomain.BaseDirectory;
-    public static string VeriDosyasi, BelgeKlasoru, InenKlasoru;
+    public static bool AyriVeri; public static string VeriDosyasi, BelgeKlasoru, InenKlasoru;
     static string boru;
 
     [STAThread]
@@ -28,7 +28,7 @@ static class Program
         int k = Array.IndexOf(a, "--bekle"); if (k >= 0) Guncelleme.Bekle(int.Parse(a[k + 1]));
         // Zip'ten çıkarılmadan açılırsa geçici klasörde çalışır, ayarlar kaybolurdu
         string gecici = Path.GetTempPath(); if (Klasor.StartsWith(gecici, StringComparison.OrdinalIgnoreCase) && System.Text.RegularExpressions.Regex.IsMatch(Klasor.Substring(gecici.Length), @"^(Rar\$|7z|Temp\d+_[^\\]*\.zip)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { ZipUyar(); return 1; }
-        string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri");
+        string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri"); AyriVeri = ayri != null;
         // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
         InenKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Downloads")) : Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", null) as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         BelgeKlasoru = ayri != null ? Path.GetFullPath(ayri) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
@@ -153,6 +153,15 @@ static class Test
             var bl = new Bildirilen(); yaz(0, 12, 5, "Oynat", 0); yaz(1, 12, 6, "Sonraki", 1); bl.DugmeOku(dz, null); yaz(0, 8, 6, "yok", 0); yaz(1, 0, 0, "", 0); bl.DugmeOku(dz, null);
             Bak(bl.Dugmeler.Count == 2 && bl.Dugmeler[0].Ad == "Oynat" && bl.Dugmeler[1].Ad == "Sonraki" && bl.Dugmeler[1].Acik, "önizleme düğmeleri: yalnız maskedeki alan değişmeli");
             Bak(Pano.TurYazi(new Pano.Kayit { Metin = " https://a.b/c " }) == "Bağlantı" && Pano.TurYazi(new Pano.Kayit { Metin = "https://a.b ve yazı" }) == "Metin" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d } }) == "Klasör" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d + "\\a.pdf" } }) == "PDF", "panodaki tür");
+            // Eski kayıtlar: dil ve görünüm
+            Func<Action<Ayar>, bool, bool, Veri> gec = (ne, ilk, tr) => { var x = new Veri(); x.Ayar.Renk = "#0B0D0C"; x.Ayar.Saydam = 5; x.Ayar.Kose = 10; x.Ayar.BildirimRenk = "#FFFFFF"; ne(x.Ayar); x.Gec(ilk, tr); return x; };
+            Bak(gec(x => { }, false, true).Ayar.Dil == "tr" && gec(x => { }, false, false).Ayar.Dil == "en" && gec(x => { }, true, true).Ayar.Dil == "en" && gec(x => x.Dil = "tr", false, false).Ayar.Dil == "tr", "eski kullanıcı kendi dilinde kalmalı, yeni kullanıcı İngilizce açmalı");
+            var g1 = gec(x => { }, false, true); Bak(g1.Ayar.Hazir == 0 && g1.Ayar.Kose == 10 && g1.Ayar.BildirimRenk == "#FF7B61" && !g1.Gec(false, true), "eski koyu görünüm bir kez açık tasarıma geçmeli"); g1.Ayar.Hazir = 1; g1.Gec(false, true); Bak(g1.Ayar.Hazir == 1, "sonradan seçilen koyu tema kalmalı");
+            Bak(gec(x => x.Renk = "#2A2E35", false, true).Ayar.Renk == "#2A2E35" && gec(x => x.Saydam = 60, false, true).Ayar.Saydam == 60, "kendi seçtiği renk değişmemeli"); g1.Ayar.Dil = "tr"; g1.Ayar.Sifirla(); Bak(g1.Ayar.Dil == "tr", "varsayılana dönünce dil kalmalı");
+            string ky = Path.Combine(d, "kisayol"), kl = Path.Combine(ky, "AdaBar.lnk"); Directory.CreateDirectory(ky); Uygulama.KisayolKur(g1, ky, Path.Combine(d, "yok")); Bak(File.Exists(kl) && g1.Kisayol, "ilk açılışta kısayol kurulmalı"); File.Delete(kl); Uygulama.KisayolKur(g1, ky); Bak(!File.Exists(kl), "silinen kısayol geri gelmemeli");
+            foreach (var x in typeof(Ikonlar).GetFields()) System.Windows.Media.Geometry.Parse((string)x.GetValue(null));
+            Uygulama.Xaml<System.Windows.ResourceDictionary>("Tema.xaml"); using (var yr = new System.Resources.ResourceReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("AdaBar.g.resources"))) Bak(yr.Cast<object>().Count() == 3, "yazı tipi programın içinde olmalı");
+            foreach (var kalin in new[] { 400, 500, 600 }) { System.Windows.Media.GlyphTypeface gt; Bak(new System.Windows.Media.Typeface(Uygulama.YaziTipi, System.Windows.FontStyles.Normal, System.Windows.FontWeight.FromOpenTypeWeight(kalin), System.Windows.FontStretches.Normal).TryGetGlyphTypeface(out gt) && gt.FamilyNames.Values.Contains("Gabarito") && gt.Weight.ToOpenTypeWeight() == kalin && "çğışöüİ".All(x => gt.CharacterToGlyphMap.ContainsKey(x)), "yazı tipi yüklenmeli: " + kalin); }
             string sj = "{\"tag_name\":\"v9.1.0\",\"body\":\"Yeni **şey**.\\n\\n**English:** New thing.\",\"assets\":[{\"name\":\"AdaBar.zip\",\"digest\":\"sha256:AB\",\"browser_download_url\":\"https://github.com/yapaycii/adabar/releases/download/v9.1.0/AdaBar.zip\"}]}";
             var gy = Guncelleme.Oku(sj, new Version(1, 9, 9)); Bak(gy != null && gy.Notlar == "Yeni şey." && gy.Ozet == "AB" && Guncelleme.Oku(sj, new Version(9, 1, 0)) == null && Guncelleme.Oku(sj, new Version(9, 10, 0)) == null, "sürüm karşılaştırma ve not");
             bool yabanci = false; try { Guncelleme.Oku(sj.Replace("github.com/yapaycii/adabar", "github.com/baska/adabar"), new Version(1, 0, 0)); } catch (InvalidDataException) { yabanci = true; } Bak(yabanci, "başka adresten indirmemeli");

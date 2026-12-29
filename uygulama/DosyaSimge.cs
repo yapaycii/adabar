@@ -12,10 +12,10 @@ static class DosyaSimge
 {
     public const double Boy = 32;
     static readonly Dictionary<string, ImageSource> bellek = new Dictionary<string, ImageSource>(); static BlockingCollection<Action> isler;
-    /// Yazı tipi simgesi; koyu ve açık temada yazıyla aynı renkte
+    /// Çizgi ikon, soluk kutuda
     public static FrameworkElement Glif(string g)
     {
-        var k = new Border { Width = Boy, Height = Boy, CornerRadius = new CornerRadius(7), Child = new TextBlock { Text = g, FontFamily = Uygulama.GlifYazi, FontSize = 16, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+        var k = new Border { Width = Boy, Height = Boy, CornerRadius = new CornerRadius(7), Child = MenuSimge.Ciz(g) };
         k.SetResourceReference(Border.BackgroundProperty, "Ust"); return k;
     }
     public static FrameworkElement Dosya(string yol)

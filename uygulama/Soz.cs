@@ -10,10 +10,10 @@ using System.Text.RegularExpressions;
 static class Soz
 {
     public static bool En; public static CultureInfo Kultur = new CultureInfo("tr-TR");
-    /// "" Windows'un dili. Dil değiştiyse true
+    /// Varsayılan İngilizce. Dil değiştiyse true
     public static bool Sec(string dil)
     {
-        bool en = dil == "" ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "tr" : dil == "en"; if (en == En) return false;
+        bool en = dil != "tr"; if (en == En) return false;
         En = en; Kultur = new CultureInfo(en ? "en-GB" : "tr-TR"); return true;
     }
     public static string C(string s) { string r; return En && karsilik.TryGetValue(s, out r) ? r : s; }
@@ -31,6 +31,14 @@ static class Soz
         { "Kaydedilemedi:", "Couldn't save:" },
         { "Olmadı:", "That didn't work:" },
         { "Klasör", "Folder" },
+        { ", hata", ", error" },
+        { ", durdu", ", paused" },
+        { ", sürüyor", ", in progress" },
+        { "sınır aşıldı", "over the limit" },
+        { "süresi geçti", "expired" },
+        { "süresi yaklaşıyor", "expires soon" },
+        { "Yeni sürüm var, ayarları aç", "Update available, open settings" },
+        { "AdaBar ayarları, yeni sürüm var", "AdaBar settings, update available" },
         { "Kapat", "Close" },
         { "Kapat: ", "Close: " },
         { "Ayarlar", "Settings" },

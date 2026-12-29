@@ -1,10 +1,13 @@
-// Sağ tık menülerindeki simgeler. Hepsi burada durur; ortak tasarım gelince yalnız bu dosya değişir.
-// Windows'un simge yazı tipi: tek renk, yazıyla aynı renkte.
+// Ortak çizgi ikonları ekrana koyar. Çizimler Ikonlar.cs içinde (adlar aynı); yazıyla aynı renkte.
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
+
 static class MenuSimge
 {
-    public const string Ekle = "\uE710", Ayarlar = "\uE713", GorevGorunumu = "\uE7C4", Masaustu = "\uE7F4", GorevYoneticisi = "\uE9D9", Cik = "\uE7E8";
-    public const string Sabitle = "\uE718", Kaldir = "\uE77A", Kapat = "\uE711", KlasorAc = "\uE838", AdDegistir = "\uE8AC", Dagit = "\uE8A9";
-    public const string Belge = "\uE8A5", Klasor = "\uE8B7", Gorev = "\uE8A7";
-    public const string Not = "\uE70B", Pano = "\uE77F", Cekmece = "\uE7B8", Sekmeler = "\uE8FD";
-    public const string Karistirici = "\uE9E9", Ses = "\uE767", Ag = "\uE774", Pil = "\uE83F", Tarih = "\uE787", Bildirim = "\uEA8F";
+    public static Viewbox Ciz(string cizim, double boy = 18)
+    {
+        var y = new Path { Data = Geometry.Parse(cizim), StrokeThickness = 1.4, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round }; y.SetResourceReference(Shape.StrokeProperty, "Yazi");
+        return new Viewbox { Width = boy, Height = boy, Child = new Canvas { Width = 24, Height = 24, Children = { y } } };
+    }
 }

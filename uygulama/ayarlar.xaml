@@ -11,7 +11,7 @@
       <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="AutomationProperties.Name" Value="{Binding Gorunen}"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
         <StackPanel Margin="1,0,1,6" Background="Transparent"><Border x:Name="h" CornerRadius="12" BorderThickness="2" BorderBrush="Transparent" Padding="2"><Border CornerRadius="8" Height="34" Background="{Binding Firca}" BorderBrush="{DynamicResource Secili}" BorderThickness="1">
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"><Border Width="16" Height="16" CornerRadius="5" Background="{Binding VurguFirca}"/><Ellipse Width="8" Height="8" Margin="5,0,0,0" Fill="{Binding YaziFirca}"/><Ellipse Width="8" Height="8" Margin="5,0,0,0" Fill="{Binding YaziFirca}"/></StackPanel></Border></Border>
-          <TextBlock Text="{Binding Gorunen}" FontSize="12" HorizontalAlignment="Center" Foreground="{DynamicResource Yazi}" Margin="0,2,0,0"/></StackPanel>
+          <TextBlock Text="{Binding Gorunen}" FontSize="13" HorizontalAlignment="Center" Foreground="{DynamicResource Yazi}" Margin="0,2,0,0"/></StackPanel>
         <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="h" Property="BorderBrush" Value="{DynamicResource Yazi}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
     </ListBox>
     <DockPanel><Button x:Name="ZeminRenk" Style="{StaticResource Renk}" Background="{Binding Renk}" ToolTip="Çubuğun rengini değiştir" AutomationProperties.Name="Çubuğun rengini değiştir"/><TextBlock Text="Çubuk rengi" VerticalAlignment="Center"/></DockPanel>
@@ -25,9 +25,9 @@
   <TabItem Header="Simgeler"><StackPanel>
     <TextBlock Text="Simge takımı"/><ListBox x:Name="Tema" Style="{DynamicResource Secenek}" SelectedIndex="{Binding Tema}"><ListBoxItem>Özgün</ListBoxItem><ListBoxItem>Çizgi</ListBoxItem><ListBoxItem>Koyu</ListBoxItem><ListBoxItem>Açık</ListBoxItem><ListBoxItem>Benim</ListBoxItem></ListBox>
     <TextBlock><Run Text="Simge boyu"/> <Run Text="{Binding Simge, Mode=OneWay}"/></TextBlock><Slider Minimum="18" Maximum="56" LargeChange="4" SmallChange="2" Value="{Binding Simge}" AutomationProperties.Name="Simge boyu"/>
-    <TextBlock Text="Kendi simge paketin" FontWeight="SemiBold" Margin="0,8,0,4"/>
+    <TextBlock Text="Kendi simge paketin" FontWeight="Medium" Margin="0,8,0,4"/>
     <TextBlock x:Name="PaketDurum" TextWrapping="Wrap" Opacity=".8" AutomationProperties.LiveSetting="Polite"/>
-    <DockPanel Margin="0,8,-10,0"><Button x:Name="PaketSil" DockPanel.Dock="Right" Content="Paketi kaldır"/><Button x:Name="PaketYukle" Content="Simge yükle" Background="{DynamicResource Ust}" HorizontalAlignment="Left"/></DockPanel>
+    <DockPanel Margin="0,8,-10,0"><Button x:Name="PaketSil" DockPanel.Dock="Right" Content="Paketi kaldır"/><Button x:Name="PaketYukle" Content="Simge yükle" Style="{DynamicResource Dug}" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel></TabItem>
   <TabItem Header="Yer"><StackPanel>
     <TextBlock Text="Ekranın"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Yer}"><ListBoxItem>Üstünde</ListBoxItem><ListBoxItem>Altında</ListBoxItem></ListBox>
@@ -51,9 +51,7 @@
     <CheckBox Content="Evrak Çekmecesi" IsChecked="{Binding Cekmece}"/>
     <CheckBox Content="Bıraktığım belgeyi Claude okusun" IsChecked="{Binding HemenOku}" IsEnabled="{Binding Cekmece}" Margin="14,0,0,0"/>
     <CheckBox x:Name="Acilis" Content="Windows ile başlat"/>
-    <TextBlock Text="Dil" Margin="0,8,0,0"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding DilSira}" AutomationProperties.Name="Dil"><ListBoxItem>Türkçe</ListBoxItem><ListBoxItem>English</ListBoxItem></ListBox>
-    <DockPanel Margin="0,0,0,8"><Button x:Name="Guncelle" DockPanel.Dock="Right" Content="Güncelleme denetle" Background="{DynamicResource Ust}"/><TextBlock x:Name="Surum" VerticalAlignment="Center"/></DockPanel>
-    <TextBlock x:Name="GuncelDurum" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+    <TextBlock Text="Dil" Margin="0,8,0,0"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding DilSira}" AutomationProperties.Name="Dil"><ListBoxItem>English</ListBoxItem><ListBoxItem>Türkçe</ListBoxItem></ListBox>
     <DockPanel Margin="-10,0"><Button x:Name="Cikis" DockPanel.Dock="Right" Content="Uygulamayı kapat"/><Button x:Name="Sifirla" Content="Varsayılana dön" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel></TabItem>
 </TabControl>

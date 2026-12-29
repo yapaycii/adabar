@@ -86,9 +86,9 @@ class Pano
             var k = x; string ad = k.Metin != null ? Kisa(k.Metin) : k.Dosyalar != null ? Adlar(k.Dosyalar) : Soz.C("Resim"); FrameworkElement ic;
             if (k.Kucuk != null) ic = new Border { CornerRadius = new CornerRadius(6), Height = 72, HorizontalAlignment = HorizontalAlignment.Left, Child = new Image { Source = k.Kucuk, Stretch = Stretch.Uniform, MaxWidth = 200 } };
             else ic = new TextBlock { Text = ad, TextWrapping = TextWrapping.Wrap };
-            var yazi = new StackPanel(); yazi.Children.Add(ic); yazi.Children.Add(new TextBlock { Text = TurYazi(k), FontSize = 12, Opacity = .8 });
-            var solda = k.Dosyalar != null ? DosyaSimge.Dosya(k.Dosyalar[0]) : DosyaSimge.Glif(k.Metin == null ? "\uE91B" : Baglanti(k.Metin) ? "\uE71B" : "\uE8D2"); // Windows simgesi klasörü ve dosyayı ayırır
-            var r = new DockPanel(); var c = Uygulama.Glif("\uE711", Soz.C("Listeden çıkar"), () => { Liste.Remove(k); yenile(); }); c.FontSize = 10; DockPanel.SetDock(c, Dock.Right); r.Children.Add(c);
+            var yazi = new StackPanel(); yazi.Children.Add(ic); yazi.Children.Add(new TextBlock { Text = TurYazi(k), FontSize = 13, Opacity = .8 });
+            var solda = k.Dosyalar != null ? DosyaSimge.Dosya(k.Dosyalar[0]) : DosyaSimge.Glif(k.Metin == null ? Ikonlar.Resim : Baglanti(k.Metin) ? Ikonlar.Baglanti : Ikonlar.Not); // Windows simgesi klasörü ve dosyayı ayırır
+            var r = new DockPanel(); var c = Uygulama.Glif(Ikonlar.Kapat, Soz.C("Listeden çıkar"), () => { Liste.Remove(k); yenile(); }, 14); DockPanel.SetDock(c, Dock.Right); r.Children.Add(c);
             var b = Uygulama.Dugme(DosyaSimge.Satir(solda, yazi), Soz.C("Kopyala: ") + TurYazi(k) + ", " + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r);
         }
         s.Children.Add(new ScrollViewer { Content = l, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
