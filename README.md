@@ -67,7 +67,7 @@ Ayarlar, notlar (`notlar.json`) ve simge paketin `veri` klasöründe, belgeler `
 - Program çökerse taşınan paneller oturum yeniden açılana kadar o yerde kalabilir.
 
 ## Simgelerin kaynağı
-Çizgi simgeler [Arcticons](https://github.com/Arcticons-Team/Arcticons) paketinden, lisansı [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Çizimler uygulamanın okuduğu biçime çevrildi, çizgi kalınlığı simge boyuna göre değişir. Antigravity simgesi [Lobe Icons](https://github.com/lobehub/lobe-icons) paketinden (MIT). `uygulama/simgeler.gz` aynı lisansla paylaşılır; `paketleme/simge-paketi.py` ile yeniden üretilir. Logolar sahiplerinin markasıdır.
+Çizgi simgeler [Arcticons](https://github.com/Arcticons-Team/Arcticons) paketinden, lisansı [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr). Çizimler uygulamanın okuduğu biçime çevrildi, çizgi kalınlığı simge boyuna göre değişir. Antigravity simgesi [Lobe Icons](https://github.com/lobehub/lobe-icons) paketinden (MIT). `uygulama/simgeler.gz` aynı lisansla paylaşılır; `paketleme/simge-paketi.py` ile yeniden üretilir. Menü ve düğme ikonlarının bazıları [Lucide](https://lucide.dev) setinden, lisansı [ISC](uygulama/LICENSE-Lucide.txt). Logolar sahiplerinin markasıdır.
 
 ## Yazı tipi
 Gabarito, lisansı [SIL OFL 1.1](uygulama/font/OFL.txt). `paketleme/yazi-tipi.py` ile programın okuduğu biçime çevrilir.

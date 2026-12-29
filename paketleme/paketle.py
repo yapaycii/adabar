@@ -14,4 +14,6 @@ HEDEF.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(HEDEF, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for ad in ('AdaBar.exe', 'BENIOKU.txt'):  # veri/ kişisel, hiç girmez
         z.write(UYG / ad, f'AdaBar/{ad}')
+    z.write(UYG / 'uygulama/LICENSE-Lucide.txt', 'AdaBar/lisanslar/Lucide.txt')
+    z.write(UYG / 'uygulama/font/OFL.txt', 'AdaBar/lisanslar/Gabarito-OFL.txt')
 print(HEDEF, HEDEF.stat().st_size // 1024, 'KB')

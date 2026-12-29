@@ -40,8 +40,9 @@ kapanınca silinir. Evrak Çekmecesi'nde "Claude okusun" dersen o belge kendi
 Claude hesabına gider; bunun için Claude Code gerekir.
 
 
-Çizgi simgeler: Arcticons (CC BY-SA 4.0), Lobe Icons (MIT).
+Çizgi simgeler: Arcticons (CC BY-SA 4.0), Lobe Icons (MIT), Lucide (ISC).
 Yazı tipi: Gabarito (SIL OFL 1.1).
+Lucide ve Gabarito lisans metinleri "lisanslar" klasöründe.
 Logolar sahiplerinin markasıdır.
 
 
