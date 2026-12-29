@@ -116,7 +116,7 @@ class Cubuk : SadePencere
         if (suruk != null) return;
         var fazla = new List<Oge>(); if (U.ListeHazir) foreach (var p in acik) if (p.O != null && Bul(p.O) == null && !fazla.Any(x => Eslesir(x, p.O))) fazla.Add(p.O);
         var hepsi = U.V.Ogeler.Concat(fazla).ToList();
-        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o) + Imza(w); }));
+        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + (o.KlasorMu || o.CizgiMi ? 0 : Kabuk.SimgeNo(o.Id)) + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o) + Imza(w); }));
         if (!zorla && im == cizilen) return; cizilen = im;
 
         var a = U.A; Width = E.Width;

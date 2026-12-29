@@ -69,7 +69,7 @@ class Uygulama
             List<Oge> l; try { l = Kabuk.Uygulamalar(); } catch (Exception) { l = Yuklu; } // eski liste kalır
             d.BeginInvoke(new Action(() =>
             {
-                Yuklu = l; ListeHazir = true;
+                Yuklu = l; ListeHazir = true; Kabuk.SimgeTazele();
                 foreach (var o in V.Ogeler.SelectMany(x => x.KlasorMu ? x.Ic : new List<Oge> { x })) { var y = l.FirstOrDefault(o.Ayni); if (y != null && y.Exe != o.Exe) { o.Exe = y.Exe; Kaydet(); } }
                 bitince(); foreach (var c in Cubuklar) c.ListeDegisti();
             }));

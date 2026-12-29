@@ -140,13 +140,14 @@ static partial class Kabuk
         var u = string.IsNullOrEmpty(kimlik) ? null : yuklu.FirstOrDefault(x => string.Equals(x.Id, kimlik, esit));
         if (u != null) return u;
         if (!string.IsNullOrEmpty(kimlik) && Taninmadi != null) Taninmadi(kimlik);
-        if (exe == null) return new Oge { Id = "pencere:" + pid, Ad = Baslik(h) };
+        if (exe == null) { PencereSimgesi("pencere:" + pid, h); return new Oge { Id = "pencere:" + pid, Ad = Baslik(h) }; }
         if (exe.EndsWith("\\explorer.exe", esit)) u = yuklu.FirstOrDefault(x => x.Id == "Microsoft.Windows.Explorer");
         if (u != null) return u;
         string ad = null, baslik = Baslik(h); try { ad = FileVersionInfo.GetVersionInfo(exe).FileDescription; } catch (Exception) { }
         // Tarayıcıyla açılan uygulamalar aynı dosyayı paylaşır: önce pencere başlığına, sonra programın kendi adına bak
         u = yuklu.Where(x => string.Equals(x.Exe, exe, esit)).OrderBy(x => x.Ad == baslik ? 0 : x.Ad == ad ? 1 : 2).ThenBy(x => x.Ad.Length).FirstOrDefault();
         if (u != null) return u;
+        if (!exe.EndsWith(".exe", esit) || ExtractIconEx(exe, -1, IntPtr.Zero, IntPtr.Zero, 0) == 0) PencereSimgesi("dosya:" + exe, h);
         return new Oge { Id = "dosya:" + exe, Ad = string.IsNullOrWhiteSpace(ad) ? Path.GetFileNameWithoutExtension(exe) : ad.Trim(), Exe = exe };
     }
 
@@ -343,6 +344,21 @@ static partial class Kabuk
         if (!simgeler.TryGetValue(id, out s)) simgeler[id] = s = SimgeOku(Yol(id), 96);
         return s;
     }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int ExtractIconEx(string yol, int sira, IntPtr buyuk, IntPtr kucuk, int n);
+    [DllImport("user32.dll")] static extern IntPtr GetClassLongPtr(IntPtr h, int i);
+    static readonly HashSet<string> pencereden = new HashSet<string>();
+    /// Dosyasında simge olmayan ya da dosyası okunamayan program (kurulumların .tmp dosyası gibi): simgeyi penceresi verir
+    static void PencereSimgesi(string id, IntPtr h)
+    {
+        if (pencereden.Contains(id)) return; IntPtr s = IntPtr.Zero;
+        foreach (int tur in new[] { 1, 2, 0 }) if (s == IntPtr.Zero) SendMessageTimeout(h, 0x7F, (IntPtr)tur, IntPtr.Zero, 2, 100, out s); // WM_GETICON: büyük, Windows'un seçtiği küçük, küçük
+        if (s == IntPtr.Zero) s = GetClassLongPtr(h, -14); if (s == IntPtr.Zero) return;
+        try { simgeler[id] = SimgedenResim(s); pencereden.Add(id); } catch (Exception) { } // simge o arada silinmiş olabilir, sonraki turda yeniden bakılır
+    }
+    /// Simge sonradan gelir ya da değişirse çizim yenilensin diye
+    public static int SimgeNo(string id) { return System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Simge(id)); }
+    /// Kurulum sürerken okunamamış simgelere yeniden bakılsın
+    public static void SimgeTazele() { foreach (var k in simgeler.Where(x => x.Value == null).Select(x => x.Key).ToList()) simgeler.Remove(k); }
     /// Resmi olan dosyada küçük resmi, yoksa simgesi
     public static ImageSource DosyaResmi(string yol, int b) { return SimgeOku(yol, b, 0) ?? SimgeOku(yol, b); }
     static ImageSource SimgeOku(string yol, int b, int bayrak = 4 /* yalnız simge */)

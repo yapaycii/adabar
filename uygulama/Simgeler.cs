@@ -22,8 +22,8 @@ static class Simgeler
         if (o.KlasorMu) return null;
         if (Tema == 0) return Okunur(o.Id, Kabuk.Simge(o.Id));
         if (Tema == 4) return Benim(o) ?? Okunur(o.Id, Kabuk.Simge(o.Id));
-        string k = Tema + ":" + Boy + ":" + (Tema == 1 ? Yazi.ToString() : "") + ":" + o.Id;
-        if (!bellek.TryGetValue(k, out r)) bellek[k] = r = Ciz(Bul(o.Ad), Kabuk.Simge(o.Id) as BitmapSource);
+        var asil = Kabuk.Simge(o.Id); string k = Tema + ":" + Boy + ":" + (Tema == 1 ? Yazi.ToString() : "") + ":" + Kabuk.SimgeNo(o.Id) + ":" + o.Id;
+        if (!bellek.TryGetValue(k, out r)) bellek[k] = r = Ciz(Bul(o.Ad), asil as BitmapSource);
         return r;
     }
 
@@ -126,7 +126,7 @@ static class Simgeler
     }
     static ImageSource Okunur(string id, ImageSource s)
     {
-        ImageSource r; string k = "0:" + Yazi + ":" + id; if (!(s is BitmapSource) || bellek.TryGetValue(k, out r)) return s is BitmapSource ? bellek[k] : s;
+        ImageSource r; string k = "0:" + Yazi + ":" + Kabuk.SimgeNo(id) + ":" + id; if (!(s is BitmapSource) || bellek.TryGetValue(k, out r)) return s is BitmapSource ? bellek[k] : s;
         return bellek[k] = TekRenk((BitmapSource)s, Yazi);
     }
     /// Bütünüyle beyaz simge açık zeminde, bütünüyle siyah olan koyu zeminde kaybolur; yalnız onlar yazı rengine boyanır
