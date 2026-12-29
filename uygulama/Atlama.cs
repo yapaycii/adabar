@@ -10,7 +10,7 @@ using System.Text;
 
 static partial class Kabuk
 {
-    public class AtlamaSatir { public string Ad; public Action Ac; } // Ad null: ayraç
+    public class AtlamaSatir { public string Ad, Simge = MenuSimge.Gorev; public Action Ac; } // Ad null: ayraç
     public class AtlamaBolum { public string Ad; public List<AtlamaSatir> Satirlar = new List<AtlamaSatir>(); }
 
     [ComImport, Guid("3c594f9f-9f30-47a1-979a-c9e83d3d0a06"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
@@ -56,7 +56,7 @@ static partial class Kabuk
             {
                 object x; a.GetAt(i, ref iu, out x); string ad = null, yol = null; var k = x as IKabukOge;
                 if (k != null) { k.GetDisplayName(0, out ad); k.GetDisplayName(0x80028000, out yol); } else if (x is IKisayol) ad = Basligi((IKisayol)x);
-                if (string.IsNullOrEmpty(ad)) continue; b.Satirlar.Add(new AtlamaSatir { Ad = ad, Ac = () => BelgeAc(o, x, yol, ad) });
+                if (string.IsNullOrEmpty(ad)) continue; b.Satirlar.Add(new AtlamaSatir { Ad = ad, Simge = k == null ? MenuSimge.Gorev : tur == 1 && o.Id == "Microsoft.Windows.Explorer" ? MenuSimge.Klasor : MenuSimge.Belge, Ac = () => BelgeAc(o, x, yol, ad) });
             }
             l.Add(b);
         }

@@ -252,8 +252,9 @@ class Balon : SadePencere
     public class Menu : StackPanel
     {
         readonly Balon b; public Menu(Balon b) { this.b = b; Margin = new Thickness(5); MinWidth = 170; }
-        public void Ekle(string ad, Action is_) { var d = Satir(new TextBlock { Text = ad, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis }, ad, is_); Children.Add(d); }
-        public void EkleSimgeli(string ad, string glif, Action is_) { var s = new DockPanel(); var g = new TextBlock { Text = glif, FontFamily = Uygulama.GlifYazi, FontSize = 11, Margin = new Thickness(24, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(g, Dock.Right); s.Children.Add(g); s.Children.Add(new TextBlock { Text = ad }); Satir(s, ad, is_, true); }
+        public void Ekle(string glif, string ad, Action is_) { Ekle(new TextBlock { Text = glif, FontFamily = Uygulama.GlifYazi, FontSize = 14, TextAlignment = TextAlignment.Center }, ad, is_); }
+        /// Solda simge, sağda ne yapacağı; simgeler alt alta aynı hizada
+        public void Ekle(FrameworkElement simge, string ad, Action is_) { simge.Width = 16; Satir(DosyaSimge.Satir(simge, new TextBlock { Text = ad, MaxWidth = 260, TextTrimming = TextTrimming.CharacterEllipsis }), ad, is_, true); }
         public Button Satir(object ic, string ad, Action is_, bool genis = false)
         {
             var d = new Button { Content = ic, HorizontalContentAlignment = genis ? HorizontalAlignment.Stretch : HorizontalAlignment.Left }; AutomationProperties.SetName(d, ad); if (genis) Children.Add(d);

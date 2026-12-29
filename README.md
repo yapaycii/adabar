@@ -21,8 +21,8 @@ Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalı
 - **Tıkla:** uygulama açılır; açıksa öne gelir, zaten öndeyse küçülür. Birden fazla penceresi varsa önizlemeleri çıkar.
 - **Üstünde bekle:** açık pencerelerin canlı önizlemesi çıkar; onun üstünde durunca pencere kendi yerinde büyük görünür, öteki pencereler yerinden oynamaz. Tıklayınca o pencere öne gelir; çarpı ya da orta tuş kapatır, sağ tık pencerenin kendi menüsünü açar. Spotify gibi uygulamaların oynat ve sonraki düğmeleri de burada.
 - **Sürükle:** başka bir simgenin ortasına bırak, klasör olsun; iki simgenin arasına bırak, yeri değişsin; klasörün içinden çubuğa bırak, dışarı çıksın. Uzağa bırakmak vazgeçmektir.
-- **Sağ tık, simgede:** Windows'un kendi listesi (son kullanılanlar, görevler), yeni pencere, çubukta tut ya da kaldır, pencereyi kapat. Klasörde adını değiştir ve dağıt.
-- **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, Görev Yöneticisi, kapat.
+- **Sağ tık, simgede:** Windows'un kendi listesi (son kullanılanlar, görevler), yeni pencere, çubuğa sabitle ya da kaldır, pencereyi kapat. Klasörde adını değiştir ve dağıt.
+- **Sağ tık, boş yerde:** uygulama ekle, ayarlar, görev görünümü, masaüstü, Görev Yöneticisi, kapat.
 - **Simge altındaki işaret:** nokta açık, uzun çizgi önde, turuncu dikkat istiyor. Köşedeki sayı okunmamışları gösterir. İndirme ya da kopyalama sürerken işaret dolan yeşil çizgi olur (turuncu durdu, kırmızı hata).
 - **Tuşla tıklama:** Shift ya da orta tuş yeni pencere açar, Ctrl+Shift yönetici olarak açar, Ctrl pencereler arasında geçer.
 - **Dosya sürüklerken:** simgenin üstünde yarım saniye bekle, uygulama öne gelir ve dosyayı içine bırakabilirsin.
