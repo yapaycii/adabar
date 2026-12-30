@@ -40,7 +40,7 @@ class Uygulama
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // saydam pencerede ekran kartı fayda etmiyor, belleği üçe katlıyor
         Boya(); Evrak liste; Notlar notlar;
         try { liste = new Evrak(global::Evrak.Yeri(Program.BelgeKlasoru)); } catch (Exception x) { MessageBox.Show(Soz.C("Evrak listesi okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
-        try { notlar = new Notlar(Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), "notlar.json")); } catch (Exception x) { MessageBox.Show(Soz.C("Notlar okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
+        try { notlar = new Notlar(Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), Program.Ad("notlar.json", "notes.json"))); } catch (Exception x) { MessageBox.Show(Soz.C("Notlar okunamadı:") + "\n" + x.Message, "AdaBar"); return 1; }
         Evrak = new EvrakPencere(this, liste, notlar); Kucuk = new KucukPencere(this); Balon = new Balon(this); Cubuk = new Cubuk(this, Kabuk.Ekranlar()[0], true); Cubuklar.Add(Cubuk);
         A.PropertyChanged += delegate { if (Soz.Sec(A.Dil)) app.Dispatcher.BeginInvoke(new Action(DilDegisti)); Boya(); CubukDenetle(); EkranBak(); Pano.Dinle(A.Pano); Kaydet(); };
         app.SessionEnding += delegate { Birak(); };

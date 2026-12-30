@@ -16,10 +16,11 @@ static class Bugun
     /// Not: satırların altındaki söz
     public class Ozet { public readonly List<Satir> Satirlar = new List<Satir>(); public string Not = ""; }
     // shortcut: varsayılan kapılar; uygulama --port ile başka kapıda açılırsa kapalı görünür
-    class Kaynak { public string Ad, Kimlik; public int Kapi; public Func<Dictionary<string, object>, DateTime, Ozet> Coz; public string Adres { get { return "http://127.0.0.1:" + Kapi + "/"; } } }
-    static readonly Kaynak[] kaynaklar = { new Kaynak { Ad = "Hedef Adaları", Kimlik = "hedef-adalari", Kapi = 4180, Coz = Ada }, new Kaynak { Ad = "Nereye Gitti", Kimlik = "nereye-gitti", Kapi = 4190, Coz = Para } };
+    /// Iki: kurulu uygulamanın adı paketinin diline göre ikisinden biridir; ekranda seçili dildeki görünür
+    class Kaynak { public string[] Iki; public string Kimlik; public string Ad { get { return Soz.C(Iki[0]); } } public int Kapi; public Func<Dictionary<string, object>, DateTime, Ozet> Coz; public string Adres { get { return "http://127.0.0.1:" + Kapi + "/"; } } }
+    static readonly Kaynak[] kaynaklar = { new Kaynak { Iki = new[] { "Hedef Adaları", "Goal Islands" }, Kimlik = "hedef-adalari", Kapi = 4180, Coz = Ada }, new Kaynak { Iki = new[] { "Nereye Gitti", "Money Trail" }, Kimlik = "nereye-gitti", Kapi = 4190, Coz = Para } };
 
-    static Oge Kurulu(Uygulama u, Kaynak k) { return u.Yuklu.FirstOrDefault(o => string.Equals(o.Ad, k.Ad, StringComparison.OrdinalIgnoreCase)); }
+    static Oge Kurulu(Uygulama u, Kaynak k) { return u.Yuklu.FirstOrDefault(o => k.Iki.Contains(o.Ad, StringComparer.OrdinalIgnoreCase)); }
     /// İkisi de kurulu değilse düğme çıkmaz
     public static bool Var(Uygulama u) { return kaynaklar.Any(k => Kurulu(u, k) != null); }
 
@@ -62,6 +63,7 @@ static class Bugun
     /// Gitmemiş notları Hedef Adaları'nın genel notlarına yazar. Kurulu ya da açık değilse notlar bekler, sonraki çağrıda yeniden denenir
     public static async void NotGonder(Uygulama u, Notlar n)
     {
+        if (Program.AyriVeri) return; // deneme kopyası gerçek notlara yazmasın
         var k = kaynaklar[0]; if (gidiyor || Kurulu(u, k) == null || !n.Liste.Any(Bekliyor)) return;
         bool oldu = false; gidiyor = true;
         try

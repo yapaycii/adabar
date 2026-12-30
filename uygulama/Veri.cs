@@ -93,7 +93,7 @@ public class Ayar : INotifyPropertyChanged
     public bool Bugun { get { return Al(true); } set { Koy(value); } }      // öteki iki uygulamanın özeti
     public bool Pano { get { return Al(true); } set { Koy(value); } }       // kopyalananların geçici listesi
     public bool Ekranlar { get { return Al(true); } set { Koy(value); } }   // öteki ekranlarda da çubuk
-    public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: hiç seçilmedi, İngilizce
+    public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: hiç seçilmedi, paketin dili
     [ScriptIgnore] public int DilSira { get { return Soz.En ? 0 : 1; } set { if (value >= 0) Dil = value == 0 ? "en" : "tr"; } }
     /// Seçili hazır tema; elle değiştirildiyse -1
     [ScriptIgnore] public int Hazir
@@ -141,7 +141,7 @@ public class Veri
     /// Eski sürümün kaydı ya da ilk açılış. Eski kullanıcı bugüne kadar gördüğü dilde kalır; eski varsayılan koyu renk açık tasarıma geçer, kendi seçtiği renge dokunulmaz
     public bool Gec(bool yeni, bool windowsTurkce)
     {
-        var a = Ayar; if (a.Dil == "") a.Dil = !yeni && windowsTurkce ? "tr" : "en"; if (Tasarim > 0) return false; Tasarim = 1;
+        var a = Ayar; if (a.Dil == "") a.Dil = yeni ? Soz.Ilk : windowsTurkce ? "tr" : "en"; if (Tasarim > 0) return false; Tasarim = 1;
         if (yeni || a.Gecis || a.Renk != "#0B0D0C" || a.Saydam >= 30) return false;
         a.Hazir = 0; if (a.Kose == 14) a.Kose = 16; if (a.BildirimRenk == "#FF852E" || Ayar.Parlak(Ayar.Renge(a.BildirimRenk)) > .6) a.BildirimRenk = "#FF7B61"; if (a.CentikRenk != "" && Ayar.Parlak(Ayar.Renge(a.CentikRenk)) > .6) a.CentikRenk = ""; return true;
     }
@@ -160,8 +160,8 @@ public class Veri
         catch (Exception e)
         {
             if (e is IOException && !(e is InvalidDataException)) throw; // dosya kilitliyse üstüne yazma
-            File.Copy(dosya, dosya + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
-            return dosya.EndsWith(".onceki") ? null : Oku(dosya + ".onceki"); // bir önceki kayıt
+            File.Copy(dosya, dosya + Program.Ad(".bozuk-", ".damaged-") + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+            return dosya.EndsWith(Program.Onceki) ? null : Oku(dosya + Program.Onceki); // bir önceki kayıt
         }
     }
     static bool Bozuk(Oge o) { return o == null || o.Id == null || o.Ad == null; }
@@ -170,6 +170,6 @@ public class Veri
         Directory.CreateDirectory(Path.GetDirectoryName(dosya));
         var b = new System.Text.UTF8Encoding(false).GetBytes(new JavaScriptSerializer().Serialize(this));
         using (var f = new FileStream(dosya + ".yeni", FileMode.Create, FileAccess.Write)) { f.Write(b, 0, b.Length); f.Flush(true); } // diske insin: bilgisayar birden kapanırsa ayar kaybolmasın
-        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + ".onceki"); else File.Move(dosya + ".yeni", dosya);
+        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + Program.Onceki); else File.Move(dosya + ".yeni", dosya);
     }
 }

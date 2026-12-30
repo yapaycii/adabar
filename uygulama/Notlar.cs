@@ -21,8 +21,8 @@ public class Notlar
         try { Liste = Coz(metin); }
         catch (Exception)
         {
-            File.Copy(dosya, dosya + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
-            try { Liste = Coz(File.ReadAllText(dosya + ".onceki")); } catch (Exception) { } // bir önceki kayıt da yoksa boş başlar
+            File.Copy(dosya, dosya + Program.Ad(".bozuk-", ".damaged-") + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true);
+            try { Liste = Coz(File.ReadAllText(dosya + Program.Onceki)); } catch (Exception) { } // bir önceki kayıt da yoksa boş başlar
         }
     }
     static List<Not> Coz(string s) { var l = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<List<Not>>(s); if (l == null) throw new InvalidDataException(); l.RemoveAll(n => n == null || n.Metin == null); return l; }
@@ -30,7 +30,7 @@ public class Notlar
     public void Yaz(List<Not> l)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(dosya)); File.WriteAllText(dosya + ".yeni", new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(l));
-        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + ".onceki"); else File.Move(dosya + ".yeni", dosya); Liste = l; Yazildi();
+        if (File.Exists(dosya)) File.Replace(dosya + ".yeni", dosya, dosya + Program.Onceki); else File.Move(dosya + ".yeni", dosya); Liste = l; Yazildi();
     }
     public static string ZamanYazi(string z, DateTime simdi)
     {

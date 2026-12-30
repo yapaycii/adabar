@@ -9,12 +9,15 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.7.1.0")]
+[assembly: AssemblyVersion("1.8.0.0")]
 
 static class Program
 {
     public static string Klasor = AppDomain.CurrentDomain.BaseDirectory;
     public static bool AyriVeri; public static string VeriDosyasi, BelgeKlasoru, InenKlasoru;
+    /// İngilizce pakette veri klasörü ve dosyaları da İngilizce adlıdır. Türkçe paketle başlamış klasör eski adlarıyla sürer
+    static bool enAd = Soz.Ilk == "en"; public static string Ad(string tr, string en) { return enAd ? en : tr; }
+    public static string Onceki { get { return Ad(".onceki", ".previous"); } }
     static string boru;
 
     [STAThread]
@@ -28,11 +31,11 @@ static class Program
         int k = Array.IndexOf(a, "--bekle"); if (k >= 0) Guncelleme.Bekle(int.Parse(a[k + 1]));
         // Zip'ten çıkarılmadan açılırsa geçici klasörde çalışır, ayarlar kaybolurdu
         string gecici = Path.GetTempPath(); if (Klasor.StartsWith(gecici, StringComparison.OrdinalIgnoreCase) && System.Text.RegularExpressions.Regex.IsMatch(Klasor.Substring(gecici.Length), @"^(Rar\$|7z|Temp\d+_[^\\]*\.zip)", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) { ZipUyar(); return 1; }
-        string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), veri = ayri ?? Path.Combine(Klasor, "veri"); AyriVeri = ayri != null;
+        string ayri = a.Where(x => x.StartsWith("--veri=")).Select(x => x.Substring(7)).FirstOrDefault(), eskiAd = Path.Combine(ayri ?? Path.Combine(Klasor, "veri"), "cubuk.json"); enAd &= !File.Exists(eskiAd); string veri = ayri ?? Path.Combine(Klasor, Ad("veri", "data")); AyriVeri = ayri != null;
         // Belgeler programın değil kullanıcınındır: program silinse de Belgeler'de kalır
         InenKlasoru = ayri != null ? Path.GetFullPath(Path.Combine(ayri, "Downloads")) : Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders", "{374DE290-123F-4565-9164-39C4925E467B}", null) as string ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         BelgeKlasoru = ayri != null ? Path.GetFullPath(ayri) : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-        VeriDosyasi = Path.GetFullPath(Path.Combine(veri, "cubuk.json"));
+        VeriDosyasi = Path.GetFullPath(Path.Combine(veri, Ad("cubuk.json", "bar.json")));
         boru = "GorevAdasi-" + System.Diagnostics.Process.GetCurrentProcess().SessionId + "-" + VeriDosyasi.ToLowerInvariant().Aggregate(17u, (h, c) => h * 31 + c);
         bool ilk;
         using (var tek = new Mutex(true, boru, out ilk))
@@ -105,7 +108,7 @@ static class Test
             v.Yaz(f); v.Yaz(f); var o = Veri.Oku(f);
             Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.Ayar.Tam && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
             Bak(Sira(o.Ogeler) == "A B İş(C D)" && o.Ogeler[0].Id == "dosya:C:\\a b.exe", "öğeler geri okunmalı");
-            File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) != null && Directory.GetFiles(d, "*.bozuk-*").Length == 1, "bozuk dosya saklanmalı, önceki kayıt açılmalı");
+            File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) != null && Directory.GetFiles(d, "*" + Program.Ad(".bozuk-", ".damaged-") + "*").Length == 1, "bozuk dosya saklanmalı, önceki kayıt açılmalı");
             // Her ayar kapatıp açınca aynı kalmalı
             var kv = new Veri(); var hs = typeof(Ayar).GetProperties().Where(q => !q.IsDefined(typeof(System.Web.Script.Serialization.ScriptIgnoreAttribute), false)).ToList(); foreach (var q in hs) { object x = q.GetValue(kv.Ayar, null); q.SetValue(kv.Ayar, x is bool ? !(bool)x : x is int ? ((int)x == 0 ? 1 : (int)x - 1) : q.Name == "Dil" ? "en" : (object)"#123456", null); }
             kv.Yaz(f); var ao = Veri.Oku(f); foreach (var q in hs) Bak(Equals(q.GetValue(kv.Ayar, null), q.GetValue(ao.Ayar, null)) && !Equals(q.GetValue(ao.Ayar, null), q.GetValue(new Ayar(), null)), "kalıcı olmayan ayar: " + q.Name);
@@ -155,15 +158,15 @@ static class Test
             Bak(Pano.TurYazi(new Pano.Kayit { Metin = " https://a.b/c " }) == "Bağlantı" && Pano.TurYazi(new Pano.Kayit { Metin = "https://a.b ve yazı" }) == "Metin" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d } }) == "Klasör" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d + "\\a.pdf" } }) == "PDF", "panodaki tür");
             // Eski kayıtlar: dil ve görünüm
             Func<Action<Ayar>, bool, bool, Veri> gec = (ne, ilk, tr) => { var x = new Veri(); x.Ayar.Renk = "#0B0D0C"; x.Ayar.Saydam = 5; x.Ayar.Kose = 10; x.Ayar.BildirimRenk = "#FFFFFF"; ne(x.Ayar); x.Gec(ilk, tr); return x; };
-            Bak(gec(x => { }, false, true).Ayar.Dil == "tr" && gec(x => { }, false, false).Ayar.Dil == "en" && gec(x => { }, true, true).Ayar.Dil == "en" && gec(x => x.Dil = "tr", false, false).Ayar.Dil == "tr", "eski kullanıcı kendi dilinde kalmalı, yeni kullanıcı İngilizce açmalı");
+            Bak(gec(x => { }, false, true).Ayar.Dil == "tr" && gec(x => { }, false, false).Ayar.Dil == "en" && gec(x => { }, true, true).Ayar.Dil == Soz.Ilk && gec(x => { }, true, false).Ayar.Dil == Soz.Ilk && gec(x => x.Dil = "tr", false, false).Ayar.Dil == "tr", "eski kullanıcı kendi dilinde kalmalı, yeni kullanıcı paketin dilinde açmalı");
             var g1 = gec(x => { }, false, true); Bak(g1.Ayar.Hazir == 0 && g1.Ayar.Kose == 10 && g1.Ayar.BildirimRenk == "#FF7B61" && !g1.Gec(false, true), "eski koyu görünüm bir kez açık tasarıma geçmeli"); g1.Ayar.Hazir = 1; g1.Gec(false, true); Bak(g1.Ayar.Hazir == 1, "sonradan seçilen koyu tema kalmalı");
             Bak(gec(x => x.Renk = "#2A2E35", false, true).Ayar.Renk == "#2A2E35" && gec(x => x.Saydam = 60, false, true).Ayar.Saydam == 60, "kendi seçtiği renk değişmemeli"); g1.Ayar.Dil = "tr"; g1.Ayar.Sifirla(); Bak(g1.Ayar.Dil == "tr", "varsayılana dönünce dil kalmalı");
             string ky = Path.Combine(d, "kisayol"), kl = Path.Combine(ky, "AdaBar.lnk"); Directory.CreateDirectory(ky); Uygulama.KisayolKur(g1, ky, Path.Combine(d, "yok")); Bak(File.Exists(kl) && g1.Kisayol, "ilk açılışta kısayol kurulmalı"); File.Delete(kl); Uygulama.KisayolKur(g1, ky); Bak(!File.Exists(kl), "silinen kısayol geri gelmemeli");
             foreach (var x in typeof(Ikonlar).GetFields()) System.Windows.Media.Geometry.Parse((string)x.GetValue(null));
             Uygulama.Xaml<System.Windows.ResourceDictionary>("Tema.xaml"); using (var yr = new System.Resources.ResourceReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("AdaBar.g.resources"))) Bak(yr.Cast<object>().Count() == 3, "yazı tipi programın içinde olmalı");
             foreach (var kalin in new[] { 400, 500, 600 }) { System.Windows.Media.GlyphTypeface gt; Bak(new System.Windows.Media.Typeface(Uygulama.YaziTipi, System.Windows.FontStyles.Normal, System.Windows.FontWeight.FromOpenTypeWeight(kalin), System.Windows.FontStretches.Normal).TryGetGlyphTypeface(out gt) && gt.FamilyNames.Values.Contains("Gabarito") && gt.Weight.ToOpenTypeWeight() == kalin && "çğışöüİ".All(x => gt.CharacterToGlyphMap.ContainsKey(x)), "yazı tipi yüklenmeli: " + kalin); }
-            string sj = "{\"tag_name\":\"v9.1.0\",\"body\":\"Yeni **şey**.\\n\\n**English:** New thing.\",\"assets\":[{\"name\":\"AdaBar.zip\",\"digest\":\"sha256:AB\",\"browser_download_url\":\"https://github.com/yapaycii/adabar/releases/download/v9.1.0/AdaBar.zip\"}]}";
-            var gy = Guncelleme.Oku(sj, new Version(1, 9, 9)); Bak(gy != null && gy.Notlar == "Yeni şey." && gy.Ozet == "AB" && Guncelleme.Oku(sj, new Version(9, 1, 0)) == null && Guncelleme.Oku(sj, new Version(9, 10, 0)) == null, "sürüm karşılaştırma ve not");
+            string sj = "{\"tag_name\":\"v9.1.0\",\"body\":\"Yeni **şey**.\\n\\n**English:** New thing.\",\"assets\":[{\"name\":\"" + Soz.Paket + "\",\"digest\":\"sha256:AB\",\"browser_download_url\":\"https://github.com/yapaycii/adabar/releases/download/v9.1.0/" + Soz.Paket + "\"}]}";
+            var gy = Guncelleme.Oku(sj, new Version(1, 9, 9)); Bak(gy != null && gy.Notlar == (Soz.En ? "New thing." : "Yeni şey.") && gy.Ozet == "AB" && Guncelleme.Oku(sj, new Version(9, 1, 0)) == null && Guncelleme.Oku(sj, new Version(9, 10, 0)) == null, "sürüm karşılaştırma ve not");
             bool yabanci = false; try { Guncelleme.Oku(sj.Replace("github.com/yapaycii/adabar", "github.com/baska/adabar"), new Version(1, 0, 0)); } catch (InvalidDataException) { yabanci = true; } Bak(yabanci, "başka adresten indirmemeli");
             string sx = Path.Combine(d, "AdaBar.exe"); File.WriteAllText(sx, "eski"); Func<string, byte[]> paket = kaynak => { var ms = new MemoryStream(); using (var za = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create)) using (var zs = za.CreateEntry("AdaBar/AdaBar.exe").Open()) { var zb = kaynak == null ? new byte[9] : File.ReadAllBytes(kaynak); zs.Write(zb, 0, zb.Length); } return ms.ToArray(); };
             var ben = Assembly.GetExecutingAssembly().Location; int red = 0; try { Guncelleme.Degistir(paket(null), Guncelleme.Surum, sx, () => { }); } catch (InvalidDataException) { red++; } try { Guncelleme.Degistir(paket(ben), Guncelleme.Surum, sx, () => { throw new IOException(); }); } catch (IOException) { red++; }
@@ -173,7 +176,7 @@ static class Test
             var gz = new System.Windows.DataObject(); gz.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4])); Bak(Pano.Gizli(gz) && !Pano.Gizli(new System.Windows.DataObject("a")), "parola yöneticisinin kopyaladığı listeye girmemeli");
             string nd = Path.Combine(d, "notlar.json"); var nl = new Notlar(nd); nl.Yaz(new System.Collections.Generic.List<Not> { new Not { Metin = "bir\niki", Zaman = "2027-01-01T09:05" } }); nl.Yaz(new[] { new Not { Metin = "ş" } }.Concat(nl.Liste).ToList());
             nl = new Notlar(nd); Bak(nl.Liste.Count == 2 && nl.Liste[0].Metin == "ş" && nl.Liste[1].Metin == "bir\niki", "notlar geri okunmalı"); Bak(Notlar.ZamanYazi("2027-01-01T09:05", bug.AddHours(20)) == "bugün 09:05" && Notlar.ZamanYazi("2027-01-01T09:05", bug.AddDays(1)) == "dün" && Notlar.ZamanYazi(null, bug) == "", "not zamanı");
-            File.WriteAllText(nd, "[bozuk"); Bak(new Notlar(nd).Liste.Count == 1 && Directory.GetFiles(d, "notlar.json.bozuk-*").Length == 1, "bozuk not dosyası saklanmalı, önceki kayıt açılmalı");
+            File.WriteAllText(nd, "[bozuk"); Bak(new Notlar(nd).Liste.Count == 1 && Directory.GetFiles(d, "notlar.json" + Program.Ad(".bozuk-", ".damaged-") + "*").Length == 1, "bozuk not dosyası saklanmalı, önceki kayıt açılmalı");
             var ha = Bugun.Coz("{\"goals\":[{\"id\":\"g\",\"name\":\"Kod\"}],\"days\":{\"2027-01-01\":{\"tasks\":[{\"t\":\"A\",\"done\":true},{\"t\":\"B\",\"g\":null,\"min\":20},{\"t\":\"C\",\"g\":\"g\",\"min\":5,\"onc\":1,\"saat\":\"09:00\"}]}}}"); var bo = Bugun.Ada(ha, bug);
             Bak(bo.Satirlar.Count == 2 && bo.Satirlar[0].Ust == "C" && bo.Satirlar[0].Alt == "09:00 · Kod · 5 dk" && bo.Satirlar[1].Alt == "20 dk" && bo.Not == "Biten: 1/3", "bugünün görevleri"); Bak(Bugun.Ada(ha, bug.AddDays(1)).Not != "" && Bugun.Ada(null, bug).Satirlar.Count == 0, "hazırlanmamış gün");
             var nv = Bugun.Coz("{\"notlar\":[{\"id\":\"z\",\"d\":\"2027-01-01\",\"x\":\"onun\"}],\"goals\":[]}"); var n1 = new Not { Metin = "eski", Zaman = "2027-01-01T09:05", Ada = "a1" }; var n2 = new Not { Metin = "yeni", Zaman = "2027-01-02T09:05", Ada = "a2" }; var nb = new System.Collections.Generic.List<Not> { n2, n1 };

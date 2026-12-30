@@ -12,8 +12,6 @@ KURULUM
    Başlat menüsüne ve masaüstüne kısayolunu kendisi ekler.
 3) Her açılışta gelsin istersen: çubuğun boş yerine sağ tıkla,
    Ayarlar > İçerik > "Windows ile başlat".
-4) İngilizce açılır. Türkçe için: çubuğun boş yerine sağ tıkla,
-   "AdaBar settings" > Content > Language.
 
 Windows "bilgisayarınızı korudu" derse: "Ek bilgi" > "Yine de çalıştır".
 Dosya imzasız olduğu için bu uyarı çıkabilir.
@@ -44,14 +42,3 @@ Claude hesabına gider; bunun için Claude Code gerekir.
 Yazı tipi: Gabarito (SIL OFL 1.1).
 Lisans metinleri "lisanslar" klasöründe.
 Logolar sahiplerinin markasıdır.
-
-
-ENGLISH
-=======
-A slim replacement for the Windows taskbar, with phone-style folders.
-Extract this folder from the zip, then double-click "AdaBar".
-Language: right-click an empty spot on the bar > Settings > Content.
-If Windows says it protected your PC: "More info" > "Run anyway".
-To quit, right-click an empty spot > "Quit AdaBar"; the Windows
-taskbar comes back. Updates: right-click the bar, open AdaBar settings (green dot)
-when it appears, or Settings > "Check for updates".

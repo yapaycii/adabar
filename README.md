@@ -8,7 +8,8 @@ Windows görev çubuğunun yerine geçen tek sıralık, sade bir çubuk. Bir uyg
 1. **[AdaBar.zip dosyasını indir](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**.
 2. İnen zip'e sağ tıkla, **Tümünü ayıkla**'yı seç ve klasörü kalacağı yere koy.
 3. **AdaBar** dosyasına çift tıkla. Başka bir şey kurmak gerekmez; Başlat menüsüne ve masaüstüne kısayolunu kendisi ekler. Silersen geri gelmez.
-4. İngilizce açılır. Türkçe için çubuğun boş yerine sağ tıkla: **AdaBar settings > Content > Language**. Önceki sürümden güncelleyenlerin dili değişmez.
+
+Bu paket baştan sona Türkçedir. İngilizce paket ayrı dosyadır: [AdaBar-English.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar-English.zip). Dil Ayarlar'dan da değişir; güncelleme dilini ve ayarlarını değiştirmez.
 
 Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalıştır**'a tıkla; dosya imzasız olduğu için bu uyarı çıkabilir. Her açılışta gelsin istersen Ayarlar > İçerik'ten **Windows ile başlat**'ı işaretle. Açıkken yeniden çift tıklarsan ayarlar açılır.
 
@@ -75,7 +76,7 @@ Ayarlar, notlar (`notlar.json`) ve simge paketin `veri` klasöründe, belgeler `
 Gabarito, lisansı [SIL OFL 1.1](uygulama/font/OFL.txt). `paketleme/yazi-tipi.py` ile programın okuduğu biçime çevrilir.
 
 ## Geliştirme
-Uygulamaların görev çubuğuna bildirdiklerini okuma yöntemi [ManagedShell](https://github.com/cairoshell/ManagedShell) projesinden öğrenildi (Apache-2.0). Derleme: `paketleme/derle.cmd`; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. Paylaşılacak zip: `python paketleme/paketle.py`.
+Uygulamaların görev çubuğuna bildirdiklerini okuma yöntemi [ManagedShell](https://github.com/cairoshell/ManagedShell) projesinden öğrenildi (Apache-2.0). Derleme: `paketleme/derle.cmd`; Windows'un kendi derleyicisini kullanır, bir şey kurmaz. İngilizce paketin programı: `paketleme/derle.cmd en`. Paylaşılacak iki zip: `python paketleme/paketle.py`; ikisi de aynı sürüme eklenir.
 
 Test: `AdaBar.exe --test` (çıkış kodu 0 olmalı; hata `test-sonucu.txt` içine yazılır). Ayrı veriyle deneme: `AdaBar.exe --veri=<klasör>` (çekmece de o klasörde olur). Bir belgeyi yalnız okutmak: `AdaBar.exe --oku <dosya>`, sonuç yanına `.txt` olarak yazılır.
 
@@ -87,9 +88,9 @@ Kod [MIT lisanslı](LICENSE): indirip kendi bilgisayarında değiştirebilir, ke
 
 # AdaBar (English)
 
-A slim, single-row replacement for the Windows taskbar. Drop one app on another to make a folder, like on a phone. It has live window previews, quick notes, clipboard history and a document drawer behind one button, a Today summary of [Hedef Adaları](https://github.com/yapaycii/hedef-adalari) and [Nereye Gitti](https://github.com/yapaycii/nereye-gitti) if you have them, themes and your own icon packs.
+A slim, single-row replacement for the Windows taskbar. Drop one app on another to make a folder, like on a phone. It has live window previews, quick notes, clipboard history and a document drawer behind one button, a Today summary of [Goal Islands](https://github.com/yapaycii/hedef-adalari) and [Money Trail](https://github.com/yapaycii/nereye-gitti) if you have them, themes and your own icon packs.
 
-**[Download AdaBar.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. It opens in English and adds its own Start menu and desktop shortcuts once. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
+**[Download AdaBar-English.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar-English.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. It opens in English and adds its own Start menu and desktop shortcuts once. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
 
 When an update is out, a green dot appears next to **AdaBar settings** in the right-click menu: open it and choose **Install update**. To look yourself, use **Settings > Check for updates**. To quit, right-click an empty spot and choose **Quit AdaBar**; the Windows taskbar comes back. AdaBar asks GitHub once a day whether there is a new version and sends nothing about you. If you let Claude read a document, that document is sent to your own Claude account.
 

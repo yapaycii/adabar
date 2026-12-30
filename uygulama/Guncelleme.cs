@@ -26,7 +26,7 @@ static class Guncelleme
     public static Yeni Oku(string json, Version simdi)
     {
         var m = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json); object o; var v = new Version(((string)m["tag_name"]).TrimStart('v')); if (v <= simdi) return null;
-        var d = ((System.Collections.IEnumerable)m["assets"]).Cast<Dictionary<string, object>>().FirstOrDefault(x => (string)x["name"] == "AdaBar.zip"); if (d == null) throw new InvalidDataException();
+        var d = ((System.Collections.IEnumerable)m["assets"]).Cast<Dictionary<string, object>>().FirstOrDefault(x => (string)x["name"] == Soz.Paket); if (d == null) throw new InvalidDataException();
         string adres = (string)d["browser_download_url"], ozet = d.TryGetValue("digest", out o) ? o as string : null;
         if (!adres.StartsWith(Indirme, StringComparison.OrdinalIgnoreCase) || ozet == null || !ozet.StartsWith("sha256:")) throw new InvalidDataException();
         return new Yeni { Surum = v, Adres = adres, Ozet = ozet.Substring(7), Notlar = Not(m["body"] as string ?? "") };

@@ -28,7 +28,7 @@ static class Simgeler
     }
 
     // ---- kullanıcının paketi: dosya adı uygulamanın adıdır ----
-    public static string PaketKlasoru { get { return Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), "simge-paketi"); } }
+    public static string PaketKlasoru { get { return Path.Combine(Path.GetDirectoryName(Program.VeriDosyasi), Program.Ad("simge-paketi", "icon-pack")); } }
     static Dictionary<string, string> benim;
     static Dictionary<string, string> Paketim { get { return benim ?? (benim = Directory.Exists(PaketKlasoru) ? Directory.GetFiles(PaketKlasoru, "*.png").ToDictionary(f => Path.GetFileNameWithoutExtension(f).TrimStart('_')) : new Dictionary<string, string>()); } }
     public static int PaketSayisi { get { return Paketim.Count; } }

@@ -1,4 +1,4 @@
-// Evrak Çekmecesi'nin kayıtları. Belgeler normal klasörde durur, liste de yanlarında: evrak.json
+// Evrak Çekmecesi'nin kayıtları. Belgeler normal klasörde durur, liste de yanlarında: evrak.json (İngilizce pakette documents.json)
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -25,7 +25,7 @@ public class Evrak
     public static readonly string[] Turler = { "Garanti", "Fatura", "Sözleşme", "Kimlik", "Araç", "Sağlık", "Diğer" };
     public static readonly string[] Uzantilar = { ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".bmp", ".tif", ".tiff" };
     public readonly string Klasor; public List<Belge> Liste = new List<Belge>();
-    string Kayit { get { return Path.Combine(Klasor, "evrak.json"); } }
+    string Kayit { get { return new[] { "evrak.json", "documents.json" }.Select(a => Path.Combine(Klasor, a)).FirstOrDefault(File.Exists) ?? Path.Combine(Klasor, Soz.Ilk == "en" ? "documents.json" : "evrak.json"); } } // var olan liste, hangi paket yazdıysa o
 
     /// Klasörün adı ilk açılıştaki dilde konur; sonra dil değişse de aynı klasör kullanılır
     public static string Yeri(string ust) { return new[] { "Evrak Çekmecesi", "Document Drawer" }.Select(a => Path.Combine(ust, a)).FirstOrDefault(Directory.Exists) ?? Path.Combine(ust, Soz.C("Evrak Çekmecesi")); }
@@ -34,11 +34,11 @@ public class Evrak
         Klasor = klasor; if (!File.Exists(Kayit)) return;
         string metin = File.ReadAllText(Kayit); // kilitliyse hata yükselsin, boş listeyle üstüne yazılmasın
         try { Liste = new JavaScriptSerializer().Deserialize<List<Belge>>(metin) ?? new List<Belge>(); Liste.RemoveAll(b => b == null || b.Ad == null || b.Dosya == null); }
-        catch (Exception) { File.Copy(Kayit, Kayit + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss")); }
+        catch (Exception) { File.Copy(Kayit, Kayit + Program.Ad(".bozuk-", ".damaged-") + DateTime.Now.ToString("yyyyMMdd-HHmmss")); }
     }
     public void Yaz()
     {
-        Directory.CreateDirectory(Klasor); File.WriteAllText(Kayit + ".yeni", new JavaScriptSerializer().Serialize(Liste));
+        Directory.CreateDirectory(Klasor); string Kayit = this.Kayit; File.WriteAllText(Kayit + ".yeni", new JavaScriptSerializer().Serialize(Liste));
         if (File.Exists(Kayit)) File.Replace(Kayit + ".yeni", Kayit, null); else File.Move(Kayit + ".yeni", Kayit);
     }
     public string Yol(Belge b) { return Path.Combine(Klasor, b.Dosya); }

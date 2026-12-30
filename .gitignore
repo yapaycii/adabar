@@ -1,4 +1,6 @@
 veri/
 *.exe
+en/
+!paketleme/en/
 *.exe.eski
 test-sonucu.txt

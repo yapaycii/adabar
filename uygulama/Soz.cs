@@ -10,10 +10,16 @@ using System.Text.RegularExpressions;
 static class Soz
 {
     public static bool En; public static CultureInfo Kultur = new CultureInfo("tr-TR");
-    /// Varsayılan İngilizce. Dil değiştiyse true
+    /// Paketin dili: ilk açılış bu dilde olur, güncelleme bu paketi indirir. İngilizcesi derle.cmd en ile derlenir
+#if EN
+    public const string Ilk = "en", Paket = "AdaBar-English.zip";
+#else
+    public const string Ilk = "tr", Paket = "AdaBar.zip";
+#endif
+    /// Dil değiştiyse true
     public static bool Sec(string dil)
     {
-        bool en = dil != "tr"; if (en == En) return false;
+        bool en = (dil == "" ? Ilk : dil) != "tr"; if (en == En) return false;
         En = en; Kultur = new CultureInfo(en ? "en-GB" : "tr-TR"); return true;
     }
     public static string C(string s) { string r; return En && karsilik.TryGetValue(s, out r) ? r : s; }
@@ -77,14 +83,14 @@ static class Soz
         { "Yeni not", "New note" },
         { "Notu düzenle", "Edit note" },
         { "Notu düzenle: ", "Edit note: " },
-        { "Ada seç", "Choose island" }, { "Ada seç: ", "Choose island: " }, { "Notun adasını seç: ", "Choose island for note: " }, { "Ada yok", "No island" }, { "Hedef Adaları kapalı. Açınca ada seçebilirsin.", "Hedef Adaları is closed. Open it to choose an island." }, { "Hedef Adaları'nda henüz ada yok.", "No islands in Hedef Adaları yet." }, { "seçili", "selected" },
+        { "Ada seç", "Choose island" }, { "Ada seç: ", "Choose island: " }, { "Notun adasını seç: ", "Choose island for note: " }, { "Ada yok", "No island" }, { "Hedef Adaları kapalı. Açınca ada seçebilirsin.", "Goal Islands is closed. Open it to choose an island." }, { "Hedef Adaları'nda henüz ada yok.", "No islands in Goal Islands yet." }, { "seçili", "selected" },
         { "Notu sil: ", "Delete note: " },
         { "Not silindi.", "Note deleted." },
         { "Geri al", "Undo" },
         { "Silinen notu geri al", "Restore the deleted note" },
         { "Aklında kalmasın, buraya yaz. Notların yalnız bu bilgisayarda durur.", "Get it out of your head and write it here. Your notes stay on this computer." },
         { "Bugün", "Today" },
-        { "Bugün özeti (Hedef Adaları, Nereye Gitti)", "Today (Hedef Adaları, Nereye Gitti)" },
+        { "Bugün özeti (Hedef Adaları, Nereye Gitti)", "Today (Goal Islands, Money Trail)" }, { "Hedef Adaları", "Goal Islands" }, { "Nereye Gitti", "Money Trail" },
         { "Bakılıyor…", "Checking…" },
         { "Özeti okuyamadım.", "Couldn't read the summary." },
         { "Şu an kapalı. Açınca özeti burada görünür.", "Not running. Open it to see the summary here." },
