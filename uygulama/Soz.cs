@@ -37,7 +37,6 @@ static class Soz
         { "sınır aşıldı", "over the limit" },
         { "süresi geçti", "expired" },
         { "süresi yaklaşıyor", "expires soon" },
-        { "Yeni sürüm var, ayarları aç", "Update available, open settings" },
         { "AdaBar ayarları, yeni sürüm var", "AdaBar settings, update available" },
         { "Kapat", "Close" },
         { "Kapat: ", "Close: " },

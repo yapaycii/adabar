@@ -13,7 +13,7 @@ Windows görev çubuğunun yerine geçen tek sıralık, sade bir çubuk. Bir uyg
 Windows "bilgisayarınız korundu" derse **Ek bilgi**'ye, sonra **Yine de çalıştır**'a tıkla; dosya imzasız olduğu için bu uyarı çıkabilir. Her açılışta gelsin istersen Ayarlar > İçerik'ten **Windows ile başlat**'ı işaretle. Açıkken yeniden çift tıklarsan ayarlar açılır.
 
 ## Güncelleme
-Yeni sürüm çıkınca çubukta yeşil noktalı bir dişli belirir. Ona tıkla, **Güncellemeyi kur** de; ayarların olduğu gibi kalır. Kendin bakmak için: **Ayarlar > Güncelleme denetle**. Bütün sürümler: [Sürümler sayfası](https://github.com/yapaycii/adabar/releases)
+Yeni sürüm çıkınca sağ tık menüsündeki **AdaBar ayarları**nda yeşil nokta belirir. Aç, **Güncellemeyi kur** de; ayarların olduğu gibi kalır. Kendin bakmak için: **Ayarlar > Güncelleme denetle**. Bütün sürümler: [Sürümler sayfası](https://github.com/yapaycii/adabar/releases)
 
 ## Kapatma ve kaldırma
 Çubuğun boş yerine sağ tıkla, **AdaBar'ı kapat** de; Windows'un görev çubuğu geri gelir. Kaldırmak için önce **Windows ile başlat**'ı kapat, programdan çık, sonra klasörü ve kısayolları sil.
@@ -91,6 +91,6 @@ A slim, single-row replacement for the Windows taskbar. Drop one app on another 
 
 **[Download AdaBar.zip](https://github.com/yapaycii/adabar/releases/latest/download/AdaBar.zip)**, extract it, then double-click **AdaBar**. For Windows 11, 64-bit. If Windows says it protected your PC, choose **More info**, then **Run anyway**; the file isn't signed. It opens in English and adds its own Start menu and desktop shortcuts once. Change the language in Settings (right-click an empty spot on the bar), on the **Content** tab.
 
-When an update is out, a gear with a green dot appears on the bar: click it and choose **Install update**. To look yourself, use **Settings > Check for updates**. To quit, right-click an empty spot and choose **Quit AdaBar**; the Windows taskbar comes back. AdaBar asks GitHub once a day whether there is a new version and sends nothing about you. If you let Claude read a document, that document is sent to your own Claude account.
+When an update is out, a green dot appears next to **AdaBar settings** in the right-click menu: open it and choose **Install update**. To look yourself, use **Settings > Check for updates**. To quit, right-click an empty spot and choose **Quit AdaBar**; the Windows taskbar comes back. AdaBar asks GitHub once a day whether there is a new version and sends nothing about you. If you let Claude read a document, that document is sent to your own Claude account.
 
 Open source under the [MIT license](LICENSE): change it on your own computer and share your own version. Only Yapaycı writes to this repository; use **Fork** for your copy. The line icons are separate: they come from Arcticons under CC BY-SA 4.0.

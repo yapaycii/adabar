@@ -48,7 +48,7 @@ class Cubuk : SadePencere
         Loaded += delegate { AgBak(); Tara(); tarama.Start(); fare.Start(); };
         if (ana) NetworkChange.NetworkAddressChanged += delegate { Dispatcher.BeginInvoke(new Action(AgBak)); };
         if (ana) SystemParameters.StaticPropertyChanged += (s, e) => { if (e.PropertyName == "PrimaryScreenWidth" || e.PropertyName == "PrimaryScreenHeight" || e.PropertyName == "WorkArea") Dispatcher.BeginInvoke(new Action(U.EkranBak)); };
-        tarama.Tick += delegate { if (ana) U.HerSaniye(); Tara(); SistemBak(); }; fare.Tick += delegate { if (ana) U.CubukDenetle(); if (ana && Kabuk.DisariTiklandi()) { U.Balon.Kapan(); U.Kucuk.Hide(); foreach (var c in U.Cubuklar) c.oniz.Kapan(); if (!U.Evrak.Mesgul) U.Evrak.Hide(); } OnizBak(); FareBak(); PanelBak(); };
+        tarama.Tick += delegate { if (ana) U.HerSaniye(); Tara(); SistemBak(); }; fare.Tick += delegate { if (ana) U.CubukDenetle(); if (ana && Kabuk.DisariTiklandi()) { U.Balon.Kapan(); U.Kucuk.Hide(); foreach (var c in U.Cubuklar) c.oniz.Kapan(); if (!U.Evrak.Mesgul) U.Evrak.Hide(); } OnizBak(); FareBak(); PanelBak(); sonOnde = Kabuk.Onde(); };
     }
     /// Ekran çıkarılınca
     public void Yok() { tarama.Stop(); fare.Stop(); YerBirak(); foreach (var p in new SadePencere[] { oniz, kose, this }) { p.Bitti = true; p.Close(); } }
@@ -125,17 +125,16 @@ class Cubuk : SadePencere
         simge = Math.Min(a.Simge, Math.Max(14, (Width - 370) / Math.Max(1, hepsi.Count) - 18));
         if (win) simge = 24;
         hucreler.Clear(); var s = new StackPanel { Orientation = Orientation.Horizontal }; bool tam = a.Tam && !win, sistem = a.Sistem && ana && !win, saatVar = a.Saat && !win; var sag = tam ? new StackPanel { Orientation = Orientation.Horizontal } : s;
-        if (a.Baslat && !win) { var b = Hucrele(Uygulama.Dugme(WinSimgesi(simge * .62), Soz.C("Başlat"), () => Kabuk.WinTusu(0))); b.Width = simge + 16; b.Height = simge + 16; b.MouseRightButtonUp += (o, e) => { e.Handled = true; Kabuk.WinTusu(0x58); }; s.Children.Add(b); }
+        if (a.Baslat && !win) { var b = Hucrele(Uygulama.Dugme(WinSimgesi(simge * .62), Soz.C("Başlat"), () => Kabuk.WinTusu(0))); b.Width = simge + 16; b.Height = simge + 16; b.PreviewMouseRightButtonDown += delegate { baslatKapandi = baslatMenu != IntPtr.Zero && sonOnde == baslatMenu; baslatMenu = IntPtr.Zero; }; b.MouseRightButtonUp += (o, e) => { e.Handled = true; if (baslatKapandi) baslatKapandi = false; else BaslatMenusu(); }; s.Children.Add(b); }
         foreach (var o in sabitler) s.Children.Add(o.CizgiMi ? CizgiYap(o) : HucreYap(o, true));
         foreach (var o in fazla) s.Children.Add(HucreYap(o, false));
         if (hepsi.Count == 1 && !win) s.Children.Add(new TextBlock { Text = Soz.C("Sağ tıkla, uygulama ekle"), Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         saat = gun = ses = pil = dil = ag = null;
         bool cep = EvrakPencere.Acik(a).Contains(true), bugun = a.Bugun && Bugun.Var(U);
-        if (!tam && !win && (sistem || saatVar || cep || bugun || U.Yeni != null) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
+        if (!tam && !win && (sistem || saatVar || cep || bugun) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
         cepSimge = null; if (bugun) sag.Children.Add(BugunYap());
         if (cep) sag.Children.Add(CepYap());
         if (sistem) Sistem(sag);
-        if (U.Yeni != null) sag.Children.Add(Uygulama.Dugme(AyarSimgesi(simge + 14), Soz.C("Yeni sürüm var, ayarları aç"), () => U.Kucuk.Ayarlar()));
         if (win && s.Children.Count == 0) s.Children.Add(Uygulama.Dugme(MenuSimge.Ciz(Ikonlar.Ayarlar), Soz.C("AdaBar ayarları"), () => U.Kucuk.Ayarlar())); // her şey kapalıyken de ayara ulaşılsın
         if (saatVar)
         {
@@ -210,10 +209,17 @@ class Cubuk : SadePencere
         Button b = null; b = Uygulama.Dugme(g, Soz.C("Bugün"), () => { if (!U.Balon.Demin("bugun")) U.Balon.Goster("bugun", OrtaX(b), Bugun.Govde(U, o => { U.Balon.Kapan(); var w = Penceresi(o); if (w.Count > 0) Kabuk.Gec(w[0].H); else Kabuk.Baslat(o); })); }); b.Padding = new Thickness(0); return b;
     }
     /// Dişli ve sağ üstünde yeşil nokta: yeni sürüm var
-    static FrameworkElement AyarSimgesi(double boy = 18)
+    static FrameworkElement AyarSimgesi()
     {
         var n = Uygulama.Nokta("YYesil", ""); n.HorizontalAlignment = HorizontalAlignment.Right; n.VerticalAlignment = VerticalAlignment.Top; n.Margin = new Thickness(0, -3, -3, 0);
-        return new Grid { Height = boy, Background = Brushes.Transparent, Children = { new Grid { Width = 18, Height = 18, Children = { MenuSimge.Ciz(Ikonlar.Ayarlar), n } } } };
+        return new Grid { Height = 18, Background = Brushes.Transparent, Children = { new Grid { Width = 18, Height = 18, Children = { MenuSimge.Ciz(Ikonlar.Ayarlar), n } } } };
+    }
+    // Windows, Başlat'ın sağ tık menüsünü tıklama başlayınca kendisi kapatır; aynı tıklama onu yeniden açmasın
+    IntPtr baslatMenu, sonOnde; bool baslatKapandi;
+    void BaslatMenusu()
+    {
+        var once = Kabuk.Onde(); int n = 0; Kabuk.WinTusu(0x58); var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+        t.Tick += delegate { var f = Kabuk.Onde(); if (f != IntPtr.Zero && f != once) { baslatMenu = f; t.Stop(); } else if (++n > 10) t.Stop(); }; t.Start();
     }
     static UIElement WinSimgesi(double b)
     {

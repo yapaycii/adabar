@@ -252,7 +252,7 @@ class Balon : SadePencere
 {
     public string Anahtar; string kapanan; DateTime kapandi; double orta; public bool Tut;
     /// Çubuğa basınca kapanan menü; aynı tıklama onu yeniden açmasın
-    string tikKapatti; public void TikKapat() { Kapan(); tikKapatti = Demin(kapanan, 100) ? kapanan : null; } public void TikBitti() { tikKapatti = null; } public bool TikKapatti(string a) { return tikKapatti == a; }
+    string tikKapatti; public void TikKapat() { Kapan(); tikKapatti = Demin(kapanan, 300) ? kapanan : null; } public void TikBitti() { tikKapatti = null; } public bool TikKapatti(string a) { return tikKapatti == a; }
     readonly Border dis = new Border { BorderThickness = new Thickness(1) };
     public Balon(Uygulama u) : base(u)
     {
