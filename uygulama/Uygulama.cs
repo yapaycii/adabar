@@ -95,7 +95,7 @@ class Uygulama
     }
 
     public void Degisti() { Yenile(); Kaydet(); }
-    public void Yenile() { foreach (var c in Cubuklar) c.Yenile(); Kucuk.Yerles(); }
+    public void Yenile() { foreach (var c in Cubuklar) c.Yenile(); Kucuk.Izle(); }
     /// Takılan ekrana çubuk koyar, çıkarılanınkini kaldırır
     public void EkranBak()
     {
@@ -290,7 +290,7 @@ class Balon : SadePencere
 class KucukPencere : SadePencere
 {
     readonly StackPanel ic = new StackPanel { Margin = new Thickness(14, 10, 14, 14) }; readonly Border dis = new Border { CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1) };
-    ListBox liste; TextBox ara; bool secim, tut;
+    ListBox liste; TextBox ara; bool secim, tut, izle; double orta;
     public class Satir { public Oge U; public bool Var; public string Ad { get { return U.Ad; } } public ImageSource Simge { get { return Kabuk.Simge(U.Id); } } public Geometry Isaret { get { return Var ? Geometry.Parse(Ikonlar.Tamam) : null; } } }
 
     public KucukPencere(Uygulama u) : base(u)
@@ -298,15 +298,18 @@ class KucukPencere : SadePencere
         Width = 340; SizeToContent = SizeToContent.Height; dis.Child = ic; dis.SetResourceReference(Border.BackgroundProperty, "Panel"); dis.SetResourceReference(Border.BorderBrushProperty, "Kenar"); Content = dis;
         SizeChanged += delegate { Yerles(); }; PreviewKeyDown += (s, e) => { if (e.Key == Key.Escape) Hide(); };
         Closing += (s, e) => { e.Cancel = true; Hide(); }; Deactivated += delegate { if (!tut) Hide(); };
+        PreviewMouseLeftButtonUp += delegate { if (izle) { izle = false; Dispatcher.BeginInvoke(new Action(Yerles), DispatcherPriority.Background); } };
     }
-    public void Yerles() { if (IsVisible) { var y = U.Cubuk.Yeri; Yanas(y.Left + y.Width / 2); } }
+    void Yerles() { if (IsVisible) Yanas(orta); }
+    /// Çubuk taşınınca yanına gider ama yana kaymaz ve düğme basılıyken bekler: pencere farenin altından kaçarsa basılan seçenek değil, yanındaki seçiliyordu
+    public void Izle() { if (Mouse.LeftButton == MouseButtonState.Pressed) izle = true; else Yerles(); }
     void Baslik(string s)
     {
         ic.Children.Clear();
         var d = new DockPanel { Margin = new Thickness(0, 0, -6, 4) }; var x = Uygulama.Glif(Ikonlar.Kapat, Soz.C("Kapat"), Hide); DockPanel.SetDock(x, Dock.Right); d.Children.Add(x);
         d.Children.Add(new TextBlock { Text = s, FontWeight = FontWeights.Medium, FontSize = 17, VerticalAlignment = VerticalAlignment.Center }); ic.Children.Add(d);
     }
-    void Goster() { Show(); Yerles(); OneGetir(); }
+    void Goster() { var y = U.Cubuk.Yeri; orta = y.Left + y.Width / 2; Show(); Yerles(); OneGetir(); }
 
     TabControl sekmeler; public int Sekme { get { return sekmeler == null ? 0 : sekmeler.SelectedIndex; } }
     public void Ayarlar(int sekme = 0)

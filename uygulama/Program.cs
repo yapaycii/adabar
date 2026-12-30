@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
 
 static class Program
 {
@@ -101,9 +101,9 @@ static class Test
             Soz.Sec("tr"); Bak(Veri.Oku(f) == null, "olmayan dosya boş dönmeli");
             Directory.CreateDirectory(d);
             Func<string, Oge> oge = ad => new Oge { Id = ad.ToLowerInvariant(), Ad = ad };
-            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Renk = "bozuk"; v.OncekiCubuk = 2; v.Ogeler = new System.Collections.Generic.List<Oge> { oge("A"), oge("B"), new Oge { Id = "klasor:1", Ad = "İş", Ic = new System.Collections.Generic.List<Oge> { oge("C"), oge("D") } } }; v.Ogeler[0].Id = "dosya:C:\\a b.exe";
+            var v = new Veri(); v.Ayar.Renk = "#112233"; v.Ayar.Saydam = 400; v.Ayar.Tam = true; v.Ayar.Renk = "bozuk"; v.OncekiCubuk = 2; v.Ogeler = new System.Collections.Generic.List<Oge> { oge("A"), oge("B"), new Oge { Id = "klasor:1", Ad = "İş", Ic = new System.Collections.Generic.List<Oge> { oge("C"), oge("D") } } }; v.Ogeler[0].Id = "dosya:C:\\a b.exe";
             v.Yaz(f); v.Yaz(f); var o = Veri.Oku(f);
-            Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
+            Bak(o.Ayar.Renk == "#112233" && o.Ayar.Saydam == 85 && o.Ayar.Hiza == 1 && o.Ayar.Tam && o.OncekiCubuk == 2, "ayarlar geri okunmalı, sınır dışı değer kırpılmalı");
             Bak(Sira(o.Ogeler) == "A B İş(C D)" && o.Ogeler[0].Id == "dosya:C:\\a b.exe", "öğeler geri okunmalı");
             File.WriteAllText(f, "{bozuk"); Bak(Veri.Oku(f) != null && Directory.GetFiles(d, "*.bozuk-*").Length == 1, "bozuk dosya saklanmalı, önceki kayıt açılmalı");
             // Her ayar kapatıp açınca aynı kalmalı

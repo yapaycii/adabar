@@ -67,6 +67,7 @@ public class Ayar : INotifyPropertyChanged
     public int Kose { get { return Al(16); } set { Koy(value, 0, 36); } }
     public int Yer { get { return Al(1); } set { Koy(value, 0, 1); } }      // üst, alt
     public int Hiza { get { return Al(1); } set { Koy(value, 0, 2); } }     // sol, orta, sağ
+    public bool Tam { get { return Al(false); } set { Koy(value); } }       // ekranın bütün genişliği, kenara yapışık
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
     public int Gorunme { get { return Al(0); } set { Koy(value, 0, 1); } }  // hep, kenara gelince
     public bool CubukGizle { get { return Al(true); } set { Koy(value); } } // Windows görev çubuğu

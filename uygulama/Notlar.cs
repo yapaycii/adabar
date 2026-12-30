@@ -51,7 +51,7 @@ class NotSayfa : DockPanel
         var b = Uygulama.Dugme(Soz.C("Geri al"), Soz.C("Silinen notu geri al"), GeriAl); SetDock(b, Dock.Right); geri.Children.Add(b); geri.Children.Add(new TextBlock { Text = Soz.C("Not silindi."), VerticalAlignment = VerticalAlignment.Center }); SetDock(geri, Dock.Bottom); Children.Add(geri);
         Children.Add(new ScrollViewer { Content = satirlar, MaxHeight = 330, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalAlignment = VerticalAlignment.Top, Focusable = false });
         yeni.TextChanged += delegate { ipucu.Visibility = yeni.Text == "" ? Visibility.Visible : Visibility.Collapsed; };
-        yeni.PreviewKeyDown += (o, e) => { if (Gonder(e)) Ekle(); }; Doldur();
+        yeni.PreviewKeyDown += (o, e) => { if (Gonder(e)) Ekle(); }; yeni.GotKeyboardFocus += delegate { Bitir(); }; Doldur();
     }
     /// Yapıştırılan satırlar kaybolmasın diye çok satırlı
     static TextBox Kutu() { return new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = double.NaN, MinHeight = 34, MaxHeight = 120, MaxLength = 20000, Padding = new Thickness(8, 3, 8, 3), VerticalScrollBarVisibility = ScrollBarVisibility.Hidden }; }
@@ -81,6 +81,8 @@ class NotSayfa : DockPanel
         if (m != "" && m != acik.Metin) { var a = acik; if (!Kaydet(n.Liste.Select(x => x == a ? Degis(x, y => y.Metin = m) : x).ToList())) return false; }
         acik = null; Doldur(); return true;
     }
+    /// Boşluğa tıklanınca düzenleme kaydedilip kapanır
+    public void Bosluga() { if (acik != null && Bitir()) yeni.Focus(); }
     /// Esc: önce düzenlemeden çıkar
     public bool Vazgec() { if (acik == null) return false; acik = null; Doldur(); yeni.Focus(); return true; }
     public void Kapandi() { Bitir(); silinen = adali = null; Doldur(); }

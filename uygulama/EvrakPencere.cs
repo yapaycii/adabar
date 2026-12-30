@@ -36,7 +36,7 @@ class EvrakPencere : SadePencere
         bolumler.SelectionChanged += delegate { if (!IsVisible) return; BolumGoster(); if (!(InputManager.Current.MostRecentInputDevice is KeyboardDevice)) Odaklan(); };
 
         SizeChanged += delegate { if (IsVisible) Yanas(Orta); }; PreviewKeyDown += (o, k) => { if (k.Key == Key.Escape && !notlar.Vazgec()) Hide(); }; Closing += (o, c) => { Hide(); c.Cancel = !Bitti; }; Deactivated += delegate { if (!tut) Hide(); };
-        AllowDrop = true; Drop += (o, d) => { if (U.A.Cekmece) Birak(d); }; ara.TextChanged += delegate { Doldur(); };
+        dis.MouseLeftButtonDown += delegate { notlar.Bosluga(); }; AllowDrop = true; Drop += (o, d) => { if (U.A.Cekmece) Birak(d); }; ara.TextChanged += delegate { Doldur(); };
         ((Button)b("Ekle")).Click += delegate { Sec(); }; ((Button)b("Klasor")).Click += delegate { string k = Inen ? Program.InenKlasoru : E.Klasor; if (!Inen) Directory.CreateDirectory(k); Baslat(k); };
         ((Button)b("Bak")).Click += delegate { Baslat(yeni != null ? yeni.Dosya : E.Yol(eski)); }; ((Button)b("Vazgec")).Click += delegate { Siradaki(); };
         okut.Click += delegate { if (okuma != null) okuma.Cancel(); else if (eski != null) Okut(); else KendiOkusun(); }; kaydet.Click += delegate { Kaydet(); }; cop.Click += delegate { CopeAt(); };

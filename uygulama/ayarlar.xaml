@@ -32,8 +32,10 @@
   <TabItem Header="Yer"><StackPanel>
     <TextBlock Text="Ekranın"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Yer}"><ListBoxItem>Üstünde</ListBoxItem><ListBoxItem>Altında</ListBoxItem></ListBox>
     <TextBlock Text="Hiza"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Hiza}"><ListBoxItem>Sol</ListBoxItem><ListBoxItem>Orta</ListBoxItem><ListBoxItem>Sağ</ListBoxItem></ListBox>
+    <CheckBox Content="Bütün genişliği kapla" IsChecked="{Binding Tam}" Margin="0,-4,0,8"/>
     <TextBlock Text="Görünme"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Gorunme}"><ListBoxItem>Hep</ListBoxItem><ListBoxItem>Kenara gelince</ListBoxItem></ListBox>
-    <TextBlock><Run Text="Kenar boşluğu"/> <Run Text="{Binding Bosluk, Mode=OneWay}"/></TextBlock><Slider Maximum="40" LargeChange="4" SmallChange="2" Value="{Binding Bosluk}" AutomationProperties.Name="Kenar boşluğu"/>
+    <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding Tam}" Value="True"><Setter Property="IsEnabled" Value="False"/><Setter Property="Opacity" Value=".3"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+    <TextBlock><Run Text="Kenar boşluğu"/> <Run Text="{Binding Bosluk, Mode=OneWay}"/></TextBlock><Slider Maximum="40" LargeChange="4" SmallChange="2" Value="{Binding Bosluk}" AutomationProperties.Name="Kenar boşluğu"/></StackPanel>
     <CheckBox x:Name="Ekranlar" Content="Diğer ekranlarda da göster" IsChecked="{Binding Ekranlar}"/>
     <!-- Yalnız "Kenara gelince" seçiliyken anlamlı -->
     <DockPanel IsEnabled="{Binding Gorunme}" Opacity="{Binding Gorunme}"><Button x:Name="CentikRenk" ToolTip="Çentiğin rengini değiştir" AutomationProperties.Name="Çentiğin rengini değiştir">

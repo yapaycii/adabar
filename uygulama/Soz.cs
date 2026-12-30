@@ -240,6 +240,7 @@ static class Soz
         { "Hep", "Always" },
         { "Kenara gelince", "On hover" },
         { "Kenar boşluğu", "Edge gap" },
+        { "Bütün genişliği kapla", "Fill the full width" },
         { "Diğer ekranlarda da göster", "Show on other screens too" },
         { "Çentiğin rengini değiştir", "Change the notch colour" },
         { "Gizliyken çentik göster", "Show a notch while hidden" },
