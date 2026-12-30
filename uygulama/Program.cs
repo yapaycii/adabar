@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 
 static class Program
 {
@@ -118,7 +118,7 @@ static class Test
             Dizi.Birlestir(l, K, B); Bak(Sira(l) == "A İş(C D B)", "tek kalan klasör dağılmalı: " + Sira(l));
             Dizi.Tasi(l, D, A); Bak(Sira(l) == "D A İş(C B)", "klasörden çıkıp öne geçmeli: " + Sira(l));
             Dizi.Tasi(l, D, null); Bak(Sira(l) == "A İş(C B) D", "sona taşınmalı: " + Sira(l));
-            Dizi.Tasi(l, B, C); Bak(l.Contains(B) && Sira(l) == "A B C D", "klasör dağılsa da öğe kaybolmamalı: " + Sira(l));
+            Dizi.Tasi(l, B, C); Bak(l.Contains(B) && Sira(l) == "A B C D", "klasör dağılsa da öğe kaybolmamalı: " + Sira(l)); { var tk = new Oge { Id = "klasor:2", Ad = "T", Ic = new System.Collections.Generic.List<Oge> { oge("X"), oge("Y") } }; var tl = new System.Collections.Generic.List<Oge> { tk }; Dizi.EnAz = 1; Dizi.Cikar(tl, tk.Ic[0]); Dizi.EnAz = 2; Bak(tl.Contains(tk) && tk.Ic.Count == 1, "Windows çubuğunda tek uygulamalı klasör kalmalı"); }
             Dizi.CizgiKoy(l); Dizi.CizgiKoy(l); Dizi.Ekle(l, new Oge { Id = "e", Ad = "E" }); var cz = l.Last(); Bak(Sira(l) == "A B C D E Çizgi", "tek çizgi sonda olmalı, yeni öğe önüne gelmeli: " + Sira(l));
             Bak(Dizi.Birlestir(l, cz, A) == null && Dizi.Birlestir(l, A, cz) == null, "çizgi klasöre girmemeli"); Dizi.Tasi(l, cz, C); Bak(Sira(l) == "A B Çizgi C D E", "çizgi taşınmalı: " + Sira(l));
 

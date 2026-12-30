@@ -21,6 +21,8 @@ public class Oge
 /// Telefondaki gibi: bırakınca klasör olur, tek uygulama kalınca klasör dağılır
 public static class Dizi
 {
+    /// Klasör en az kaç uygulamayla durur. Windows çubuğunda 1: klasörden çıkan uygulamanın görüneceği başka yer yok
+    public static int EnAz = 2;
     /// Sırada her zaman tek çizgi olur; açık programlar onun arkasında belirir
     public static void CizgiKoy(List<Oge> l) { var c = l.FirstOrDefault(o => o.CizgiMi) ?? new Oge { Id = "cizgi", Ad = "Çizgi" }; l.RemoveAll(o => o.CizgiMi && o != c); if (!l.Contains(c)) l.Add(c); }
     /// Yeni uygulama çizginin önüne gelir
@@ -29,7 +31,7 @@ public static class Dizi
     {
         if (l.Remove(o)) return;
         var k = l.FirstOrDefault(x => x.KlasorMu && x.Ic.Contains(o)); if (k == null) return;
-        k.Ic.Remove(o); if (k.Ic.Count < 2) { int i = l.IndexOf(k); l.RemoveAt(i); l.InsertRange(i, k.Ic); }
+        k.Ic.Remove(o); if (k.Ic.Count < EnAz) { int i = l.IndexOf(k); l.RemoveAt(i); l.InsertRange(i, k.Ic); }
     }
     /// once: hangi öğenin önüne (yoksa sona)
     public static void Tasi(List<Oge> l, Oge o, Oge once)
@@ -67,6 +69,11 @@ public class Ayar : INotifyPropertyChanged
     public int Kose { get { return Al(16); } set { Koy(value, 0, 36); } }
     public int Yer { get { return Al(1); } set { Koy(value, 0, 1); } }      // üst, alt
     public int Hiza { get { return Al(1); } set { Koy(value, 0, 2); } }     // sol, orta, sağ
+    /// Windows'un kendi çubuğu kalır; üstünde yalnız klasörler, Bugün ve Notlar düğmesi durur
+    public bool WinCubuk { get { return Al(false); } set { if (value == WinCubuk) return; d["WinCubuk"] = value; Bildir(""); } }
+    [ScriptIgnore] public int CubukSira { get { return WinCubuk ? 1 : 0; } set { if (value >= 0) WinCubuk = value == 1; } }
+    [ScriptIgnore] public bool Ustte { get { return Yer == 0 && !WinCubuk; } }
+    [ScriptIgnore] public bool Gizler { get { return CubukGizle && !WinCubuk; } }
     public bool Tam { get { return Al(false); } set { Koy(value); } }       // ekranın bütün genişliği, kenara yapışık
     public int Bosluk { get { return Al(6); } set { Koy(value, 0, 40); } }
     public int Gorunme { get { return Al(0); } set { Koy(value, 0, 1); } }  // hep, kenara gelince

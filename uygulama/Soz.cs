@@ -22,7 +22,7 @@ static class Soz
     static readonly Regex yazi = new Regex("(?<= (?:Text|Content|Header|ToolTip|AutomationProperties\\.Name)=\")[^\"{]+(?=\")|(?<=<ListBoxItem>)[^<]+");
     public static string Xaml(string s) { return En ? yazi.Replace(s, m => System.Security.SecurityElement.Escape(C(m.Value))).Replace("StringFormat=%{0}", "StringFormat={}{0}%") : s; }
     /// Test: ekran dosyasında çevirisi olmayan yazılar
-    public static string Eksik(string dosya) { using (var r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(dosya))) return string.Join(", ", yazi.Matches(r.ReadToEnd()).Cast<Match>().Select(m => m.Value).Where(x => !karsilik.ContainsKey(x) && x != "Türkçe" && x != "English" && x != "Claude okusun")); }
+    public static string Eksik(string dosya) { using (var r = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(dosya))) return string.Join(", ", yazi.Matches(r.ReadToEnd()).Cast<Match>().Select(m => m.Value).Where(x => !karsilik.ContainsKey(x) && x != "Türkçe" && x != "English" && x != "Claude okusun" && x != "AdaBar" && x != "Windows + AdaBar")); }
 
     static readonly Dictionary<string, string> karsilik = new Dictionary<string, string>
     {
@@ -240,6 +240,11 @@ static class Soz
         { "Hep", "Always" },
         { "Kenara gelince", "On hover" },
         { "Kenar boşluğu", "Edge gap" },
+        { "Görev çubuğu", "Taskbar" },
+        { "Windows + AdaBar: Windows'un çubuğu olduğu gibi kalır, klasörlerin ve notların saatin soluna gelir.", "Windows + AdaBar: the Windows taskbar stays as it is, with your folders and notes to the left of the clock." },
+        { "Yeni klasör", "New folder" },
+        { "Klasöre ekle", "Add to folder" },
+        { "Uygulama ekle ya da çıkar", "Add or remove apps" },
         { "Bütün genişliği kapla", "Fill the full width" },
         { "Diğer ekranlarda da göster", "Show on other screens too" },
         { "Çentiğin rengini değiştir", "Change the notch colour" },

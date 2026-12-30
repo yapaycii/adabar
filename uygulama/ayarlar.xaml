@@ -1,5 +1,7 @@
 <TabControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <TabControl.Resources>
+    <!-- Windows çubuğu seçiliyken işe yaramayan ayarlar soluk durur -->
+    <Style x:Key="Kendi" TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding WinCubuk}" Value="True"><Setter Property="IsEnabled" Value="False"/><Setter Property="Opacity" Value=".3"/></DataTrigger></Style.Triggers></Style>
     <!-- Renk noktası: tıklayınca renk seçilir -->
     <Style x:Key="Renk" TargetType="Button"><Setter Property="Width" Value="36"/><Setter Property="Height" Value="34"/><Setter Property="FocusVisualStyle" Value="{DynamicResource Odak}"/><Setter Property="DockPanel.Dock" Value="Right"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="b" Background="Transparent" CornerRadius="17"><Ellipse x:Name="e" Width="22" Height="22" Fill="{TemplateBinding Background}" Stroke="{DynamicResource Secili}" StrokeThickness="1.5"/></Border>
@@ -30,6 +32,9 @@
     <DockPanel Margin="0,8,-10,0"><Button x:Name="PaketSil" DockPanel.Dock="Right" Content="Paketi kaldır"/><Button x:Name="PaketYukle" Content="Simge yükle" Style="{DynamicResource Dug}" HorizontalAlignment="Left"/></DockPanel>
   </StackPanel></TabItem>
   <TabItem Header="Yer"><StackPanel>
+    <TextBlock Text="Görev çubuğu"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding CubukSira}" Margin="0,4,0,6" AutomationProperties.Name="Görev çubuğu"><ListBoxItem>AdaBar</ListBoxItem><ListBoxItem>Windows + AdaBar</ListBoxItem></ListBox>
+    <TextBlock Text="Windows + AdaBar: Windows'un çubuğu olduğu gibi kalır, klasörlerin ve notların saatin soluna gelir." TextWrapping="Wrap" FontSize="13" Opacity=".8" Margin="0,0,0,12"/>
+    <StackPanel Style="{StaticResource Kendi}">
     <TextBlock Text="Ekranın"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Yer}"><ListBoxItem>Üstünde</ListBoxItem><ListBoxItem>Altında</ListBoxItem></ListBox>
     <TextBlock Text="Hiza"/><ListBox Style="{DynamicResource Secenek}" SelectedIndex="{Binding Hiza}"><ListBoxItem>Sol</ListBoxItem><ListBoxItem>Orta</ListBoxItem><ListBoxItem>Sağ</ListBoxItem></ListBox>
     <CheckBox Content="Bütün genişliği kapla" IsChecked="{Binding Tam}" Margin="0,-4,0,8"/>
@@ -40,13 +45,16 @@
     <!-- Yalnız "Kenara gelince" seçiliyken anlamlı -->
     <DockPanel IsEnabled="{Binding Gorunme}" Opacity="{Binding Gorunme}"><Button x:Name="CentikRenk" ToolTip="Çentiğin rengini değiştir" AutomationProperties.Name="Çentiğin rengini değiştir">
       <Button.Style><Style TargetType="Button" BasedOn="{StaticResource Renk}"><Setter Property="Background" Value="{Binding CentikRenk}"/><Style.Triggers><DataTrigger Binding="{Binding CentikRenk}" Value=""><Setter Property="Background" Value="{DynamicResource Yazi}"/></DataTrigger></Style.Triggers></Style></Button.Style></Button><CheckBox Content="Gizliyken çentik göster" IsChecked="{Binding Centik}" Margin="0,0,8,0"/></DockPanel>
+    </StackPanel>
   </StackPanel></TabItem>
   <TabItem Header="İçerik"><StackPanel>
+    <StackPanel Style="{StaticResource Kendi}">
     <CheckBox Content="Windows görev çubuğunu gizle" IsChecked="{Binding CubukGizle}"/>
     <CheckBox Content="Sağ köşeden masaüstüne git" IsChecked="{Binding Masaustu}"/>
     <CheckBox Content="Başlat düğmesi" IsChecked="{Binding Baslat}"/>
     <CheckBox Content="Ses, ağ ve pil" IsChecked="{Binding Sistem}"/>
     <CheckBox Content="Saat" IsChecked="{Binding Saat}"/>
+    </StackPanel>
     <CheckBox Content="Bugün özeti (Hedef Adaları, Nereye Gitti)" IsChecked="{Binding Bugun}"/>
     <CheckBox Content="Notlar" IsChecked="{Binding Not}"/>
     <CheckBox Content="Pano geçmişi" IsChecked="{Binding Pano}"/>

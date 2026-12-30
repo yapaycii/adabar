@@ -218,6 +218,19 @@ static partial class Kabuk
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr ust, IntPtr once, string sinif, string ad);
     static List<IntPtr> Cubuklar(bool hepsi) { var l = new List<IntPtr> { Cubuk }; var h = IntPtr.Zero; while (hepsi && (h = FindWindowEx(IntPtr.Zero, h, "Shell_SecondaryTrayWnd", null)) != IntPtr.Zero) l.Add(h); return l; }
     public static void IkincilerGeri() { foreach (var h in Cubuklar(true).Skip(1)) { Opak(h, 255); ShowWindow(h, 5); } }
+    /// Windows çubuğunun yeri ve saat bölümünün sol kenarı (piksel). Çubuk yoksa ya da gizliyse false
+    public static bool WinYeri(out Dort c, out int sag)
+    {
+        var h = Cubuk; sag = 0; if (!GetWindowRect(h, out c) || !IsWindowVisible(h)) return false;
+        Dort n; var t = FindWindowEx(h, IntPtr.Zero, "TrayNotifyWnd", null); sag = GetWindowRect(t, out n) && n.Sag > n.Sol ? n.Sol : c.Sag; return true;
+    }
+    /// Windows çubuğuna tıklanınca o üste çıkar; bizimki yeniden onun üstüne konur
+    public static void WinUstu(IntPtr h)
+    {
+        for (var x = GetWindow(Cubuk, 3); x != IntPtr.Zero; x = GetWindow(x, 3)) if (x == h) return;
+        SetWindowPos(h, (IntPtr)(-1), 0, 0, 0, 0, 0x13);
+    }
+    public static bool WinAcik { get { return Equals(Microsoft.Win32.Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0), 1); } }
     public static void CubukGoster() { ShowWindow(Cubuk, 5); }
     public static void CubukGeriAl(int onceki) { CubukDurumu(onceki); Opak(Cubuk, 255); ShowWindow(Cubuk, 5); IkincilerGeri(); }
 

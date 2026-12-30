@@ -99,11 +99,11 @@ class Uygulama
     /// Takılan ekrana çubuk koyar, çıkarılanınkini kaldırır
     public void EkranBak()
     {
-        var l = Kabuk.Ekranlar(); if (!A.Ekranlar) l.RemoveRange(1, l.Count - 1); Cubuklar[0].Ekran = l[0];
+        var l = Kabuk.Ekranlar(); if (!A.Ekranlar || A.WinCubuk) l.RemoveRange(1, l.Count - 1); Cubuklar[0].Ekran = l[0];
         if (!Cubuklar.Skip(1).Select(c => c.Ekran).SequenceEqual(l.Skip(1)))
         {
             Balon.Kapan(); Kucuk.Hide(); Cubuk = Cubuklar[0]; foreach (var c in Cubuklar.Skip(1)) c.Yok(); Cubuklar.RemoveRange(1, Cubuklar.Count - 1);
-            foreach (var e in l.Skip(1)) { var c = new Cubuk(this, e, false); Cubuklar.Add(c); c.Show(); } if (!A.Ekranlar) Kabuk.IkincilerGeri();
+            foreach (var e in l.Skip(1)) { var c = new Cubuk(this, e, false); Cubuklar.Add(c); c.Show(); } if (!A.Ekranlar || A.WinCubuk) Kabuk.IkincilerGeri();
         }
         Yenile();
     }
@@ -142,7 +142,7 @@ class Uygulama
     /// Sık çağrılır: Windows çubuğu kendiliğinden geri getirirse yeniden gizler
     public void CubukDenetle(bool derin = false)
     {
-        Kabuk.TusAcik = A.CubukGizle; if (!A.CubukGizle) { if (V.OncekiCubuk >= 0) { Kabuk.BantGeri(); Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; Kaydet(); } return; }
+        Kabuk.TusAcik = A.Gizler; if (!A.Gizler) { if (V.OncekiCubuk >= 0) { Kabuk.BantGeri(); Kabuk.CubukGeriAl(V.OncekiCubuk); V.OncekiCubuk = -1; Kaydet(); } return; }
         if (V.OncekiCubuk < 0) { V.OncekiCubuk = Kabuk.CubukDurumu(); Yaz(); } // önce diske: elektrik gitse de eski hali bilinsin
         if (!bekciVar)
         {
@@ -166,7 +166,7 @@ class Uygulama
     Brush ZeminBoya(byte opak) { return Ayar.Boya(Ayar.Renge(A.Renk), Ayar.Renge(A.Gecis ? A.Renk2 : A.Renk), opak); }
     void Boya()
     {
-        Color z = Zemin, y = Ayar.YaziRengi(z); Simgeler.Tema = A.Tema; Simgeler.Yazi = y; Simgeler.Boy = A.Simge; Bildirim.Color = Ayar.Renge(A.BildirimRenk);
+        Color z = Zemin, y = Ayar.YaziRengi(z); Dizi.EnAz = A.WinCubuk ? 1 : 2; Simgeler.Tema = A.Tema; Simgeler.Yazi = y; Simgeler.Boy = A.Simge; Bildirim.Color = Ayar.Renge(A.BildirimRenk);
         renkler["Zemin"] = new SolidColorBrush(z); renkler["Panel"] = ZeminBoya(255); renkler["Yazi"] = new SolidColorBrush(y);
         bool acik = y != Colors.White; Action<string, int> ton = (ad, a) => renkler[ad] = new SolidColorBrush(Color.FromArgb((byte)a, y.R, y.G, y.B)); // yazı renginin tonları: ortak renkler açık zeminde, okunaklı karşılıkları koyu temada
         ton("Ust", acik ? 20 : 34); ton("Secili", acik ? 46 : 64); ton("Cizgi", acik ? 30 : 34); ton("Kenar", 64); ton("Kontrol", 128); renkler["Kart"] = acik ? app.Resources["YKart"] : new SolidColorBrush(Color.FromArgb(56, 255, 255, 255)); renkler["HataYazi"] = app.Resources[acik ? "YHata" : "YMercan"];
@@ -243,7 +243,7 @@ class SadePencere : Window
     {
         cubuk = cubuk ?? U.Cubuk; var c = cubuk.Yeri; var e = cubuk.E;
         Left = Math.Max(e.Left + 8, Math.Min(e.Right - ActualWidth - 8, orta - ActualWidth / 2));
-        Top = Math.Max(e.Top + 8, Math.Min(e.Bottom - ActualHeight - 8, U.A.Yer == 0 ? c.Bottom + 8 : c.Top - 8 - ActualHeight));
+        Top = Math.Max(e.Top + 8, Math.Min(e.Bottom - ActualHeight - 8, U.A.Ustte ? c.Bottom + 8 : c.Top - 8 - ActualHeight));
     }
 }
 
@@ -290,7 +290,7 @@ class Balon : SadePencere
 class KucukPencere : SadePencere
 {
     readonly StackPanel ic = new StackPanel { Margin = new Thickness(14, 10, 14, 14) }; readonly Border dis = new Border { CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(1) };
-    ListBox liste; TextBox ara; bool secim, tut, izle; double orta;
+    ListBox liste; TextBox ara; bool secim, tut, izle; double orta; Oge klasor;
     public class Satir { public Oge U; public bool Var; public string Ad { get { return U.Ad; } } public ImageSource Simge { get { return Kabuk.Simge(U.Id); } } public Geometry Isaret { get { return Var ? Geometry.Parse(Ikonlar.Tamam) : null; } } }
 
     public KucukPencere(Uygulama u) : base(u)
@@ -375,9 +375,10 @@ class KucukPencere : SadePencere
     }
     class Sahip : System.Windows.Forms.IWin32Window { public IntPtr Handle { get; set; } }
 
-    public void Sec()
+    /// k: uygulamalar çubuğa değil bu klasöre eklenir; yeni klasör ilk uygulamayla çubuğa girer
+    public void Sec(Oge k = null)
     {
-        secim = true; Baslik(Soz.C("Çubuğa ekle"));
+        klasor = k; secim = true; Baslik(k == null ? Soz.C("Çubuğa ekle") : Soz.C("Klasöre ekle"));
         ara = new TextBox { Margin = new Thickness(0, 0, 0, 8) }; AutomationProperties.SetName(ara, Soz.C("Uygulama ara")); ara.TextChanged += delegate { Tazele(); }; ic.Children.Add(ara);
         liste = new ListBox { Height = 252 }; liste.SetResourceReference(StyleProperty, "Liste"); ic.Children.Add(liste);
         liste.PreviewMouseLeftButtonUp += (s, e) => { var c = ItemsControl.ContainerFromElement(liste, (DependencyObject)e.OriginalSource) as ListBoxItem; if (c != null) Isaretle((Satir)c.DataContext); };
@@ -388,11 +389,15 @@ class KucukPencere : SadePencere
     {
         var tr = Soz.Kultur.CompareInfo; string q = ara.Text.Trim();
         // Aksan ve büyük küçük harf fark etmesin: "muzik" "Müzik"i bulur
-        liste.ItemsSource = U.Yuklu.Where(u => tr.IndexOf(u.Ad, q, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0).Select(u => new Satir { U = u, Var = U.Cubuk.Bul(u) != null }).ToList();
+        liste.ItemsSource = U.Yuklu.Where(u => tr.IndexOf(u.Ad, q, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0).Select(u => new Satir { U = u, Var = Icinde(u) != null }).ToList();
     }
+    Oge Icinde(Oge u) { return klasor == null ? U.Cubuk.Bul(u) : klasor.Ic.FirstOrDefault(x => Cubuk.Eslesir(x, u)); }
     void Isaretle(Satir s)
     {
-        var o = U.Cubuk.Bul(s.U); if (o != null) Dizi.Cikar(U.V.Ogeler, o); else Dizi.Ekle(U.V.Ogeler, s.U);
+        var l = U.V.Ogeler; var o = Icinde(s.U);
+        if (klasor == null) { if (o != null) Dizi.Cikar(l, o); else Dizi.Ekle(l, s.U); }
+        else if (o != null) { klasor.Ic.Remove(o); if (klasor.Ic.Count == 0) l.Remove(klasor); }
+        else { var v = U.Cubuk.Bul(s.U); if (v != null) Dizi.Cikar(l, v); klasor.Ic.Add(v ?? s.U); if (!l.Contains(klasor)) Dizi.Ekle(l, klasor); }
         s.Var = o == null; liste.Items.Refresh(); U.Degisti();
     }
 }

@@ -30,6 +30,7 @@ Yeni sürüm çıkınca çubukta yeşil noktalı bir dişli belirir. Ona tıkla,
 - **Çizgi:** yerinde durur. Arkasına sürüklediğin uygulama orada kalır; açık programlar da onun arkasında belirir.
 - **Görünme:** "Hep" seçiliyken pencereler çubuğun altında kalmaz. "Kenara gelince" seçiliyken çubuk gizlenir, istersen yerinde küçük bir çentik kalır; rengini Ayarlar > Yer'den seçersin. Bir uygulama dikkat isterse çentik bildirim rengini alır.
 - **Genişlik:** Ayarlar > Yer'de "Bütün genişliği kapla"yı açarsan çubuk Windows'unki gibi kenardan kenara uzanır; saat ve sistem simgeleri sağda durur, uygulamalar "Hiza"ya göre solda, ortada ya da sağda.
+- **Windows + AdaBar:** Ayarlar > Yer'de bunu seçersen Windows'un kendi görev çubuğu olduğu gibi kalır; klasörlerin, Bugün ve Notlar düğmeleri saatin soluna gelir. Yeni klasör için bu düğmelerin yanındaki boşluğa sağ tıkla.
 - **Masaüstü:** ekranın sağ köşesine tıkla ya da çubuğun boş yerine çift tıkla. Aynısı pencereleri geri getirir, en son kullandığın öne geçer.
 - **Görünüm:** sekiz hazır tema var, ilk açılışta açık renk gelir. Çubuk rengini, iki renk arası geçişi, simge arkasındaki vurgunun rengini ve gücünü, saydamlığı ve köşeleri kendin de ayarlarsın.
 - **Simgeler:** özgün, çizgi, koyu, açık ya da kendi paketin. Paket için PNG, ICO, JPG ya da zip yükle; dosya adı uygulamanın adı olsun (`Spotify.png`, `Google Chrome.png`). Eşleşmeyen uygulama kendi simgesiyle görünür.
