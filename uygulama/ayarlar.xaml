@@ -56,6 +56,7 @@
     <CheckBox Content="Saat" IsChecked="{Binding Saat}"/>
     </StackPanel>
     <CheckBox Content="Bugün özeti (Hedef Adaları, Nereye Gitti)" IsChecked="{Binding Bugun}"/>
+    <CheckBox Content="Çalan müzik" IsChecked="{Binding Muzik}"/>
     <CheckBox Content="Notlar" IsChecked="{Binding Not}"/>
     <CheckBox Content="Pano geçmişi" IsChecked="{Binding Pano}"/>
     <CheckBox Content="Evrak Çekmecesi" IsChecked="{Binding Cekmece}"/>

@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("AdaBar")]
 [assembly: AssemblyProduct("AdaBar")]
-[assembly: AssemblyVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.9.0.0")]
 
 static class Program
 {
@@ -156,6 +156,8 @@ static class Test
             var bl = new Bildirilen(); yaz(0, 12, 5, "Oynat", 0); yaz(1, 12, 6, "Sonraki", 1); bl.DugmeOku(dz, null); yaz(0, 8, 6, "yok", 0); yaz(1, 0, 0, "", 0); bl.DugmeOku(dz, null);
             Bak(bl.Dugmeler.Count == 2 && bl.Dugmeler[0].Ad == "Oynat" && bl.Dugmeler[1].Ad == "Sonraki" && bl.Dugmeler[1].Acik, "önizleme düğmeleri: yalnız maskedeki alan değişmeli");
             Bak(Pano.TurYazi(new Pano.Kayit { Metin = " https://a.b/c " }) == "Bağlantı" && Pano.TurYazi(new Pano.Kayit { Metin = "https://a.b ve yazı" }) == "Metin" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d } }) == "Klasör" && Pano.TurYazi(new Pano.Kayit { Dosyalar = new[] { d + "\\a.pdf" } }) == "PDF", "panodaki tür");
+            Bak(Pano.Uyar("Yeni Müzik Listesi", "muzik ") && Pano.Uyar("a", "") && !Pano.Uyar("a", "b"), "pano araması");
+            Func<string, bool, int, bool> mz = (ad, calar, dk) => Muzik.Gorunur(new Muzik.Parca { Ad = ad, Caliyor = calar }, bug, bug.AddMinutes(dk)); Bak(mz("A", true, 60) && mz("A", false, 4) && !mz("A", false, 6) && !mz("", true, 0), "çalan parça görünmeli, çoktan duraklatılan görünmemeli");
             // Eski kayıtlar: dil ve görünüm
             Func<Action<Ayar>, bool, bool, Veri> gec = (ne, ilk, tr) => { var x = new Veri(); x.Ayar.Renk = "#0B0D0C"; x.Ayar.Saydam = 5; x.Ayar.Kose = 10; x.Ayar.BildirimRenk = "#FFFFFF"; ne(x.Ayar); x.Gec(ilk, tr); return x; };
             Bak(gec(x => { }, false, true).Ayar.Dil == "tr" && gec(x => { }, false, false).Ayar.Dil == "en" && gec(x => { }, true, true).Ayar.Dil == Soz.Ilk && gec(x => { }, true, false).Ayar.Dil == Soz.Ilk && gec(x => x.Dil = "tr", false, false).Ayar.Dil == "tr", "eski kullanıcı kendi dilinde kalmalı, yeni kullanıcı paketin dilinde açmalı");

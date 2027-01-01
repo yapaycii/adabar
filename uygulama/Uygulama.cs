@@ -22,7 +22,7 @@ class Uygulama
     public Veri V; public Ayar A { get { return V.Ayar; } }
     public List<Oge> Yuklu = new List<Oge>(); public bool ListeHazir;
     /// Son kullanılan çubuk; açılan pencereler onun yanına gelir
-    public Cubuk Cubuk; public readonly List<Cubuk> Cubuklar = new List<Cubuk>(); public Dictionary<string, int> Rozet = new Dictionary<string, int>(); public Pano Pano; public KucukPencere Kucuk; public Balon Balon; public EvrakPencere Evrak;
+    public Cubuk Cubuk; public readonly List<Cubuk> Cubuklar = new List<Cubuk>(); public Dictionary<string, int> Rozet = new Dictionary<string, int>(); public Pano Pano; public readonly Muzik Muzik = new Muzik(); public KucukPencere Kucuk; public Balon Balon; public EvrakPencere Evrak;
     Application app; DispatcherTimer kayit; readonly ResourceDictionary renkler = new ResourceDictionary(); DateTime gecici; bool bekciVar;
 
     public static T Xaml<T>(string ad) { using (var s = new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream(ad))) return (T)XamlReader.Parse(Soz.Xaml(s.ReadToEnd())); }
@@ -112,7 +112,7 @@ class Uygulama
     public void HerSaniye()
     {
         CubukDenetle(true); if (evrakEski && Evrak.Bosta) { evrakEski = false; Evrak.Bitti = true; Evrak.Close(); Evrak = new EvrakPencere(this, Evrak.E, Evrak.N); } // okuma sürüyorsa yeni dile sonra geçer
-        if (A.Cekmece && ListeHazir) Evrak.HaberBak(); Rozet = Kabuk.Rozetler() ?? Rozet; if (GorulenBildirim < 0) GorulenBildirim = Kabuk.YeniBildirim;
+        Muzik.Bak(A.Muzik); if (A.Cekmece && ListeHazir) Evrak.HaberBak(); Rozet = Kabuk.Rozetler() ?? Rozet; if (GorulenBildirim < 0) GorulenBildirim = Kabuk.YeniBildirim;
     }
 
     /// Bildirimler en son açıldığında gelmiş olan son bildirim; sonradan gelen varsa saatin yanında nokta çıkar
@@ -387,9 +387,9 @@ class KucukPencere : SadePencere
     }
     void Tazele()
     {
-        var tr = Soz.Kultur.CompareInfo; string q = ara.Text.Trim();
+        string q = global::Evrak.Sade(ara.Text.Trim());
         // Aksan ve büyük küçük harf fark etmesin: "muzik" "Müzik"i bulur
-        liste.ItemsSource = U.Yuklu.Where(u => tr.IndexOf(u.Ad, q, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0).Select(u => new Satir { U = u, Var = Icinde(u) != null }).ToList();
+        liste.ItemsSource = U.Yuklu.Where(u => global::Evrak.Sade(u.Ad).Contains(q)).Select(u => new Satir { U = u, Var = Icinde(u) != null }).ToList();
     }
     Oge Icinde(Oge u) { return klasor == null ? U.Cubuk.Bul(u) : klasor.Ic.FirstOrDefault(x => Cubuk.Eslesir(x, u)); }
     void Isaretle(Satir s)

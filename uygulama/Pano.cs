@@ -80,7 +80,7 @@ class Pano
     {
         var s = new StackPanel();
         if (Liste.Count == 0) { s.Children.Add(new TextBlock { Text = Soz.C("Kopyaladığın metin, resim ve dosyalar burada görünür. Bilgisayara kaydedilmez, program kapanınca silinir."), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Opacity = .8, Margin = new Thickness(12, 20, 12, 20) }); return s; }
-        var l = new StackPanel();
+        var l = new StackPanel(); var aranan = new List<string>();
         foreach (var x in Liste)
         {
             var k = x; string ad = k.Metin != null ? Kisa(k.Metin) : k.Dosyalar != null ? Adlar(k.Dosyalar) : Soz.C("Resim"); FrameworkElement ic;
@@ -89,11 +89,20 @@ class Pano
             var yazi = new StackPanel(); yazi.Children.Add(ic); yazi.Children.Add(new TextBlock { Text = TurYazi(k), FontSize = 13, Opacity = .8 });
             var solda = k.Dosyalar != null ? DosyaSimge.Dosya(k.Dosyalar[0]) : DosyaSimge.Glif(k.Metin == null ? Ikonlar.Resim : Baglanti(k.Metin) ? Ikonlar.Baglanti : Ikonlar.Not); // Windows simgesi klasörü ve dosyayı ayırır
             var r = new DockPanel(); var c = Uygulama.Glif(Ikonlar.Kapat, Soz.C("Listeden çıkar"), () => { Liste.Remove(k); yenile(); }, 14); DockPanel.SetDock(c, Dock.Right); r.Children.Add(c);
-            var b = Uygulama.Dugme(DosyaSimge.Satir(solda, yazi), Soz.C("Kopyala: ") + TurYazi(k) + ", " + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r);
+            var b = Uygulama.Dugme(DosyaSimge.Satir(solda, yazi), Soz.C("Kopyala: ") + TurYazi(k) + ", " + ad, () => sec(k)); b.ToolTip = null; b.Padding = new Thickness(8, 7, 8, 7); b.HorizontalContentAlignment = HorizontalAlignment.Stretch; r.Children.Add(b); l.Children.Add(r); aranan.Add(AramaMetni(k));
+        }
+        if (Liste.Count > 5)
+        {
+            var ara = new TextBox(); var ipucu = new TextBlock { Text = Soz.C("Panoda ara"), Opacity = .7, Margin = new Thickness(19, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false }; System.Windows.Automation.AutomationProperties.SetName(ara, Soz.C("Panoda ara")); var yok = new TextBlock { Text = Soz.C("Eşleşen yok."), Opacity = .8, Margin = new Thickness(12), Visibility = Visibility.Collapsed };
+            ara.TextChanged += delegate { int n = 0; ipucu.Visibility = ara.Text == "" ? Visibility.Visible : Visibility.Collapsed; for (int i = 0; i < aranan.Count; i++) { bool v = Uyar(aranan[i], ara.Text); l.Children[i].Visibility = v ? Visibility.Visible : Visibility.Collapsed; if (v) n++; } yok.Visibility = n == 0 ? Visibility.Visible : Visibility.Collapsed; };
+            s.Children.Add(new Grid { Margin = new Thickness(0, 0, 0, 8), Children = { ara, ipucu } }); s.Children.Add(yok);
         }
         s.Children.Add(new ScrollViewer { Content = l, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false });
         var t = Uygulama.Dugme(Soz.C("Temizle"), Soz.C("Listeyi ve panoyu temizle"), () => { Temizle(); yenile(); }); t.HorizontalAlignment = HorizontalAlignment.Right; t.Margin = new Thickness(0, 8, 0, 0); s.Children.Add(t); return s;
     }
+    static string AramaMetni(Kayit k) { return k.Metin ?? (k.Dosyalar != null ? string.Join("\n", k.Dosyalar.Select(x => Path.GetFileName(x.TrimEnd('\\')))) : Soz.C("Resim")); }
+    /// Aksan ve büyük küçük harf fark etmez: "muzik" "Müzik"i bulur
+    public static bool Uyar(string metin, string aranan) { return Evrak.Sade(metin).Contains(Evrak.Sade(aranan.Trim())); }
     static string Kisa(string s) { s = System.Text.RegularExpressions.Regex.Replace(s.Length > 400 ? s.Substring(0, 400) : s, @"\s+", " ").Trim(); return s.Length > 62 ? s.Substring(0, 61) + "…" : s; } // iki satıra sığar
     static string Adlar(string[] f) { string a = string.Join(", ", f.Take(3).Select(x => Path.GetFileName(x.TrimEnd('\\')))); return a + (f.Length > 3 ? "…" : ""); }
 }

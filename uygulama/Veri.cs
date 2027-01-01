@@ -92,6 +92,7 @@ public class Ayar : INotifyPropertyChanged
     public int SonSekme { get { return Al(0); } set { Koy(value, 0, 2); } } // paneldeki son sekme: notlar, pano, çekmece
     public bool Bugun { get { return Al(true); } set { Koy(value); } }      // öteki iki uygulamanın özeti
     public bool Pano { get { return Al(true); } set { Koy(value); } }       // kopyalananların geçici listesi
+    public bool Muzik { get { return Al(true); } set { Koy(value); } }      // çalan parça
     public bool Ekranlar { get { return Al(true); } set { Koy(value); } }   // öteki ekranlarda da çubuk
     public string Dil { get { return Al(""); } set { if (value == "" || value == "tr" || value == "en") Koy(value); } } // boş: hiç seçilmedi, paketin dili
     [ScriptIgnore] public int DilSira { get { return Soz.En ? 0 : 1; } set { if (value >= 0) Dil = value == 0 ? "en" : "tr"; } }

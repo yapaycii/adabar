@@ -115,9 +115,9 @@ class Cubuk : SadePencere
     void Ciz(bool zorla)
     {
         if (suruk != null) return;
-        bool win = U.A.WinCubuk, acikRenk = win && Kabuk.WinAcik; var fazla = new List<Oge>(); if (U.ListeHazir && !win) foreach (var p in acik) if (p.O != null && Bul(p.O) == null && !fazla.Any(x => Eslesir(x, p.O))) fazla.Add(p.O);
+        bool win = U.A.WinCubuk, acikRenk = win && Kabuk.WinAcik, muz = U.A.Muzik && U.Muzik.Var; var fazla = new List<Oge>(); if (U.ListeHazir && !win) foreach (var p in acik) if (p.O != null && Bul(p.O) == null && !fazla.Any(x => Eslesir(x, p.O))) fazla.Add(p.O);
         var sabitler = win ? U.V.Ogeler.Where(o => o.KlasorMu).ToList() : U.V.Ogeler; var hepsi = sabitler.Concat(fazla).ToList();
-        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + (o.KlasorMu || o.CizgiMi ? 0 : Kabuk.SimgeNo(o.Id)) + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o) + Imza(w); })) + (win ? acikRenk ? "|a" : "|k" : "");
+        string im = string.Join("|", hepsi.Select(o => { var w = Penceresi(o); return o.Id + ":" + (o.KlasorMu || o.CizgiMi ? 0 : Kabuk.SimgeNo(o.Id)) + ":" + Math.Min(w.Count, 3) + (w.Any(p => p.H == onde) ? "*" : "") + (w.Any(p => p.Yanip) ? "!" : "") + Okunmamis(o) + Imza(w); })) + (win ? acikRenk ? "|a" : "|k" : "") + (muz ? "|" + U.Muzik.P.Imza : "");
         if (!zorla && im == cizilen) return; cizilen = im;
 
         var a = U.A; WinRenk(win, acikRenk); if (!win) Width = E.Width;
@@ -131,8 +131,8 @@ class Cubuk : SadePencere
         if (hepsi.Count == 1 && !win) s.Children.Add(new TextBlock { Text = Soz.C("Sağ tıkla, uygulama ekle"), Margin = new Thickness(8, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
         saat = gun = ses = pil = dil = ag = null;
         bool cep = EvrakPencere.Acik(a).Contains(true), bugun = a.Bugun && Bugun.Var(U);
-        if (!tam && !win && (sistem || saatVar || cep || bugun) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
-        cepSimge = null; if (bugun) sag.Children.Add(BugunYap());
+        if (!tam && !win && (sistem || saatVar || cep || bugun || muz) && !(hucreler.Count > 0 && s.Children[s.Children.Count - 1] == hucreler.Last().Kutu)) s.Children.Add(Ayrac());
+        cepSimge = null; if (muz) sag.Children.Add(MuzikYap()); if (bugun) sag.Children.Add(BugunYap());
         if (cep) sag.Children.Add(CepYap());
         if (sistem) Sistem(sag);
         if (win && s.Children.Count == 0) s.Children.Add(Uygulama.Dugme(MenuSimge.Ciz(Ikonlar.Ayarlar), Soz.C("AdaBar ayarları"), () => U.Kucuk.Ayarlar())); // her şey kapalıyken de ayara ulaşılsın
@@ -208,6 +208,12 @@ class Cubuk : SadePencere
         var g = new Grid { Width = 32, Height = simge + 14, Background = Brushes.Transparent }; g.Children.Add(new Viewbox { Child = Cizim(AdaCizimi), Width = 18, Height = 18 });
         Button b = null; b = Uygulama.Dugme(g, Soz.C("Bugün"), () => { if (!U.Balon.Demin("bugun")) U.Balon.Goster("bugun", OrtaX(b), Bugun.Govde(U, o => { U.Balon.Kapan(); var w = Penceresi(o); if (w.Count > 0) Kabuk.Gec(w[0].H); else Kabuk.Baslat(o); })); }); b.Padding = new Thickness(0); return b;
     }
+    /// Çalan parça: tıkla düğmeler açılsın, orta tuş duraklatır, tekerlek sesi değiştirir
+    UIElement MuzikYap()
+    {
+        var p = U.Muzik.P; Button b = null; b = Uygulama.Dugme(U.Muzik.Yazi(), p.Ad + (p.Sanatci == "" ? "" : "\n" + p.Sanatci), () => { if (!U.Balon.Demin("muzik")) U.Balon.Goster("muzik", OrtaX(b), U.Muzik.Govde()); }); b.Padding = new Thickness(7, 0, 7, 0);
+        b.MouseWheel += (o, e) => { e.Handled = true; Kabuk.SesTusu((byte)(e.Delta > 0 ? 0xAF : 0xAE)); SesBak(); }; b.PreviewMouseDown += (o, e) => { if (e.ChangedButton == MouseButton.Middle) U.Muzik.Bas(0); }; return b;
+    }
     /// Dişli ve sağ üstünde yeşil nokta: yeni sürüm var
     static FrameworkElement AyarSimgesi()
     {
@@ -258,7 +264,18 @@ class Cubuk : SadePencere
         // Taşınan dosya simgede beklerse uygulama öne gelir; birden fazla penceresi varsa önizleme açılır
         b.AllowDrop = true; var surme = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) }; b.DragEnter += delegate { surme.Start(); }; b.DragLeave += delegate { surme.Stop(); }; b.Drop += delegate { surme.Stop(); };
         surme.Tick += delegate { surme.Stop(); var l = Penceresi(o); if (o.KlasorMu || l.Count == 0) return; if (l.Count == 1 || !oniz.Sigar(l.Count)) Kabuk.Gec(l[0].H); else { OnizAc(o, l, OrtaX(h.Kutu)); sonIc = DateTime.UtcNow.AddSeconds(3); } };
-        SurukleBagla(b, o); hucreler.Add(h); return b;
+        Canlandir(b, r, o, w.Count == 0 && !o.KlasorMu); SurukleBagla(b, o); hucreler.Add(h); return b;
+    }
+    string buyuk; // üstünde durulan simge; çubuk o sırada yeniden çizilirse simge büyük başlar, zıplamaz
+    /// Simge üstüne gelince biraz büyür, basınca çöker, uygulama açılırken bir kez hoplar. Windows'ta animasyonlar kapalıysa hiçbiri olmaz
+    void Canlandir(Button b, FrameworkElement r, Oge o, bool acilacak)
+    {
+        if (!SystemParameters.ClientAreaAnimation) return; bool ust = o.Id == buyuk && panel.IsMouseOver;
+        var s = new ScaleTransform(ust ? 1.12 : 1, ust ? 1.12 : 1); var y = new TranslateTransform(); r.RenderTransform = new TransformGroup { Children = { s, y } }; r.RenderTransformOrigin = new Point(.5, 1);
+        Action<double, int> boy = (k, ms) => { var a = new DoubleAnimation(k, TimeSpan.FromMilliseconds(ms)) { EasingFunction = new CubicEase() }; s.BeginAnimation(ScaleTransform.ScaleXProperty, a); s.BeginAnimation(ScaleTransform.ScaleYProperty, a); };
+        b.MouseEnter += delegate { buyuk = o.Id; boy(1.12, 120); }; b.MouseLeave += delegate { if (buyuk == o.Id) buyuk = null; boy(1, 160); };
+        b.PreviewMouseLeftButtonDown += delegate { boy(.9, 70); }; b.PreviewMouseLeftButtonUp += delegate { boy(b.IsMouseOver ? 1.12 : 1, 160); };
+        if (acilacak) b.Click += delegate { y.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(0, (U.A.Ustte ? 1 : -1) * Math.Min(7, simge * .25), TimeSpan.FromMilliseconds(150)) { AutoReverse = true, EasingFunction = new QuadraticEase() }); };
     }
     double OrtaX(FrameworkElement e) { return Left + e.TranslatePoint(new Point(e.ActualWidth / 2, 0), this).X; }
 

@@ -90,6 +90,7 @@ static class Soz
         { "Silinen notu geri al", "Restore the deleted note" },
         { "Aklında kalmasın, buraya yaz. Notların yalnız bu bilgisayarda durur.", "Get it out of your head and write it here. Your notes stay on this computer." },
         { "Bugün", "Today" },
+        { "Çalan müzik", "Now playing" }, { "Çalan bir şey yok", "Nothing is playing" }, { "Önceki", "Previous" }, { "Sonraki", "Next" }, { "Oynat", "Play" }, { "Duraklat", "Pause" }, { "Panoda ara", "Search the clipboard" }, { "Eşleşen yok.", "No matches." },
         { "Bugün özeti (Hedef Adaları, Nereye Gitti)", "Today (Goal Islands, Money Trail)" }, { "Hedef Adaları", "Goal Islands" }, { "Nereye Gitti", "Money Trail" },
         { "Bakılıyor…", "Checking…" },
         { "Özeti okuyamadım.", "Couldn't read the summary." },

@@ -105,7 +105,7 @@ public class Evrak
         return (g == 0 ? Soz.C("bugün") : g == 1 ? Soz.C("dün") : f.CreationTime.ToString(Bicim, tr)) + " · " + (m >= 1000 ? (m / 1024).ToString("0.0", tr) + " GB" : m >= 1 ? m.ToString("0.0", tr) + " MB" : Math.Max(1, f.Length / 1024) + " KB");
     }
 
-    static string Sade(string s) { return new string((s ?? "").Replace('ı', 'i').Replace('İ', 'I').Normalize(NormalizationForm.FormD).ToLowerInvariant().Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()); }
+    public static string Sade(string s) { return new string((s ?? "").Replace('ı', 'i').Replace('İ', 'I').Normalize(NormalizationForm.FormD).ToLowerInvariant().Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark).ToArray()); }
     /// Bütün kelimeler ad, tür, kurum ya da tarihte geçmeli
     public List<Belge> Ara(string q)
     {
